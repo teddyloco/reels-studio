@@ -246,8 +246,8 @@ describe('Reels Studio v4.2.0 — Agentic Edit-Flow, Craft Guides, Style Profile
     fs.mkdirSync(projDir, { recursive: true });
 
     const gLs = await KERNEL.runCommand('guide', ['ls'], {});
-    assert.equal(gLs.total, 19);
-    assert.equal(CRAFT_GUIDES.length, 19);
+    assert.equal(gLs.total, 21);
+    assert.equal(CRAFT_GUIDES.length, 21);
 
     const gSearch = await KERNEL.runCommand('guide', ['search', 'quang cao'], {});
     assert.ok(gSearch.total >= 2);

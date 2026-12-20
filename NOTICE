@@ -200,3 +200,16 @@ limitations under the License.
 Full Apache-2.0 text: skills/nano-banana-parallax/LICENSE
 (Same Apache License 2.0 terms apply to bundled Google LLC skills:
  skills/gemini-omni-flash-api/, skills/genie-4-live-world/, and skills/remotion/.)
+
+-------------------------------------------------------------------------------
+Mali Font Software — SIL Open Font License, Version 1.1
+-------------------------------------------------------------------------------
+
+Copyright 2018 The Mali Project Authors (https://github.com/cadsondemak/Mali)
+
+The bundled handwriting font `Mali-Medium.ttf` and its derived stroke outline
+dataset `stroke-glyphs-vn.json` in
+`skills/explainer-studio/assets/remotion-starter/public/fonts/` are licensed
+under the SIL Open Font License, Version 1.1 (not the MIT License).
+Full SIL OFL-1.1 text:
+  skills/explainer-studio/assets/remotion-starter/public/fonts/OFL.txt

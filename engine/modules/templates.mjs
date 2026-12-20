@@ -7,6 +7,14 @@ import path from 'node:path';
 import { ERROR_CODES, ReelsStudioError } from '../core/errors.mjs';
 import { REPO_ROOT, VERSION, ZERO_PAYWALL, ZERO_WATERMARK } from '../core/kernel.mjs';
 import { ensureDirSafe, guardNotOverwriteSource, publishStagedFile, withSafeTempDir } from '../core/paths.mjs';
+import {
+  buildStoryDeckHtml,
+  buildStoryDeckSfxCues,
+  mapStoryDeckBrief,
+  STORY_DECK_CATALOG,
+  STORY_DECK_WORLDS,
+} from '../core/story-deck-engine.mjs';
+import { buildFontFaceCss } from './ui-stage-kit.mjs';
 
 const VENDOR_DIR = path.join(REPO_ROOT, 'engine', 'web', 'vendor');
 
@@ -95,6 +103,7 @@ export const RESTYLE_PACKS = Object.freeze({
   ads: Object.freeze(['ecommerce-flash-sale', 'fnb-menu-promo', 'comic-hype', 'before-after-case']),
   realestate: Object.freeze(['realestate-roi-sheet', 'bds-map-3d', 'before-after-case', 'elevated-editorial']),
   creator: Object.freeze(['podcast-quote-audiogram', 'personal-brand-story', 'checklist-lead-magnet', 'news-breaking-digest']),
+  'story-deck': Object.freeze(['desk-journal', 'swiss-poster', 'glass-deck', 'papercut-reel']),
 });
 
 export const TEMPLATE_CATALOG = Object.freeze([
@@ -640,6 +649,7 @@ export const TEMPLATE_CATALOG = Object.freeze([
       ],
     },
   },
+  ...STORY_DECK_CATALOG,
 ]);
 
 const CATALOG_BY_ID = new Map(TEMPLATE_CATALOG.map((t) => [t.id, t]));
@@ -911,6 +921,12 @@ export function mapBriefToTemplateData(templateId, brief = {}) {
     }
     case 'realestate-roi-sheet': {
       out.notes = [...points];
+      break;
+    }
+    case 'desk-journal':
+    case 'swiss-poster':
+    case 'glass-deck': {
+      Object.assign(out, mapStoryDeckBrief(templateId, brief, points));
       break;
     }
     default:
@@ -2349,6 +2365,15 @@ export function buildTemplateHtml(templateId, userData = {}) {
       return { spec, data: merged, html: renderChecklistLeadMagnetHtml(merged) };
     case 'realestate-roi-sheet':
       return { spec, data: merged, html: renderRealestateRoiSheetHtml(merged) };
+    case 'desk-journal':
+    case 'swiss-poster':
+    case 'glass-deck': {
+      const fontFaceCss = merged._fontFaceCss || '';
+      const cleanData = { ...merged };
+      delete cleanData._fontFaceCss;
+      const html = buildStoryDeckHtml(templateId, cleanData, { fontFaceCss });
+      return { spec, data: cleanData, html, sfxCues: buildStoryDeckSfxCues(templateId, cleanData, 30) };
+    }
     default:
       return { spec, data: merged, html: renderGenericStructuredHtml(templateId, merged) };
   }
@@ -2790,8 +2815,33 @@ export default {
           sources.push(absGlbSrc);
           userData.glbFile = 'model.glb';
         }
+        if (flags.avatar) {
+          const absAvatar = path.resolve(String(flags.avatar));
+          if (!fs.existsSync(absAvatar) || fs.lstatSync(absAvatar).isSymbolicLink() || !fs.statSync(absAvatar).isFile()) {
+            throw new ReelsStudioError(ERROR_CODES.SOURCE_INVALID, `Avatar file not found or invalid (symlink rejected): ${flags.avatar}`);
+          }
+          const avStat = fs.statSync(absAvatar);
+          if (avStat.size > 1_048_576) {
+            throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, `Avatar file exceeds 1 MB limit (${avStat.size} bytes): ${flags.avatar}`);
+          }
+          const ext = path.extname(absAvatar).toLowerCase();
+          const mimeMap = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+          const mime = mimeMap[ext];
+          if (!mime) {
+            throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, `Unsupported avatar format "${ext}" (valid: .png, .jpg, .jpeg, .webp, .svg)`);
+          }
+          sources.push(absAvatar);
+          userData.avatarImage = `data:${mime};base64,${fs.readFileSync(absAvatar).toString('base64')}`;
+        }
+        if (flags.theme) userData.theme = String(flags.theme).trim();
+        if (flags.cast) userData.cast = String(flags.cast).trim();
+        if (flags['fonts-dir']) {
+          userData._fontFaceCss = buildFontFaceCss(String(flags['fonts-dir']));
+        }
+        const isStoryDeck = Boolean(STORY_DECK_WORLDS[tplId]);
 
-        const { data, html } = buildTemplateHtml(tplId, userData);
+        const built = buildTemplateHtml(tplId, userData);
+        const { data, html, sfxCues } = built;
         const absDir = path.resolve(String(outDirArg));
         const { htmlPath, dataOutPath } = await writeTemplateFolder({
           tplId,
@@ -2802,6 +2852,16 @@ export default {
           sources,
           absGlbSrc,
         });
+        let sfxCuesPath = null;
+        if (Array.isArray(sfxCues) && sfxCues.length > 0) {
+          sfxCuesPath = path.join(absDir, 'sfx-cues.json');
+          guardNotOverwriteSource(sfxCuesPath, sources);
+          await withSafeTempDir('reels-studio-sfx-cues', async (tmpDir) => {
+            const tmpCues = path.join(tmpDir, 'sfx-cues.json');
+            fs.writeFileSync(tmpCues, `${JSON.stringify({ template: tplId, fps: Number(flags.fps || 30), cues: sfxCues }, null, 2)}\n`, 'utf8');
+            publishStagedFile(tmpCues, sfxCuesPath, { sources });
+          });
+        }
 
         let rendered = null;
         if (flags.render || flags.out) {
@@ -2820,6 +2880,8 @@ export default {
           name: spec.name,
           html: htmlPath,
           data_file: dataOutPath,
+          ...(sfxCuesPath ? { sfx_cues_file: sfxCuesPath, sfx_cues_count: sfxCues.length } : {}),
+          ...(isStoryDeck ? { cast: data.cast || STORY_DECK_WORLDS[tplId].defaultCast } : {}),
           duration: data.duration || 12,
           webgl: spec.webgl,
           rendered: rendered ? { out: rendered.out, width: rendered.width, height: rendered.height, fps: rendered.fps } : null,
@@ -2859,6 +2921,8 @@ export default {
           out_dir: { type: 'string' },
           data: { type: 'string', description: 'Optional path to JSON data file or inline JSON object' },
           glb: { type: 'string', description: 'Optional path to .glb 3D model for glb-showcase' },
+          cast: { type: 'string', enum: ['cat', 'fox', 'owl', 'kiko', 'none'], description: 'Optional animated SVG mascot host for StoryDeck templates' },
+          avatar: { type: 'string', description: 'Optional local PNG/JPG/WEBP/SVG avatar file (<= 1 MB, no symlink)' },
           title: { type: 'string' },
           subtitle: { type: 'string' },
           kicker: { type: 'string' },
@@ -2878,6 +2942,8 @@ export default {
           'out-dir': args.out_dir,
           ...(args.data !== undefined ? { data: args.data } : {}),
           ...(args.glb !== undefined ? { glb: args.glb } : {}),
+          ...(args.cast !== undefined ? { cast: args.cast } : {}),
+          ...(args.avatar !== undefined ? { avatar: args.avatar } : {}),
           ...(args.title !== undefined ? { title: args.title } : {}),
           ...(args.subtitle !== undefined ? { subtitle: args.subtitle } : {}),
           ...(args.kicker !== undefined ? { kicker: args.kicker } : {}),
@@ -2916,7 +2982,7 @@ export default {
           },
           pack: {
             type: 'string',
-            enum: ['business', 'education', 'ads', 'realestate', 'creator'],
+            enum: ['business', 'education', 'ads', 'realestate', 'creator', 'story-deck'],
             description: 'Preset 4-style pack when styles is omitted (default: business)',
           },
           accent: { type: 'string' },

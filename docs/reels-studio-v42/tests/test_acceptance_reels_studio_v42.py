@@ -192,13 +192,13 @@ class Acceptance_reels_studio_v42(unittest.TestCase):
         self.assertFalse(out_mp4.exists())
 
     def test_us_001_3(self):
-        """Given kho cẩm nang và hồ sơ phong cách cục bộ của `reels-studio` When người dùng gọi `guide ls`, `builder-kit ls`, `style-profile set/get` và thử tra cứu một mã guide không tồn tại Then hệ thống trả đủ 19 guide, 6 builder kit, hợp nhất đúng `project` ghi đè `global`, giữ `SKILL.md <= 4096 B`, và trả lỗi `E-reels-studio-v42-002` cho mã guide sai.
+        """Given kho cẩm nang và hồ sơ phong cách cục bộ của `reels-studio` When người dùng gọi `guide ls`, `builder-kit ls`, `style-profile set/get` và thử tra cứu một mã guide không tồn tại Then hệ thống trả đủ 21 guide, 6 builder kit, hợp nhất đúng `project` ghi đè `global`, giữ `SKILL.md <= 4096 B`, và trả lỗi `E-reels-studio-v42-002` cho mã guide sai.
 
         Covers: BR-reels-studio-v42-001, BR-reels-studio-v42-002, BR-reels-studio-v42-003, BR-reels-studio-v42-004, E-reels-studio-v42-001, E-reels-studio-v42-002, E-reels-studio-v42-003, E-reels-studio-v42-004
         """
         rc, guides, out, err = run_cli(["guide", "ls"], self.tmp_root, self._env())
         self.assertEqual(rc, 0, out + err)
-        self.assertEqual(guides["total"], 19)
+        self.assertEqual(guides["total"], 21)
 
         rc, kits, out, err = run_cli(["builder-kit", "ls"], self.tmp_root, self._env())
         self.assertEqual(rc, 0, out + err)

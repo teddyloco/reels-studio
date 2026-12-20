@@ -2,7 +2,7 @@
   "name": "reels-studio-marketplace",
   "owner": {
     "name": "AgentSea",
-    "url": "https://github.com/teddiesloco/reels-studio"
+    "url": "https://github.com/teddyloco/reels-studio"
   },
   "metadata": {
     "description": "Reels Studio v4.2.0 (MIT) — Local-First AI Video Production Suite for Claude Code, Codex, and Antigravity.",
@@ -14,7 +14,7 @@
       "source": "./",
       "version": "4.2.0",
       "license": "MIT",
-      "description": "Zero-dependency Node.js ESM video studio with 40 plugins, 115 CLI, 105 MCP tools, edit-flow, 19 Craft Guides, Style Profile, 6 Builder Kits, Filmstrip/Keep-Windows/Speed-Ramp, 18-Platform Compressor, Ad Variants, Code-Cinema & VieNeu 48kHz TTS.",
+      "description": "Zero-dependency Node.js ESM video studio with 42 plugins, 125 CLI, 109 MCP tools, edit-flow, 21 Craft Guides, Style Profile, 6 Builder Kits, Filmstrip/Keep-Windows/Speed-Ramp, 18-Platform Compressor, Ad Variants, Code-Cinema & VieNeu 48kHz TTS.",
       "category": "media-production",
       "tags": [
         "video",

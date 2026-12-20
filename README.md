@@ -6,7 +6,7 @@ Chạy thuần **Node.js >= 20 ESM + FFmpeg** · **42 mô-đun Plugin** · **125
 
 ## Quick Start Tiếng Việt — Dùng Gọn Trong 6 AI Host + CLI Trực Tiếp
 
-Clone repo một lần (`git clone https://github.com/teddiesloco/reels-studio.git && cd reels-studio`), rồi chọn đúng 1 dòng theo môi trường bạn đang dùng (thêm `--dry-run` để xem trước kế hoạch cài & snippet MCP mà không ghi file):
+Clone repo một lần (`git clone https://github.com/teddyloco/reels-studio.git && cd reels-studio`), rồi chọn đúng 1 dòng theo môi trường bạn đang dùng (thêm `--dry-run` để xem trước kế hoạch cài & snippet MCP mà không ghi file):
 
 | Môi trường | Manifest tích hợp sẵn trong repo | Lệnh cài / dùng nhanh (1 dòng) |
 | :--- | :--- | :--- |
@@ -76,6 +76,8 @@ Clone repo một lần (`git clone https://github.com/teddiesloco/reels-studio.g
   - `genie-4-live-world` ([SKILL.md](skills/genie-4-live-world/SKILL.md), Google Gemini `gemini-skills`, Apache-2.0): tạo thế giới 3D/video tương tác thời gian thực `720p @ 24fps + 48kHz` (`models/genie-4`, `/genie`).
   - `remotion` ([SKILL.md](skills/remotion/SKILL.md), Google Labs `stitch-skills`, Apache-2.0): dựng video walkthrough lập trình React bằng Remotion (`/remotion`).
   - `papercraft` ([SKILL.md](skills/papercraft/SKILL.md), Reels Studio MIT, Three.js r187): dựng video cắt giấy Pop-Up 3D/2D offline 9:16 + tiếng giấy foley (`/papercraft`).
+  - `explainer-studio` ([SKILL.md](skills/explainer-studio/SKILL.md), Reels Studio MIT + Mali Font SIL OFL-1.1): xưởng dựng video giải thích tiếng Việt `30fps` với bộ khung cắt giấy/editorial Remotion, nét bút viết tay `<InkSketchOverlay>` 221 glyph tiếng Việt, cầu nối GPT Image chuẩn OpenAI-compatible và đồng bộ giọng đọc 48kHz (`VieNeu-TTS` / `Gemini TTS` + `faster-whisper`).
+  - `viral-story-deck` ([SKILL.md](skills/viral-story-deck/SKILL.md), Reels Studio MIT): **StoryDeck** — 3 mẫu nguyên bản (`desk-journal` Sổ Tay Tạp Chí, `swiss-poster` Áp Phích Thụy Sĩ, `glass-deck` Bộ Thẻ Kính 3D), 4 nhân vật hoạt hình SVG (`--cast cat|fox|owl|kiko|none`), Remotion 4 TSX starter riêng + quy trình xưởng 3 thư mục (`doctor --smoke`, `style-profile init-workspace|analyze-ref|export-md`, `edit-flow assemble --auto-version --edit-table`).
   - Cài bất kỳ skill nào vào workspace dự án riêng (xóa dự án là dọn sạch): `reels skills install --skill <tên-skill> --workspace <dir>`.
 
 ---
@@ -124,7 +126,7 @@ reels marketing-kit scaffold san-pham-ads --topic "Combo Cà Phê Sáng" --out .
 
 # Xuất thẳng timeline.json / storyboard.json sang dự án Remotion React TSX hoặc HyperFrames HTML+GSAP
 reels remotion-bridge --plan ./work/sb/storyboard.json --out ./work/remotion-app --format remotion
-reels remotion-bridge --plan ./work/sb/storyboard.json --out ./work/hf-scene --format hyperframes
+reels remotion-bridge --plan ./work/sb/storyboard.json --out ./work/hf-scene --format hyperframes --theme glass-deck
 ```
 
 ### 3b) Ghép clip Omni/AI đã tạo sẵn thành phim 9:16 (không gọi API)

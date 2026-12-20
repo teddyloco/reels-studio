@@ -51,6 +51,7 @@ const DESIGN_POOL = Object.freeze({
     { id: 'vn-creator-pop', heading: 'Plus Jakarta Sans ExtraBold', body: 'Be Vietnam Pro Medium', mood: 'Reels/TikTok năng lượng cao, dễ đọc trên di động' },
     { id: 'vn-finance-grid', heading: 'Sora Bold', body: 'IBM Plex Mono Medium', mood: 'Số liệu tài chính, bất động sản, bảng ROI' },
     { id: 'vn-warm-story', heading: 'Lora Bold', body: 'Be Vietnam Pro Regular', mood: 'Podcast, phỏng vấn, cảm xúc chân thực' },
+    { id: 'vn-story-deck', heading: 'Be Vietnam Pro ExtraBold', body: 'Newsreader Italic / Georgia Italic', mood: 'StoryDeck đa thế giới: phối sans hiện đại và serif nghiêng ấm áp' },
   ],
   palettes: [
     { id: 'obsidian-signal', bg: '#0B1120', surface: '#1E293B', accent: '#F97316', text: '#F8FAFC', plate: '#0F172A' },
@@ -61,6 +62,9 @@ const DESIGN_POOL = Object.freeze({
     { id: 'sunlit-cream', bg: '#FFFBF2', surface: '#FEF3C7', accent: '#EA580C', text: '#1C1917', plate: '#292524' },
     { id: 'slate-glass', bg: '#0F172A', surface: '#1E293B', accent: '#A78BFA', text: '#F8FAFC', plate: '#312E81' },
     { id: 'mono-contrast', bg: '#09090B', surface: '#18181B', accent: '#FACC15', text: '#FAFAFA', plate: '#27272A' },
+    { id: 'desk-journal-warm', bg: '#FBF6EC', surface: '#FFFFFF', accent: '#D95D39', text: '#1C1917', plate: '#F3EBD9' },
+    { id: 'swiss-poster-stone', bg: '#F2EFE9', surface: '#FFFFFF', accent: '#E63946', text: '#111111', plate: '#E6E1D6' },
+    { id: 'glass-deck-emerald', bg: '#0B191C', surface: '#12272C', accent: '#2EC4B6', text: '#F8F5EE', plate: '#1A3A40' },
   ],
   layouts: [
     { id: 'brand-collage-card', structure: 'Nền màu thương hiệu + thẻ chứng thực xoay nhẹ + huy hiệu ưu đãi + nút CTA pill' },
@@ -69,6 +73,7 @@ const DESIGN_POOL = Object.freeze({
     { id: 'ugc-framed-plate', structure: 'Khung hình sản phẩm/người nói ở nửa trên + tấm nền chữ thương hiệu ở nửa dưới, không đè mặt' },
     { id: 'checklist-ticket', structure: '3 gạch đầu dòng lợi ích rõ nét + thẻ giá cắt góc + thanh tiến trình tạo nhịp khẩn trương' },
     { id: 'editorial-quote', structure: 'Tiêu đề chữ lớn biên tập + trích dẫn nguồn kiểm chứng + chỉ dẫn hành động cuối khung' },
+    { id: 'story-deck-trio', structure: 'Bộ 3 bố cục nguyên bản: Sổ tay kẹp tab trên (desk-journal), Áp phích Thụy Sĩ ticker đáy (swiss-poster), Bộ thẻ kính 3D vòng cung (glass-deck)' },
   ],
   hook_formulas: [
     { id: 'contrarian-stop', template: 'Đừng làm [cách cũ] nữa nếu bạn vẫn đang mất [chi phí/thời gian].' },
@@ -87,6 +92,8 @@ const DESIGN_POOL = Object.freeze({
     { id: 'progress-sweep', desc: 'Thanh tiến độ chạy sát rìa an toàn, giữ nhịp thị giác trong 15–30 giây.' },
     { id: 'speed-bridge', desc: 'Tua nhanh 4× đoạn chờ tải/biên dịch rồi trả về 1× ngay khoảnh khắc hiện kết quả.' },
     { id: 'j-cut-lead', desc: 'Cho tiếng nói câu sau đi trước hình 0.15–0.25s để nối đoạn tự nhiên không khựng.' },
+    { id: 'highlighter-wipe', desc: 'Quét vệt bút dạ quang từ trái sang phải phía sau từ khóa trọng tâm trên nền giấy kem.' },
+    { id: 'deck-fan-toss', desc: 'Hất thẻ kính 3D xoay nhẹ lên góc trên trái để lộ thẻ tiếp theo đang xếp sẵn phía sau.' },
   ],
 });
 
@@ -95,7 +102,7 @@ export const CRAFT_GUIDES = Object.freeze([
     slug: 'index',
     category: 'operational',
     title: 'Mục Lục Kho Tri Thức Dựng Video (Craft Library)',
-    summary: 'Bản đồ toàn bộ 19 cẩm nang vận hành, kỹ thuật dựng phim, quảng cáo và 6 vai trò builder.',
+    summary: 'Bản đồ toàn bộ 21 cẩm nang vận hành, kỹ thuật dựng phim, quảng cáo và 6 vai trò builder.',
     recommended_commands: ['reels guide ls', 'reels guide show workflow', 'reels edit-flow status'],
     body: [
       '# Mục Lục Kho Tri Thức Reels Studio',
@@ -357,6 +364,33 @@ export const CRAFT_GUIDES = Object.freeze([
       '- Không tạo 5 biến thể chỉ khác nhau 1 câu mở đầu: chạy `reels ad-variants` để sinh 5 cấu trúc thị giác độc lập.',
       '- Tự động kiểm cứng vùng an toàn (14% trên / 25% dưới) và cắt sạch khoảng lặng mở đầu để hook rơi đúng giây đầu tiên.',
       '- Sau mỗi đợt chạy quảng cáo, ghi lại hook thắng, nhịp cắt và kiểu phụ đề vào `reels style-profile set --patch \'{"winning_hooks":[...]}\'` để đợt tạo tiếp theo kế thừa trực tiếp.',
+    ].join('\n'),
+  },
+  {
+    slug: 'story-deck-original-formats',
+    category: 'craft',
+    title: 'StoryDeck: 3 Thế Giới Video Nguyên Bản & 4 Nhân Vật Dẫn Chuyện',
+    summary: 'Áp dụng nguyên lý giữ chân bằng 3 mẫu gốc hoàn toàn khác nhau (desk-journal, swiss-poster, glass-deck), 4 nhân vật SVG và Remotion 4 TSX starter.',
+    recommended_commands: ['reels template restyle --pack story-deck --title "Chủ đề" --points "Ý 1;Ý 2;Ý 3" --out-dir ./out-deck', 'reels template render swiss-poster --cast fox --out-dir ./out-swiss --render'],
+    body: [
+      '# StoryDeck - Bộ 3 Thế Giới Thị Giác Nguyên Bản',
+      '- **`desk-journal` (Sổ Tay Tạp Chí Sáng):** giấy kem `#FBF6EC` kẻ ngang + băng dính thẻ, tab kẹp sách trên cùng, phụ đề bút dạ quang quét ngang, mặc định Mochi (`cat`).',
+      '- **`swiss-poster` (Áp Phích Thụy Sĩ):** nền đá ấm `#F2EFE9` + đường kẻ đen 3.5px + số chương mờ nền, thanh phân đoạn & đồng hồ đáy, phụ đề khối đen căn trái, mặc định Milo (`fox`).',
+      '- **`glass-deck` (Bộ Thẻ Kính Tầng Sâu):** nền rừng ngọc bích `#0B191C` + 2 thẻ kính chồng 3D, vòng cung tiến độ phía trên, phụ đề thanh kính nổi, mặc định Kiko (`kiko`).',
+      '- Chọn nhân vật bằng `--cast cat|fox|owl|kiko|none` hoặc gắn ảnh riêng `--avatar ./anh.png`. Bản Remotion 4 TSX nằm tại `skills/viral-story-deck/remotion-starter/`.',
+    ].join('\n'),
+  },
+  {
+    slug: 'creator-workspace-workflow',
+    category: 'operational',
+    title: 'Quy Trình Xưởng Video 3 Thư Mục: Kiểm Thử, Học Nhịp, Dựng Nháp',
+    summary: 'Thiết lập Xuong-Video (01-nguon-tho / 02-hoc-nhip / 03-ban-dung), đo thông số nhịp ra ho-so-phong-cach.md và xuất nháp đánh phiên bản kèm bảng mốc giây.',
+    recommended_commands: ['reels doctor --smoke --pretty', 'reels style-profile init-workspace --dir "./Xuong-Video"', 'reels style-profile analyze-ref "./Xuong-Video/02-hoc-nhip"/*.mp4 --save --export-md', 'reels edit-flow assemble --auto-version --edit-table'],
+    body: [
+      '# Quy Trình Xưởng Video 3 Thư Mục',
+      '- **Bước 1 (Kiểm thử thật):** Chạy `reels doctor --smoke` kiểm `Node >= 22.19`, FFmpeg, Whisper, `yt-dlp` và encode/probe thử clip 0.2s. Luôn báo dung lượng ước tính và xin phép trước khi cài; không hỏi mật khẩu trong chat.',
+      '- **Bước 2 (Học nhịp, không sao chép):** Đặt 1-5 video mẫu cục bộ vào `02-hoc-nhip/`. Chạy `reels style-profile analyze-ref` để đo LUFS, khoảng lặng, nhịp cắt, tách filmstrip và xuất `ho-so-phong-cach.md`. Sáng tạo mẫu/nhân vật/bố cục mới từ nguyên lý đo được, không làm lại video mẫu.',
+      '- **Bước 3 (Dựng nháp an toàn):** Giữ nguyên `01-nguon-tho/`. Xuất nháp vào `03-ban-dung/` với `--auto-version --edit-table` để lưu `draft-v2`, `draft-v3` kèm bảng mốc giây đã cắt/giữ; chỉ xuất bản cuối khi người dùng duyệt.',
     ].join('\n'),
   },
 ]);
@@ -898,7 +932,359 @@ export function resetStyleProfile({ scope = 'project', projectDir } = {}) {
   };
 }
 
-async function assembleBeatsWithFfmpeg({ beats, mediaMap, fallbackSource, outPath, fps, width, height }) {
+function fmtSec(sec) {
+  const s = Math.max(0, Number(sec) || 0);
+  const mins = Math.floor(s / 60);
+  const rem = s - mins * 60;
+  return `${String(mins).padStart(2, '0')}:${rem.toFixed(1).padStart(4, '0')}`;
+}
+
+export function renderStyleProfileMarkdown(profile = {}, refSummary = null) {
+  const p = profile && typeof profile === 'object' ? profile : DEFAULT_STYLE_PROFILE;
+  const pal = p.palette || DEFAULT_STYLE_PROFILE.palette;
+  const fonts = p.fonts || DEFAULT_STYLE_PROFILE.fonts;
+  const offLimits = Array.isArray(p.off_limits) && p.off_limits.length
+    ? p.off_limits
+    : [
+        'Không sao chép hình ảnh, giọng nói, nhạc nền, nhân vật, logo hay làm lại bố cục y hệt video tham khảo.',
+        'Sáng tạo mẫu mới, bảng màu riêng và nhân vật dẫn chuyện riêng từ nguyên lý nhịp dựng.',
+        'Không sửa hoặc xóa file quay thô trong thư mục 01-nguon-tho.',
+        'Không gắn watermark, không che chữ phụ đề vào vùng HUD dưới (20%) hoặc cạnh phải (15%).',
+      ];
+  const notes = Array.isArray(p.notes) && p.notes.length
+    ? p.notes
+    : ['Giữ mặt, giọng nói và chất riêng của người quay; lấy cảm hứng cấu trúc từ video mẫu.'];
+  const hooks = Array.isArray(p.winning_hooks) ? p.winning_hooks : [];
+
+  const lines = [
+    `# Hồ Sơ Phong Cách${p.brand_name ? ` - ${p.brand_name}` : ''}`,
+    '',
+    '> **Nguyên tắc sáng tạo:** Chỉ học nguyên lý nhịp cắt, cấu trúc giữ chân và chuẩn âm thanh từ video mẫu; luôn sáng tạo bố cục, nhân vật và chủ đề riêng.',
+    '',
+    '## 1. Thông số cụ thể',
+    `- **Tỷ lệ khung hình:** \`${p.aspect || '9:16'}\``,
+    `- **Nhịp cắt mục tiêu:** \`${p.pacing_sec ?? 3.0} giây\` / chuyển nhịp`,
+    `- **Kiểu phụ đề:** \`${p.caption_preset || 'karaoke'}\` (tiếng Việt đủ dấu; hỏi lại khi chưa chắc tên riêng)`,
+    `- **Màu sắc (Palette):** nền \`${pal.bg}\` · bề mặt \`${pal.surface}\` · màu nhấn \`${pal.accent}\` · chữ \`${pal.text}\``,
+    `- **Font chữ:** tiêu đề \`${fonts.heading}\` · nội dung \`${fonts.body}\``,
+    `- **Chỉnh màu:** \`${p.color_grade || 'natural'}\``,
+    `- **Nhạc nền:** \`${p.music_mood || 'upbeat-clean'}\` (chỉ dùng nhạc có quyền dùng, nhỏ hơn giọng rõ rệt)`,
+    `- **Âm thanh chuẩn:** \`-14.0 LUFS\`, trần đỉnh thực \`<= -1.5 dBTP\` (48kHz, 0 rè)`,
+    `- **Vùng an toàn:** \`${p.safe_zone_platform || 'universal'}\``,
+    '',
+    '## 2. Ghi chú phong cách & điểm nhận diện',
+    ...notes.map((n) => `- ${n}`),
+    '',
+  ];
+
+  if (hooks.length > 0) {
+    lines.push('## 3. Hook mở đầu đã hiệu quả', ...hooks.map((h) => `- ${h}`), '');
+  }
+
+  lines.push('## Quy tắc tránh lặp & không làm', ...offLimits.map((o) => `- ${o}`), '');
+
+  if (refSummary && Array.isArray(refSummary.videos) && refSummary.videos.length > 0) {
+    lines.push(
+      '## Đối chiếu video tham khảo (chỉ xem & học gu)',
+      `- **Số video đã đo:** ${refSummary.videos.length}`,
+      `- **Tỷ lệ phổ biến:** ${refSummary.common?.dominant_aspect || '9:16'} @ ${refSummary.common?.dominant_fps || 30}fps`,
+      `- **Độ dài trung bình:** ${refSummary.common?.avg_duration_sec ?? 'UNVERIFIED'}s`,
+      `- **Âm lượng trung bình:** ${refSummary.common?.avg_lufs !== null && refSummary.common?.avg_lufs !== undefined ? `${refSummary.common.avg_lufs} LUFS` : 'UNVERIFIED'}`,
+      `- **Nhịp cắt ước tính:** ${refSummary.common?.estimated_pacing_sec !== null && refSummary.common?.estimated_pacing_sec !== undefined ? `${refSummary.common.estimated_pacing_sec}s / lần chuyển` : 'UNVERIFIED'}`,
+      `- **Tỷ lệ khoảng lặng trung bình:** ${refSummary.common?.avg_dead_air_pct ?? 0}%`,
+      '',
+    );
+    if (Array.isArray(refSummary.differences) && refSummary.differences.length > 0) {
+      lines.push('### Điểm khác nhau giữa các video mẫu', ...refSummary.differences.map((d) => `- ${d}`), '');
+    }
+  }
+
+  lines.push(
+    '## Quy ước duyệt bản nháp',
+    '- Xuất bản nháp vào `03-ban-dung/` với tên đánh số mới (`draft.mp4`, `draft-v2.mp4`, ...).',
+    '- Luôn đính kèm bảng mốc giây (`edit-table.md`): đã cắt gì, đã thêm gì.',
+    '- Chỉ xuất bản cuối khi người dùng xác nhận duyệt.',
+    '',
+  );
+  return lines.join('\n');
+}
+
+export function initBeginnerWorkspace(targetDir) {
+  const absRoot = path.resolve(targetDir || path.join(process.cwd(), 'Xuong-Video'));
+  ensureDirSafe(absRoot, absRoot);
+  const subNames = ['01-nguon-tho', '02-hoc-nhip', '03-ban-dung'];
+  const createdDirs = [];
+  for (const name of subNames) {
+    const dirPath = ensureContainedNonSymlink(name, absRoot);
+    if (!fs.existsSync(dirPath)) {
+      fs.mkdirSync(dirPath, { recursive: true });
+      createdDirs.push(dirPath);
+    }
+  }
+  const profileMdPath = ensureContainedNonSymlink('ho-so-phong-cach.md', absRoot);
+  let profileCreated = false;
+  if (!fs.existsSync(profileMdPath)) {
+    const { effective } = getEffectiveStyleProfile({ projectDir: absRoot });
+    safeWriteText(profileMdPath, renderStyleProfileMarkdown(effective), { rootDir: absRoot });
+    profileCreated = true;
+  }
+  const readmePath = ensureContainedNonSymlink('README-XUONG.md', absRoot);
+  let readmeCreated = false;
+  if (!fs.existsSync(readmePath)) {
+    const body = [
+      '# Xưởng Video - Reels Studio',
+      '',
+      '- `01-nguon-tho/`: Chứa bản quay gốc. **Không sửa, không xóa file nguồn.**',
+      '- `02-hoc-nhip/`: Đặt 1-5 video mẫu cục bộ để đo nhịp & học nguyên lý (tuyệt đối không sao chép hình/tiếng/nhạc hay bố cục).',
+      '- `03-ban-dung/`: Chứa bản nháp đánh phiên bản (`draft.mp4`, `draft-v2.mp4`...) và bản cuối sau khi duyệt.',
+      '- `ho-so-phong-cach.md`: Hồ sơ phong cách, bảng màu, nhân vật và quy tắc tránh lặp.',
+      '',
+      '## Lệnh bắt đầu nhanh',
+      '1. `reels doctor --smoke --pretty`',
+      '2. `reels style-profile analyze-ref "./02-hoc-nhip"/*.mp4 --project-dir . --save --export-md`',
+      '3. `reels template restyle --pack story-deck --title "Chủ đề" --points "Ý 1;Ý 2;Ý 3" --out-dir ./03-ban-dung/thu-mau`',
+      '',
+    ].join('\n');
+    safeWriteText(readmePath, body, { rootDir: absRoot });
+    readmeCreated = true;
+  }
+  return {
+    ok: true,
+    workspace: absRoot,
+    folders: {
+      raw: path.join(absRoot, '01-nguon-tho'),
+      reference: path.join(absRoot, '02-hoc-nhip'),
+      output: path.join(absRoot, '03-ban-dung'),
+    },
+    created_dirs: createdDirs,
+    profile_md: profileMdPath,
+    profile_created: profileCreated,
+    readme_file: readmePath,
+    readme_created: readmeCreated,
+  };
+}
+
+async function analyzeSingleReferenceVideo(videoPath, filmstripOutPath) {
+  const abs = assertSafeLocalFile(videoPath, 'Reference video file');
+  const probe = await probeMedia(abs);
+  const dur = Math.max(0.1, Number(probe.duration) || 0.1);
+  const w = Number(probe.width) || 0;
+  const h = Number(probe.height) || 0;
+  const aspect = w > 0 && h > 0 ? (Math.abs(w / h - 9 / 16) < 0.08 ? '9:16' : Math.abs(w / h - 16 / 9) < 0.08 ? '16:9' : Math.abs(w / h - 1) < 0.08 ? '1:1' : `${w}x${h}`) : 'unknown';
+
+  // Scene cuts & audio loudness/silence via FFmpeg (single safe call each)
+  const cutRes = await runCmd(
+    'ffmpeg',
+    ['-hide_banner', '-protocol_whitelist', 'file,pipe', '-i', abs, '-vf', "select='gt(scene,0.18)',showinfo", '-f', 'null', '-'],
+    { timeoutMs: 45_000, allowFail: true },
+  );
+  const rawPts = [...String(cutRes.stderr || '').matchAll(/pts_time:([0-9.]+)/g)].map((m) => Number.parseFloat(m[1])).filter(Number.isFinite);
+  const cuts = [];
+  for (const t of rawPts) {
+    if (cuts.length === 0 || t - cuts[cuts.length - 1] >= 0.35) cuts.push(Number(t.toFixed(2)));
+  }
+  const gaps = cuts.length >= 2 ? cuts.slice(1).map((t, i) => Number((t - cuts[i]).toFixed(2))) : [];
+  const avgGap = gaps.length ? Number((gaps.reduce((a, b) => a + b, 0) / gaps.length).toFixed(2)) : null;
+
+  let integratedLufs = null;
+  let truePeakDbfs = null;
+  let silenceCount = 0;
+  let silenceTotalSec = 0;
+  if (probe.audioStream) {
+    const audRes = await runCmd(
+      'ffmpeg',
+      ['-hide_banner', '-protocol_whitelist', 'file,pipe', '-i', abs, '-af', 'ebur128=peak=true,silencedetect=noise=-32dB:d=0.35', '-f', 'null', '-'],
+      { timeoutMs: 45_000, allowFail: true },
+    );
+    const errTxt = String(audRes.stderr || '');
+    const lufsMatches = [...errTxt.matchAll(/^\s*I:\s*(-?[0-9.]+)\s*LUFS/gm)];
+    if (lufsMatches.length) integratedLufs = Number.parseFloat(lufsMatches[lufsMatches.length - 1][1]);
+    const peakMatches = [...errTxt.matchAll(/^\s*Peak:\s*(-?[0-9.]+)\s*dBFS/gm)];
+    if (peakMatches.length) truePeakDbfs = Number.parseFloat(peakMatches[peakMatches.length - 1][1]);
+    const silDurs = [...errTxt.matchAll(/silence_duration:\s*([0-9.]+)/g)].map((m) => Number.parseFloat(m[1])).filter(Number.isFinite);
+    silenceCount = silDurs.length;
+    silenceTotalSec = Number(silDurs.reduce((a, b) => a + b, 0).toFixed(2));
+  }
+
+  let filmstrip = null;
+  if (filmstripOutPath) {
+    const sampleFps = Number(Math.max(0.1, Math.min(2, 6 / dur)).toFixed(4));
+    const fsRes = await runCmd(
+      'ffmpeg',
+      ['-y', '-hide_banner', '-loglevel', 'error', '-protocol_whitelist', 'file,pipe', '-i', abs, '-vf', `fps=${sampleFps},scale=240:-2,tile=3x2`, '-frames:v', '1', filmstripOutPath],
+      { timeoutMs: 30_000, allowFail: true },
+    );
+    if (fsRes.ok && fs.existsSync(filmstripOutPath)) {
+      filmstrip = filmstripOutPath;
+    }
+  }
+
+  return {
+    file: path.basename(abs),
+    path: abs,
+    width: w,
+    height: h,
+    aspect,
+    fps: Math.round(Number(probe.fps) || 0),
+    duration_sec: Number(dur.toFixed(2)),
+    has_audio: Boolean(probe.audioStream),
+    integrated_lufs: integratedLufs,
+    true_peak_dbfs: truePeakDbfs,
+    silence_count: silenceCount,
+    silence_total_sec: silenceTotalSec,
+    dead_air_pct: Number(((silenceTotalSec / dur) * 100).toFixed(1)),
+    scene_cuts_count: cuts.length,
+    cuts_per_min: Number((cuts.length / (dur / 60)).toFixed(1)),
+    avg_cut_gap_sec: avgGap,
+    filmstrip,
+  };
+}
+
+export async function analyzeReferenceVideos({ files = [], projectDir, outDir, save = false, exportMd = false, caller = 'human' } = {}) {
+  const list = (Array.isArray(files) ? files : []).filter(Boolean);
+  if (list.length === 0) {
+    throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, 'analyze-ref requires 1 to 5 local reference video files.');
+  }
+  if (list.length > 5) {
+    throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, 'analyze-ref supports at most 5 reference videos per run.');
+  }
+  const absProjRoot = projectDir ? path.resolve(String(projectDir)) : null;
+  const restrictToProj = caller === 'agent' && Boolean(absProjRoot);
+  const absOutDir = outDir
+    ? (restrictToProj ? ensureContainedNonSymlink(String(outDir), absProjRoot) : path.resolve(String(outDir)))
+    : null;
+  if (absOutDir) ensureDirSafe(absOutDir, restrictToProj ? absProjRoot : absOutDir);
+
+  const videos = [];
+  for (let i = 0; i < list.length; i++) {
+    const stripPath = absOutDir
+      ? ensureContainedNonSymlink(`ref-${String(i + 1).padStart(2, '0')}-strip.jpg`, absOutDir)
+      : null;
+    videos.push(await analyzeSingleReferenceVideo(list[i], stripPath));
+  }
+
+  const mode = (arr) => {
+    const freq = new Map();
+    for (const v of arr) freq.set(v, (freq.get(v) || 0) + 1);
+    return [...freq.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  };
+  const avg = (arr) => (arr.length ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2)) : null);
+
+  const lufsVals = videos.map((v) => v.integrated_lufs).filter((v) => v !== null);
+  const gapVals = videos.map((v) => v.avg_cut_gap_sec).filter((v) => v !== null);
+  const common = {
+    dominant_aspect: mode(videos.map((v) => v.aspect)) || '9:16',
+    dominant_fps: mode(videos.map((v) => v.fps)) || 30,
+    avg_duration_sec: avg(videos.map((v) => v.duration_sec)),
+    avg_lufs: avg(lufsVals),
+    avg_cuts_per_min: avg(videos.map((v) => v.cuts_per_min)),
+    estimated_pacing_sec: gapVals.length ? avg(gapVals) : null,
+    avg_dead_air_pct: avg(videos.map((v) => v.dead_air_pct)) ?? 0,
+  };
+
+  const differences = [];
+  const uniqueAspects = [...new Set(videos.map((v) => v.aspect))];
+  if (uniqueAspects.length > 1) differences.push(`Tỷ lệ khung hình khác nhau: ${uniqueAspects.join(', ')}.`);
+  const durs = videos.map((v) => v.duration_sec);
+  if (durs.length > 1 && Math.max(...durs) - Math.min(...durs) >= 15) {
+    differences.push(`Độ dài chênh lệch từ ${Math.min(...durs)}s đến ${Math.max(...durs)}s.`);
+  }
+  const cpm = videos.map((v) => v.cuts_per_min);
+  if (cpm.length > 1 && Math.max(...cpm) - Math.min(...cpm) >= 10) {
+    differences.push(`Tốc độ cắt trải rộng từ ${Math.min(...cpm)} đến ${Math.max(...cpm)} lần/phút.`);
+  }
+  if (differences.length === 0) {
+    differences.push(videos.length === 1 ? 'Mới đo 1 video mẫu; nên bổ sung 3-5 video để so sánh điểm chung và khác.' : 'Các video mẫu khá đồng đều về tỷ lệ, độ dài và tốc độ cắt.');
+  }
+
+  let savedProfile = null;
+  if (save) {
+    const patch = {
+      aspect: ['9:16', '16:9', '1:1'].includes(common.dominant_aspect) ? common.dominant_aspect : undefined,
+      pacing_sec: common.estimated_pacing_sec ?? undefined,
+    };
+    const cleanPatch = Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined));
+    if (Object.keys(cleanPatch).length > 0) {
+      savedProfile = updateStyleProfile({ patch: cleanPatch, scope: 'project', projectDir, caller: 'agent' });
+    }
+  }
+
+  let mdPath = null;
+  if (exportMd) {
+    const absProj = path.resolve(projectDir || process.cwd());
+    ensureDirSafe(absProj, absProj);
+    mdPath = ensureContainedNonSymlink('ho-so-phong-cach.md', absProj);
+    const { effective } = getEffectiveStyleProfile({ projectDir: absProj });
+    safeWriteText(mdPath, renderStyleProfileMarkdown(effective, { videos, common, differences }), { rootDir: absProj });
+  }
+
+  return {
+    ok: true,
+    inspiration_only: true,
+    do_not_reuse_assets: true,
+    policy_vi: 'Chỉ dùng các video tham khảo này để xem và học nhịp dựng/bảng màu. Tuyệt đối không lấy lại hình ảnh, giọng nói, nhạc nền hay logo.',
+    count: videos.length,
+    videos,
+    common,
+    differences,
+    saved: Boolean(savedProfile),
+    profile_md: mdPath,
+    next_step_vi: 'Mở filmstrip (nếu truyền --out-dir) để học nhịp, sau đó chọn mẫu & nhân vật mới trong StoryDeck (desk-journal / swiss-poster / glass-deck) thay vì làm lại bố cục video mẫu.',
+  };
+}
+
+export function resolveVersionedOutputPath(outPath) {
+  const abs = path.resolve(String(outPath));
+  if (!fs.existsSync(abs)) return abs;
+  const dir = path.dirname(abs);
+  const ext = path.extname(abs);
+  const base = path.basename(abs, ext).replace(/-v\d+$/i, '');
+  let v = 2;
+  while (v < 999) {
+    const candidate = path.join(dir, `${base}-v${v}${ext}`);
+    if (!fs.existsSync(candidate)) return candidate;
+    v += 1;
+  }
+  throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, `Too many draft versions for ${abs}`);
+}
+
+export function buildEditDecisionTable(resolvedBeats = []) {
+  const rows = [];
+  let tlCursor = 0;
+  let prevEndBySource = new Map();
+  for (let i = 0; i < resolvedBeats.length; i++) {
+    const { beat, src } = resolvedBeats[i];
+    const maxDur = Math.max(0.1, Number(src.probe.duration) || beat.end);
+    const start = Math.max(0, Math.min(maxDur - 0.05, beat.start));
+    const end = Math.max(start + 0.05, Math.min(maxDur, beat.end));
+    const prevEnd = prevEndBySource.get(src.abs) ?? 0;
+    if (start - prevEnd >= 0.25) {
+      rows.push({
+        timeline_range: fmtSec(tlCursor),
+        source_range: `${fmtSec(prevEnd)}-${fmtSec(start)}`,
+        action: 'Cắt bỏ',
+        note: `Lược bỏ ${(start - prevEnd).toFixed(1)}s khoảng trống/đoạn ngoài kế hoạch`,
+      });
+    }
+    const dur = end - start;
+    rows.push({
+      timeline_range: `${fmtSec(tlCursor)}-${fmtSec(tlCursor + dur)}`,
+      source_range: `${fmtSec(start)}-${fmtSec(end)}`,
+      action: 'Giữ lại',
+      note: String(beat.text || beat.label || `Beat #${beat.index || i + 1}`).slice(0, 90),
+    });
+    tlCursor += dur;
+    prevEndBySource.set(src.abs, Math.max(prevEnd, end));
+  }
+  const mdLines = [
+    '| Mốc giây bản dựng | Mốc nguồn | Hành động | Ghi chú |',
+    '| :--- | :--- | :--- | :--- |',
+    ...rows.map((r) => `| ${r.timeline_range} | ${r.source_range} | ${r.action} | ${r.note.replace(/\|/g, '/')} |`),
+  ];
+  return { rows, markdown: mdLines.join('\n') };
+}
+
+async function assembleBeatsWithFfmpeg({ beats, mediaMap, fallbackSource, outPath, fps, width, height, writeEditTable = false }) {
   const absOut = path.resolve(outPath);
   const uniqueSources = [];
   const sourceIndexMap = new Map();
@@ -1007,14 +1393,28 @@ async function assembleBeatsWithFfmpeg({ beats, mediaMap, fallbackSource, outPat
     const allSrcPaths = uniqueSources.map((s) => s.abs);
     guardNotOverwriteSource(absOut, allSrcPaths);
     guardNotOverwriteSource(destProv, allSrcPaths);
-    publishTransaction([
+    const decisionTable = buildEditDecisionTable(resolvedBeats);
+    const destEditTable = `${absOut}.edit-table.md`;
+    const txItems = [
       { stagedPath: tmpOut, destPath: absOut, sources: allSrcPaths },
       { stagedPath: provPath, destPath: destProv, sources: allSrcPaths },
-    ], { sources: allSrcPaths });
+    ];
+    let editTableFile = null;
+    if (writeEditTable && resolvedBeats.length > 0 && decisionTable.rows.length > 0) {
+      const tmpTable = path.join(tmpDir, 'edit-table.md');
+      fs.writeFileSync(tmpTable, `${decisionTable.markdown}\n`, 'utf8');
+      guardNotOverwriteSource(destEditTable, allSrcPaths);
+      txItems.push({ stagedPath: tmpTable, destPath: destEditTable, sources: allSrcPaths });
+      editTableFile = destEditTable;
+    }
+    publishTransaction(txItems, { sources: allSrcPaths });
 
     return {
       out: absOut,
       provenance: destProv,
+      ...(editTableFile ? { edit_table_file: editTableFile } : {}),
+      edit_table: decisionTable.rows,
+      edit_table_md: decisionTable.markdown,
       sha256: provPayload.output_sha256,
       duration_sec: Number((outProbe.duration || tlCursor).toFixed(3)),
       width: outProbe.width || targetW,
@@ -1299,14 +1699,16 @@ async function handleEditFlow(args, flags) {
       throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, 'assemble requires --out <output.mp4>.');
     }
     const mediaMap = parseJsonInput(flags['media-map'], 'media-map') || {};
+    const resolvedOut = flags['auto-version'] ? resolveVersionedOutputPath(flags.out) : flags.out;
     const assembled = await assembleBeatsWithFfmpeg({
       beats: state.plan.beats,
       mediaMap,
       fallbackSource: flags.source || flags.input || null,
-      outPath: flags.out,
+      outPath: resolvedOut,
       fps: flags.fps,
       width: flags.width,
       height: flags.height,
+      writeEditTable: Boolean(flags['edit-table']),
     });
 
     pushUndoSnapshot(state, 'assemble');
@@ -1541,7 +1943,7 @@ function handleGuide(args, flags) {
   throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, `Unknown guide action "${action}". Use ls, show <slug>, or search <query>.`);
 }
 
-function handleStyleProfile(args, flags) {
+async function handleStyleProfile(args, flags) {
   const action = String(args[0] || flags.action || 'get').trim().toLowerCase();
   const projectDir = flags['project-dir'] || flags.project || process.cwd();
   const scope = String(flags.scope || 'project').trim().toLowerCase();
@@ -1564,7 +1966,40 @@ function handleStyleProfile(args, flags) {
   if (action === 'reset') {
     return { action: 'reset', ...resetStyleProfile({ scope, projectDir }) };
   }
-  throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, `Unknown style-profile action "${action}". Use get, set, or reset.`);
+  if (action === 'init-workspace') {
+    return { action: 'init-workspace', ...initBeginnerWorkspace(flags.dir || args[1] || flags['out-dir'] || projectDir) };
+  }
+  if (action === 'export-md') {
+    const absProj = path.resolve(projectDir);
+    ensureDirSafe(absProj, absProj);
+    const { effective } = getEffectiveStyleProfile({ projectDir: absProj });
+    const markdown = renderStyleProfileMarkdown(effective);
+    const caller = flags.caller === 'agent' ? 'agent' : 'human';
+    const outArg = flags.out
+      ? (caller === 'agent' ? ensureContainedNonSymlink(String(flags.out), absProj) : path.resolve(String(flags.out)))
+      : ensureContainedNonSymlink('ho-so-phong-cach.md', absProj);
+    const outRoot = caller === 'agent' ? absProj : path.dirname(outArg);
+    ensureDirSafe(path.dirname(outArg), outRoot);
+    safeWriteText(outArg, markdown, { rootDir: outRoot });
+    return { action: 'export-md', ok: true, file: outArg, markdown };
+  }
+  if (action === 'analyze-ref') {
+    const cliFiles = args.slice(1).filter((a) => typeof a === 'string' && !a.startsWith('-'));
+    const flagFiles = Array.isArray(flags.files) ? flags.files : (flags.files ? String(flags.files).split(',') : []);
+    const files = cliFiles.length ? cliFiles : flagFiles;
+    return {
+      action: 'analyze-ref',
+      ...(await analyzeReferenceVideos({
+        files,
+        projectDir,
+        outDir: flags['out-dir'] || flags.out || null,
+        save: Boolean(flags.save),
+        exportMd: Boolean(flags['export-md']),
+        caller: flags.caller === 'agent' ? 'agent' : 'human',
+      })),
+    };
+  }
+  throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, `Unknown style-profile action "${action}". Use get, set, reset, init-workspace, export-md, or analyze-ref.`);
 }
 
 function handleBuilderKit(args, flags) {
@@ -1672,8 +2107,8 @@ export default {
 
     api.registerCommand({
       name: 'style-profile',
-      summary: 'Persistent project/global brand kit & AI board notes (100% free MIT, unlimited projects)',
-      usage: 'reels-studio style-profile <get|set|reset> [--scope project|global] [--patch JSON] [--project-dir DIR]',
+      summary: 'Persistent project/global brand kit, ho-so-phong-cach.md export, 3-folder workspace init & local reference video analyzer (MIT)',
+      usage: 'reels-studio style-profile <get|set|reset|init-workspace|export-md|analyze-ref> [files...] [--scope project|global] [--patch JSON] [--project-dir DIR] [--dir DIR] [--out FILE] [--save] [--export-md]',
       run: async ({ args, flags }) => handleStyleProfile(args, flags),
     });
 
@@ -1710,6 +2145,8 @@ export default {
           source: { type: 'string' },
           media_map: { type: 'object' },
           out: { type: 'string' },
+          auto_version: { type: 'boolean' },
+          edit_table: { type: 'boolean' },
           label: { type: 'string' },
           id: { type: 'string' },
         },
@@ -1735,6 +2172,8 @@ export default {
         source: params.source,
         'media-map': params.media_map,
         out: params.out,
+        'auto-version': params.auto_version,
+        'edit-table': params.edit_table,
         label: params.label,
         id: params.id,
       }),
@@ -1765,9 +2204,15 @@ export default {
       inputSchema: {
         type: 'object',
         properties: {
-          action: { type: 'string', enum: ['get', 'set', 'reset'], default: 'get' },
+          action: { type: 'string', enum: ['get', 'set', 'reset', 'init-workspace', 'export-md', 'analyze-ref'], default: 'get' },
           scope: { type: 'string', enum: ['project', 'global'], default: 'project' },
           project_dir: { type: 'string' },
+          dir: { type: 'string' },
+          out: { type: 'string' },
+          out_dir: { type: 'string' },
+          files: { type: 'array', items: { type: 'string' } },
+          save: { type: 'boolean' },
+          export_md: { type: 'boolean' },
           patch: { type: 'object' },
           caller: { type: 'string', enum: ['human', 'agent'], default: 'agent' },
         },
@@ -1775,6 +2220,12 @@ export default {
       handler: async (params) => handleStyleProfile([params.action || 'get'], {
         scope: params.scope,
         'project-dir': params.project_dir,
+        dir: params.dir,
+        out: params.out,
+        'out-dir': params.out_dir,
+        files: params.files,
+        save: params.save,
+        'export-md': params.export_md,
         patch: params.patch,
         caller: params.caller || 'agent',
       }),

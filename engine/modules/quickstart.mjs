@@ -26,7 +26,7 @@ export const GOAL_METADATA = Object.freeze({
   'chia-se': {
     id: 'chia-se',
     label_vi: 'Chia Sẻ Giá Trị & Xây Kênh Cá Nhân',
-    candidate_templates: ['elevated-editorial', 'personal-brand-story', 'checklist-lead-magnet', 'papercut-reel', 'vox-collage'],
+    candidate_templates: ['elevated-editorial', 'personal-brand-story', 'checklist-lead-magnet', 'papercut-reel', 'vox-collage', 'desk-journal', 'swiss-poster', 'glass-deck'],
   },
   bds: {
     id: 'bds',
@@ -41,7 +41,7 @@ export const GOAL_METADATA = Object.freeze({
   'cong-nghe': {
     id: 'cong-nghe',
     label_vi: 'Công Nghệ, Phần Mềm, AI & SaaS',
-    candidate_templates: ['saas-feature-bento', 'isometric-keynote', 'news-breaking-digest', 'option-compare', 'mindmap-pan'],
+    candidate_templates: ['saas-feature-bento', 'isometric-keynote', 'news-breaking-digest', 'option-compare', 'mindmap-pan', 'glass-deck', 'swiss-poster'],
   },
   podcast: {
     id: 'podcast',
@@ -325,6 +325,12 @@ export function chooseRecommendedTemplate(goal, availableTemplateIds = [], topic
     candidates = ['bilingual-edu', ...candidates];
   } else if (goal === 'chia-se' && /(cat giay|ke chuyen|ngu ngon|hanh trinh)/.test(folded)) {
     candidates = ['papercut-reel', ...candidates];
+  } else if (/(so tay|desk journal|tap chi sang)/.test(folded)) {
+    candidates = ['desk-journal', ...candidates];
+  } else if (/(ap phich|swiss poster|thuy si)/.test(folded)) {
+    candidates = ['swiss-poster', ...candidates];
+  } else if (/(the kinh|glass deck|story deck|storydeck)/.test(folded)) {
+    candidates = ['glass-deck', ...candidates];
   }
 
   for (const id of candidates) {
@@ -968,6 +974,68 @@ export const DIRECTOR_PROMPTS = Object.freeze([
     style_line: 'Sân khấu Three.js ACES Filmic Tone Mapping với vòng đế phát sáng neon và quỹ đạo camera 360 độ.',
     mood_line: 'Đẳng cấp, mượt mà 30 khung hình/giây, làm nổi bật từng đường vát kim loại và bề mặt sản phẩm.',
     output_line: 'Xuất bộ trình diễn WebGL kèm GLTFLoader cục bộ, hỗ trợ nạp thẳng tệp .glb từ Blender 5.x.',
+  }),
+
+  // --- BỔ SUNG v4.2: Quy trình Xưởng Video 3 Thư Mục & StoryDeck Nguyên Bản (4 mẫu) ---
+  makeDirectorPrompt({
+    id: 'xk-06-khoi-tao-xuong-video',
+    category: 'xay-kenh',
+    title_vi: 'Khởi Tạo Xưởng Video 3 Thư Mục & Chạy Thử Thật Công Cụ (doctor --smoke)',
+    best_for_vi: 'Người mới muốn chuẩn bị môi trường dựng video cục bộ an toàn, không biết code',
+    duration_sec: 15,
+    recommended_template: 'desk-journal',
+    recommended_command: 'reels doctor --smoke --pretty && reels style-profile init-workspace --dir "./Xuong-Video"',
+    default_niche: 'người đi làm và chủ kênh nhỏ lần đầu dựng video bằng AI trên máy tính',
+    default_cta: 'Kiểm tra doctor --smoke xanh 100% rồi bắt đầu dựng mẫu đầu tiên',
+    source_line: 'Kiểm tra hệ điều hành, Node.js >= 22.19 (HyperFrames), FFmpeg, Whisper, yt-dlp và tạo 3 thư mục 01-nguon-tho / 02-hoc-nhip / 03-ban-dung cho "{{topic}}".',
+    style_line: 'Liệt kê rõ công cụ thiếu, dung lượng ước tính và nguồn chính thức; dừng xin phép trước khi cài, không bao giờ hỏi mật khẩu hệ thống trong chat.',
+    mood_line: 'Rõ ràng, an toàn, từng bước dễ hiểu cho người mới.',
+    output_line: 'Chạy phép thử thật reels doctor --smoke (encode/probe clip 0.2s, không chỉ in phiên bản) và báo bảng trạng thái.',
+  }),
+  makeDirectorPrompt({
+    id: 'xk-07-hoc-nhip-khong-sao-chep',
+    category: 'xay-kenh',
+    title_vi: 'Đo Nhịp Video Mẫu Cục Bộ & Xuất Hồ Sơ Phong Cách Riêng (Không Sao Chép)',
+    best_for_vi: 'Chủ kênh muốn rút nguyên lý nhịp cắt/âm lượng từ video hay rồi sáng tạo mẫu hoàn toàn khác',
+    duration_sec: 15,
+    recommended_template: 'swiss-poster',
+    recommended_command: 'reels style-profile analyze-ref "./Xuong-Video/02-hoc-nhip"/*.mp4 --project-dir "./Xuong-Video" --save --export-md',
+    default_niche: 'nhà sáng tạo nội dung muốn giữ bản sắc, nhân vật và bố cục độc lập',
+    default_cta: 'Chọn mẫu và nhân vật riêng trong StoryDeck trước khi dựng video thật',
+    source_line: 'Đo 1 đến 5 video cục bộ trong 02-hoc-nhip cho chủ đề "{{topic}}". Chỉ rút nguyên lý nhịp cắt, tỷ lệ khoảng lặng và LUFS; tuyệt đối không sao chép hình, tiếng, nhạc hay bố cục y hệt.',
+    style_line: 'Tách filmstrip, ghi con số cụ thể vào ho-so-phong-cach.md kèm mục Quy tắc tránh lặp & không làm.',
+    mood_line: 'Khách quan, sáng tạo, ưu tiên tính nguyên bản của kênh.',
+    output_line: 'Xuất ho-so-phong-cach.md và đề xuất 1 trong 3 thế giới StoryDeck (desk-journal / swiss-poster / glass-deck) kèm nhân vật riêng.',
+  }),
+  makeDirectorPrompt({
+    id: 'cc-06-dung-nhap-bang-moc-giay',
+    category: 'cat-clip-podcast',
+    title_vi: 'Dựng Bản Nháp Đánh Phiên Bản & Bảng Mốc Giây Từ Nguồn Thô',
+    best_for_vi: 'Người quay talking-head muốn giữ nguyên file gốc, xuất nháp v2/v3 kèm bảng đã cắt/giữ',
+    duration_sec: 45,
+    recommended_template: 'desk-journal',
+    recommended_command: 'reels edit-flow assemble --project-dir "./Xuong-Video" --source "./Xuong-Video/01-nguon-tho/raw.mp4" --out "./Xuong-Video/03-ban-dung/draft.mp4" --auto-version --edit-table',
+    default_niche: 'chủ kênh cá nhân, chuyên gia và founder quay video chia sẻ hằng tuần',
+    default_cta: 'Góp ý bằng lời thường từng mốc giây rồi mới xác nhận xuất bản cuối',
+    source_line: 'Đọc ho-so-phong-cach.md, lấy video mới nhất trong 01-nguon-tho cho chủ đề "{{topic}}". Tuyệt đối không sửa hay xóa file gốc.',
+    style_line: 'Chép lời Whisper kèm mốc giây, cắt khoảng lặng và câu nói vấp không mất chữ; phụ đề tiếng Việt đủ dấu (hỏi lại tên riêng chưa chắc); nhạc nền bản quyền nhỏ hơn giọng rõ rệt.',
+    mood_line: 'Gọn nhịp, tự nhiên, tự soi lại khung hình trước khi bàn giao.',
+    output_line: 'Xuất bản nháp đánh số mới (draft-v2, draft-v3...) vào 03-ban-dung kèm file edit-table.md; chỉ xuất bản cuối khi được duyệt.',
+  }),
+  makeDirectorPrompt({
+    id: 'xk-08-story-deck-3-phong-cach',
+    category: 'xay-kenh',
+    title_vi: 'So Sánh 3 Phong Cách StoryDeck Nguyên Bản (Sổ Tay / Áp Phích / Thẻ Kính)',
+    best_for_vi: 'Chủ kênh muốn biến 1 ý tưởng thành 3 video 9:16 khác hẳn nhau cả bố cục, màu lẫn nhân vật',
+    duration_sec: 18,
+    recommended_template: 'glass-deck',
+    recommended_command: 'reels template restyle --pack story-deck --title "{{topic}}" --subtitle "{{cta}}" --points "Ý chính 1;Ý chính 2;Ý chính 3" --out-dir ./out-story-deck',
+    default_niche: 'chủ quán F&B, dân văn phòng, tài chính cá nhân, giáo dục và sản phẩm số',
+    default_cta: 'Lưu lại mẫu hợp chất kênh nhất và xuất MP4 30fps',
+    source_line: 'Chuyển chủ đề "{{topic}}" sang 3 thế giới StoryDeck: desk-journal (Mochi mèo, bút dạ quang), swiss-poster (Milo cáo, ticker đáy) và glass-deck (Kiko đèn bàn, thẻ kính 3D).',
+    style_line: 'Mỗi thế giới dùng bảng màu, mỏ neo tiến độ, kiểu phụ đề, chuyển cảnh và nhân vật hoàn toàn riêng biệt (hỗ trợ cả Ollie cú, none hoặc ảnh --avatar).',
+    mood_line: 'Mới mẻ, chỉn chu, không đụng hàng trên feed Reels/TikTok/Shorts.',
+    output_line: 'Xuất đồng thời 4 thư mục mẫu + gallery.html kéo đồng bộ + sfx-cues.json micro-SFX (dẫn trước 2 frame).',
   }),
 ]);
 

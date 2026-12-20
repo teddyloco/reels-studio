@@ -649,7 +649,18 @@ function extractBridgeScenes(plan) {
   };
 }
 
-function buildRemotionFiles({ name, bridge }) {
+function buildRemotionFiles({ name, bridge, themeSpec = { id: 'dark', label: 'SCENE' } }) {
+  const isCustom = themeSpec && themeSpec.id !== 'dark';
+  const fillBg = isCustom ? themeSpec.remotionBg : 'radial-gradient(circle at 20% 15%, #1e293b 0%, #090d16 70%)';
+  const ink = isCustom ? themeSpec.ink : '#f8fafc';
+  const cardBg = isCustom ? themeSpec.cardBg : 'rgba(15, 23, 42, 0.88)';
+  const cardBorder = isCustom ? themeSpec.border : 'rgba(56, 189, 248, 0.7)';
+  const kickerColor = isCustom ? (themeSpec.id === 'glass-deck' ? '#071417' : '#ffffff') : '#38bdf8';
+  const kickerBg = isCustom ? themeSpec.accent : 'transparent';
+  const capBg = isCustom ? themeSpec.capBg : 'rgba(2, 6, 23, 0.92)';
+  const capInk = isCustom ? themeSpec.capInk : '#fef08a';
+  const radius = isCustom ? themeSpec.radius : 28;
+  const label = isCustom ? themeSpec.label : 'SCENE';
   const slug = sanitizeSlug(name);
   const compId = String(name || 'ReelsProject').replace(/[^A-Za-z0-9]/g, '') || 'ReelsProject';
   const totalFrames = Math.max(bridge.fps, Math.round(bridge.total_duration_sec * bridge.fps));
@@ -756,8 +767,8 @@ const SceneCard: React.FC<{ scene: BridgeScene; totalScenes: number }> = ({ scen
   return (
     <AbsoluteFill
       style={{
-        background: 'radial-gradient(circle at 20% 15%, #1e293b 0%, #090d16 70%)',
-        color: '#f8fafc',
+        background: ${JSON.stringify(fillBg)},
+        color: ${JSON.stringify(ink)},
         fontFamily: 'system-ui, -apple-system, sans-serif',
         padding: '180px 72px 320px 72px',
         justifyContent: 'space-between',
@@ -767,14 +778,14 @@ const SceneCard: React.FC<{ scene: BridgeScene; totalScenes: number }> = ({ scen
         style={{
           opacity,
           transform: \`translateY(\${translateY}px) scale(\${scale})\`,
-          background: 'rgba(15, 23, 42, 0.88)',
-          border: '2px solid rgba(56, 189, 248, 0.7)',
-          borderRadius: 28,
+          background: ${JSON.stringify(cardBg)},
+          border: '2px solid ${cardBorder}',
+          borderRadius: ${radius},
           padding: 44,
         }}
       >
-        <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: '0.12em', color: '#38bdf8', textTransform: 'uppercase' }}>
-          SCENE {scene.index} / {totalScenes}
+        <div style={{ display: 'inline-block', padding: ${isCustom ? "'6px 16px'" : '0'}, borderRadius: ${isCustom ? 999 : 0}, background: ${JSON.stringify(kickerBg)}, fontSize: 24, fontWeight: 700, letterSpacing: '0.12em', color: ${JSON.stringify(kickerColor)}, textTransform: 'uppercase' }}>
+          ${label} {scene.index} / {totalScenes}
         </div>
         <h1 style={{ fontSize: 58, lineHeight: 1.15, margin: '18px 0 0 0', fontWeight: 800 }}>
           {scene.title}
@@ -785,13 +796,13 @@ const SceneCard: React.FC<{ scene: BridgeScene; totalScenes: number }> = ({ scen
         style={{
           opacity,
           transform: \`translateY(\${translateY * 0.5}px)\`,
-          background: 'rgba(2, 6, 23, 0.92)',
-          borderLeft: '8px solid #facc15',
-          borderRadius: 18,
+          background: ${JSON.stringify(capBg)},
+          borderLeft: ${isCustom ? `'8px solid ${themeSpec.accent}'` : "'8px solid #facc15'"},
+          borderRadius: ${Math.min(20, radius)},
           padding: '28px 34px',
         }}
       >
-        <div style={{ fontSize: 44, fontWeight: 800, lineHeight: 1.25, color: '#fef08a' }}>
+        <div style={{ fontSize: 44, fontWeight: 800, lineHeight: 1.25, color: ${JSON.stringify(capInk)} }}>
           {scene.caption}
         </div>
       </div>
@@ -856,12 +867,43 @@ npm run render
   ];
 }
 
-function buildHyperframesFiles({ name, bridge }) {
+function getBridgeThemeSpec(rawTheme) {
+  const key = String(rawTheme || 'dark').toLowerCase();
+  const specs = {
+    'desk-journal': {
+      id: 'desk-journal', lang: 'vi', label: 'SỔ TAY',
+      bg: '#FBF6EC', cardBg: '#FFFFFF', border: '#D6CBB8', accent: '#D95D39',
+      ink: '#1C1917', muted: '#6B5E51', capBg: '#FDE68A', capInk: '#1C1917', radius: 26,
+      bgGrad: 'repeating-linear-gradient(to bottom, transparent 0px, transparent 54px, rgba(120,96,72,0.09) 54px, rgba(120,96,72,0.09) 56px)',
+      remotionBg: 'linear-gradient(135deg, #FBF6EC 0%, #F3EBD9 100%)',
+    },
+    'swiss-poster': {
+      id: 'swiss-poster', lang: 'vi', label: 'CHƯƠNG',
+      bg: '#F2EFE9', cardBg: '#FFFFFF', border: '#111111', accent: '#E63946',
+      ink: '#111111', muted: '#4B4B4B', capBg: '#111111', capInk: '#F2EFE9', radius: 4,
+      bgGrad: 'linear-gradient(to right, transparent 66%, rgba(17,17,17,0.1) 66%, rgba(17,17,17,0.1) 66.2%, transparent 66.2%)',
+      remotionBg: 'linear-gradient(180deg, #F2EFE9 0%, #E6E1D6 100%)',
+    },
+    'glass-deck': {
+      id: 'glass-deck', lang: 'vi', label: 'THẺ',
+      bg: '#0B191C', cardBg: 'rgba(18,39,44,0.88)', border: 'rgba(255,255,255,0.22)', accent: '#2EC4B6',
+      ink: '#F8F5EE', muted: '#A9C2C0', capBg: 'rgba(7,20,23,0.78)', capInk: '#FF9F68', radius: 36,
+      bgGrad: 'radial-gradient(circle at 20% 18%, rgba(46,196,182,0.28) 0%, transparent 48%), radial-gradient(circle at 86% 74%, rgba(255,159,104,0.22) 0%, transparent 48%)',
+      remotionBg: 'radial-gradient(circle at 20% 18%, #163C42 0%, #0B191C 72%)',
+    },
+  };
+  return specs[key] || { id: 'dark', lang: 'en', label: 'SCENE' };
+}
+
+function buildHyperframesFiles({ name, bridge, theme = 'dark' }) {
   const safeName = escapeHtml(name);
+  const tSpec = getBridgeThemeSpec(theme);
+  const isCustom = tSpec.id !== 'dark';
   const compJson = {
     reels_studio_version: VERSION,
     name,
     format: 'hyperframes',
+    theme: tSpec.id,
     aspect: bridge.aspect,
     width: bridge.width,
     height: bridge.height,
@@ -871,8 +913,23 @@ function buildHyperframesFiles({ name, bridge }) {
     scenes: bridge.scenes,
   };
 
+  const bgCss = isCustom
+    ? `background-color: ${tSpec.bg}; background-image: ${tSpec.bgGrad}; color: ${tSpec.ink};`
+    : 'background: transparent; color: #f8fafc;';
+  const cardCss = isCustom
+    ? `background: ${tSpec.cardBg}; border: ${tSpec.id === 'swiss-poster' ? 3.5 : 2.5}px solid ${tSpec.border}; border-radius: ${tSpec.radius}px; padding: 42px 44px; box-shadow: ${tSpec.id === 'swiss-poster' ? '10px 10px 0 #111111' : '0 24px 56px rgba(0,0,0,0.14)'};`
+    : 'background: rgba(15, 23, 42, 0.86); border: 2px solid rgba(56, 189, 248, 0.85); border-radius: 24px; padding: 32px 36px; box-shadow: 0 20px 50px rgba(2, 6, 23, 0.45);';
+  const kickerCss = isCustom
+    ? `display: inline-block; font-size: 22px; font-weight: 800; letter-spacing: 0.1em; color: ${tSpec.id === 'glass-deck' ? '#071417' : '#ffffff'}; background: ${tSpec.accent}; padding: 8px 20px; border-radius: ${tSpec.id === 'swiss-poster' ? '4px' : '999px'}; margin-bottom: 18px;`
+    : 'font-size: 24px; font-weight: 700; letter-spacing: 0.14em; color: #38bdf8; text-transform: uppercase; margin-bottom: 12px;';
+  const captionCss = isCustom
+    ? `background: ${tSpec.capBg}; border-radius: ${tSpec.id === 'swiss-poster' ? '4px' : '18px'}; padding: 20px 28px; font-size: 42px; font-weight: 800; color: ${tSpec.capInk}; text-align: ${tSpec.id === 'swiss-poster' ? 'left' : 'center'}; line-height: 1.25;`
+    : 'background: rgba(2, 6, 23, 0.90); border-left: 8px solid #facc15; border-radius: 16px; padding: 24px 30px; font-size: 40px; font-weight: 800; color: #fef08a; line-height: 1.25;';
+  const padLeft = isCustom ? Math.round(bridge.width * 0.068) : Math.round(bridge.width * 0.05);
+  const padRight = isCustom ? Math.round(bridge.width * 0.068) : Math.round(bridge.width * 0.15);
+
   const html = `<!doctype html>
-<html lang="en">
+<html lang="${tSpec.lang}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=${bridge.width},height=${bridge.height}" />
@@ -882,9 +939,8 @@ function buildHyperframesFiles({ name, bridge }) {
     html, body {
       width: ${bridge.width}px;
       height: ${bridge.height}px;
-      background: transparent;
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, sans-serif;
+      ${bgCss}
+      font-family: "Be Vietnam Pro", "Inter", system-ui, -apple-system, sans-serif;
       overflow: hidden;
     }
     .stage {
@@ -892,59 +948,39 @@ function buildHyperframesFiles({ name, bridge }) {
       width: 100%;
       height: 100%;
     }
+    ${isCustom ? `.top-prog { position: absolute; left: ${padLeft}px; right: ${padRight}px; top: ${Math.round(bridge.height * 0.105)}px; height: 10px; background: rgba(128,128,128,0.22); border-radius: 999px; overflow: hidden; } .top-prog-fill { height: 100%; width: 0%; background: ${tSpec.accent}; }` : ''}
     .scene-overlay {
       position: absolute;
       inset: 0;
-      padding: ${Math.round(bridge.height * 0.11)}px ${Math.round(bridge.width * 0.15)}px ${Math.round(bridge.height * 0.21)}px ${Math.round(bridge.width * 0.05)}px;
+      padding: ${Math.round(bridge.height * (isCustom ? 0.14 : 0.11))}px ${padRight}px ${Math.round(bridge.height * 0.21)}px ${padLeft}px;
       display: flex;
-      flex-direction: column;
+      flex-direction: ${tSpec.id === 'swiss-poster' ? 'column-reverse' : 'column'};
       justify-content: space-between;
       opacity: 0;
       pointer-events: none;
     }
-    .card {
-      background: rgba(15, 23, 42, 0.86);
-      border: 2px solid rgba(56, 189, 248, 0.85);
-      border-radius: 24px;
-      padding: 32px 36px;
-      box-shadow: 0 20px 50px rgba(2, 6, 23, 0.45);
-    }
-    .kicker {
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      color: #38bdf8;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-    }
+    .card { ${cardCss} }
+    .kicker { ${kickerCss} }
     .title {
       font-size: 52px;
       font-weight: 800;
       line-height: 1.15;
     }
-    .caption-bar {
-      background: rgba(2, 6, 23, 0.90);
-      border-left: 8px solid #facc15;
-      border-radius: 16px;
-      padding: 24px 30px;
-      font-size: 40px;
-      font-weight: 800;
-      color: #fef08a;
-      line-height: 1.25;
-    }
+    .caption-bar { ${captionCss} }
   </style>
 </head>
 <body>
-  <div id="stage" class="stage" data-fps="${bridge.fps}" data-duration="${bridge.total_duration_sec}"></div>
+  <div id="stage" class="stage" data-fps="${bridge.fps}" data-duration="${bridge.total_duration_sec}">${isCustom ? '<div class="top-prog"><div id="top-prog-fill" class="top-prog-fill"></div></div>' : ''}</div>
   <script>
     const COMPOSITION = ${JSON.stringify(compJson)};
     const stage = document.getElementById('stage');
+    const progFill = document.getElementById('top-prog-fill');
     const nodes = COMPOSITION.scenes.map((scene) => {
       const el = document.createElement('section');
       el.className = 'scene-overlay';
       el.dataset.sceneId = scene.id;
       el.innerHTML =
-        '<div class="card"><div class="kicker">SCENE ' + scene.index + ' / ' + COMPOSITION.scenes.length + '</div><div class="title"></div></div>' +
+        '<div class="card"><div class="kicker">' + ${isCustom ? `'${tSpec.label} ' + String(scene.index).padStart(2, '0') + ' / ' + String(COMPOSITION.scenes.length).padStart(2, '0')` : "'SCENE ' + scene.index + ' / ' + COMPOSITION.scenes.length"} + '</div><div class="title"></div></div>' +
         '<div class="caption-bar"></div>';
       el.querySelector('.title').textContent = scene.title;
       el.querySelector('.caption-bar').textContent = scene.caption;
@@ -954,8 +990,13 @@ function buildHyperframesFiles({ name, bridge }) {
 
     function clamp01(v) { return Math.max(0, Math.min(1, v)); }
 
+    window.__duration = COMPOSITION.duration_sec;
+    window.DURATION = COMPOSITION.duration_sec;
     window.__hfSeek = function __hfSeek(sec) {
       const t = Math.max(0, Math.min(COMPOSITION.duration_sec, Number(sec) || 0));
+      if (progFill && COMPOSITION.duration_sec > 0) {
+        progFill.style.width = ((t / COMPOSITION.duration_sec) * 100).toFixed(2) + '%';
+      }
       for (const item of nodes) {
         const start = item.scene.start_sec;
         const end = start + item.scene.duration_sec;
@@ -975,8 +1016,9 @@ function buildHyperframesFiles({ name, bridge }) {
       }
       return t;
     };
-
+    window.seek = window.__hfSeek;
     window.__hfSeek(0);
+    window.ready = true;
   </script>
 </body>
 </html>
@@ -993,6 +1035,7 @@ export async function runRemotionBridge({
   outDirPath,
   format = 'remotion',
   name = 'ReelsProject',
+  theme = 'dark',
 }) {
   if (!planPath) {
     throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, '--plan <timeline.json> is required');
@@ -1032,10 +1075,11 @@ export async function runRemotionBridge({
   const projectName = String(name || 'ReelsProject').trim() || 'ReelsProject';
   const outDir = ensureDirSafe(outDirPath);
 
+  const resolvedTheme = getBridgeThemeSpec(theme);
   const fileSpecs =
     fmt === 'remotion'
-      ? buildRemotionFiles({ name: projectName, bridge })
-      : buildHyperframesFiles({ name: projectName, bridge });
+      ? buildRemotionFiles({ name: projectName, bridge, themeSpec: resolvedTheme })
+      : buildHyperframesFiles({ name: projectName, bridge, theme: resolvedTheme.id });
 
   const dests = fileSpecs.map((f) => ensureContainedNonSymlink(f.rel, outDir));
   for (const dest of dests) {
@@ -1055,6 +1099,7 @@ export async function runRemotionBridge({
     ok: true,
     command: 'remotion-bridge',
     format: fmt,
+    theme: resolvedTheme.id,
     out_dir: outDir,
     files: dests,
     scene_count: bridge.scenes.length,
@@ -1227,13 +1272,14 @@ export default {
     api.registerCommand({
       name: 'remotion-bridge',
       summary: 'Generate a self-contained Remotion TSX or deterministic HyperFrames HTML motion project from timeline/storyboard JSON',
-      usage: 'reels-studio remotion-bridge --plan <timeline.json> --out <dir> [--format remotion|hyperframes] [--name "ReelsProject"]',
+      usage: 'reels-studio remotion-bridge --plan <timeline.json> --out <dir> [--format remotion|hyperframes] [--theme dark|desk-journal|swiss-poster|glass-deck] [--name "ReelsProject"]',
       async run({ flags }) {
         return runRemotionBridge({
           planPath: flags.plan ? String(flags.plan) : '',
           outDirPath: flags.out ? String(flags.out) : '',
           format: flags.format ? String(flags.format) : 'remotion',
           name: flags.name ? String(flags.name) : 'ReelsProject',
+          theme: flags.theme ? String(flags.theme) : 'dark',
         });
       },
     });

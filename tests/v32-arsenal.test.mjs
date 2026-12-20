@@ -107,8 +107,8 @@ describe('Reels Studio v3.2.0 — Arsenal (Map-Route, 13 Templates, Pin-on-Frame
   test('3. templates module exposes all 13 executable MIT templates & renders deterministic HTML + GLB vendor bundle', () => {
     const ls = runCli(['template', 'ls', '--json']);
     assert.equal(ls.status, 0);
-    assert.equal(ls.json.count, 25);
-    assert.equal(TEMPLATE_CATALOG.length, 25);
+    assert.equal(ls.json.count, 28);
+    assert.equal(TEMPLATE_CATALOG.length, 28);
 
     const ids = ls.json.templates.map((t) => t.id);
     for (const expected of [
