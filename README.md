@@ -4,6 +4,16 @@
 
 Chạy thuần **Node.js >= 20 ESM + FFmpeg** · **42 mô-đun Plugin** · **125 lệnh CLI** · **109 công cụ MCP `stdio`** · **Máy trạng thái khóa cổng `edit-flow` (`brief → plan → approve → assemble` + `checkpoint/restore/undo/redo`)** · **Kho 19 Craft Guides nạp theo yêu cầu (`reels guide`) & Hồ sơ phong cách / AI Board Notes không giới hạn (`reels style-profile`, 0 paywall)** · **6 Bộ Quy Trình Software Builder (`reels builder-kit`: PM, Developer, Designer, Founder, Vibe Coder, Growth Marketer)** · **Thị giác/Thính giác Agent (`filmstrip`, `audio-levels`, `review-join`), Cắt theo văn bản (`keep-windows`), Tua nhịp giữ cao độ (`speed-ramp`), 18 Giới hạn Nền tảng & Nén đúng trần MB (`platform-limits`, `compress-target`: GitHub 10 MB, Discord 20 MB, Gmail 25 MB, App Store `886×1920` / `1200×1600`) & 5 Biến thể Quảng cáo Khác Cấu Trúc (`ad-variants`)** · **Viral Lab (`viral-plan/record/report`, `brand-check`) & Ghép clip Omni 9:16 (`omni-assemble`)** · **Code-Cinema & `fframes` SVG 0-Chromium** · **25 Executable MIT Templates + `template restyle`** · **Đọc thẳng `.pdf`/`.docx`/`.epub`/URL xuất MP4** · **AI Lip-Sync, Veo 3.1 Ref & `upscale`** · **Cơ sở dữ liệu bền vững `reels.db` (SQLite WAL)** · **AutoClip VN + CapCut Desktop Draft** · **Director 3D Previs & Pop-Up Papercraft** · **Gemini TTS + VieNeu-TTS v3 Turbo 48kHz cục bộ** · **0 dependency npm ngoài** · **0 watermark** · **0 paywall**.
 
+## Tạo video dọc trên trình duyệt
+
+Nhấp đúp `CHAY-REELS-STUDIO.command` (macOS) hoặc `CHAY-REELS-STUDIO.bat` (Windows). Ở đầu trang, chọn cách dựng, nhập nội dung, chọn hình và nghe thử giọng. Bấm **Tạo video** để xem và tải MP4 9:16 có phụ đề. Bản gốc nằm trong thư mục dự án.
+
+- **AI viết và vẽ:** gửi ý tưởng đến dịch vụ AI đã cấu hình để viết ba cảnh, sau đó gửi mô tả từng cảnh để vẽ ba ảnh. Có thể tính phí theo dịch vụ. Đặt `OPENAI_BASE_URL` (HTTPS hoặc máy cục bộ), `OPENAI_API_KEY`, `OPENAI_MODEL` (hỗ trợ `/v1/chat/completions` và JSON) và `OPENAI_IMAGE_MODEL` (GPT Image trên cùng dịch vụ) trong môi trường chạy Studio. Không nhập khóa vào ô ý tưởng.
+- **Đọc lời có sẵn:** dựng trên máy với ảnh mẫu chuyển động. Mỗi dòng tương ứng một cảnh, tối đa ba dòng, 240 ký tự mỗi dòng, tổng cộng không quá 600 ký tự. Không gửi nội dung đến dịch vụ AI.
+
+Cả hai cách dùng VieNeu tiếng Việt, FFmpeg có `libass`, `libx264` và FFprobe. Nếu dùng môi trường Python riêng, đặt `REELS_STUDIO_VIENEU_PYTHON` trỏ đến Python đã cài `vieneu`. Lần đầu VieNeu có thể cần tải mô hình. Chọn **Nghe thử** để kiểm tra giọng trước khi dựng. Nếu VieNeu 3.8.8 báo thiếu `Tokenizer.encode`, dùng `python -m pip install tokenizers==0.22.2` trong môi trường đó.
+
+Khi chưa cấu hình AI, Studio mở ở **Đọc lời có sẵn**. Chọn **Nâng cao** để mở bàn dựng đầy đủ, **Tạo video** để quay lại.
 ## Quick Start Tiếng Việt — Dùng Gọn Trong 6 AI Host + CLI Trực Tiếp
 
 Clone repo một lần (`git clone https://github.com/teddyloco/reels-studio.git && cd reels-studio`), rồi chọn đúng 1 dòng theo môi trường bạn đang dùng (thêm `--dry-run` để xem trước kế hoạch cài & snippet MCP mà không ghi file):

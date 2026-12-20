@@ -11,6 +11,7 @@ import { detectHardwareProfile } from '../core/hardware-profile.mjs';
 import { createOrphanReaper, formatUserError } from '../core/orphan-reaper.mjs';
 import { ensureContainedNonSymlink, ensureDirSafe, safeWriteText } from '../core/paths.mjs';
 import { getReviewStatus } from './quality.mjs';
+import { creatorIssue, creatorOptions, runCreator, samplePath } from '../core/studio-creator.mjs';
 
 const STUDIO_HTML_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../web/studio.html');
 
@@ -418,6 +419,17 @@ export async function createStudioServer({
         }
         res.writeHead(200, hdrs);
         res.end(html);
+        return;
+      }
+
+      if (req.method === 'GET' && urlObj.pathname === '/api/creator') {
+        return sendJson(res, 200, creatorOptions());
+      }
+      if (req.method === 'GET' && urlObj.pathname.startsWith('/api/creator/styles/')) {
+        const sample = samplePath(urlObj.pathname.slice('/api/creator/styles/'.length));
+        if (!sample || !fs.existsSync(sample)) return sendJson(res, 404, { ok: false });
+        res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'private, max-age=3600' });
+        fs.createReadStream(sample).pipe(res);
         return;
       }
 
@@ -1193,6 +1205,11 @@ export async function createStudioServer({
           ...body,
           ...(body.params && typeof body.params === 'object' ? body.params : {}),
         };
+        const isCreator = action === 'create-reel' || action === 'preview-voice';
+        if (isCreator) {
+          const message = creatorIssue(action, p);
+          if (message) return sendJson(res, 400, { ok: false, error: { code: ERROR_CODES.INPUT_INVALID, message } });
+        }
         const jobId = `job-${Date.now().toString(36)}-${crypto.randomBytes(2).toString('hex')}`;
         const job = {
           id: jobId,
@@ -1210,6 +1227,7 @@ export async function createStudioServer({
         asyncQueue.push({
           job,
           fn: async () => {
+            if (isCreator) return runCreator({ kernel, projectDir: absProj, job, params: p, emit: emitJobEvent });
             const d3Res = await runStudioAction(action, p, job);
             if (d3Res !== null) return d3Res;
             if (action === 'doctor') {
