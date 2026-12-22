@@ -81,7 +81,8 @@ describe('Studio API cho app native', () => {
     assert.equal(probe.stdout.trim().replace(/,$/, ''), '1080,1920');
     const reel = JSON.parse(fs.readFileSync(path.join(dir, job.result.sidecar), 'utf8'));
     assert.equal(reel.scenes.length, 4);
-    assert.doesNotMatch(JSON.stringify(reel), /%|\d+\s*(đ|k)\b/);
+    // Bỏ tên tệp: mã việc ngẫu nhiên có thể chứa "6k", làm bài kiểm đỏ oan.
+    assert.doesNotMatch(JSON.stringify({ ...reel, file: undefined }), /%|\d+\s*(đ|k)\b/);
   });
 
   test('dựng vào thư mục dự án con rồi trộn nhạc trong thư mục đó', async () => {
