@@ -19,14 +19,14 @@ fi
 
 # motion-render gọi `python3` trong PATH nên cài thẳng vào python hệ thống, không dùng venv.
 export PIP_BREAK_SYSTEM_PACKAGES=1 PIP_DISABLE_PIP_VERSION_CHECK=1
-python3 -m pip install -q pytest pillow numpy playwright
+python3 -c 'import pytest, PIL, numpy, playwright' 2>/dev/null || python3 -m pip install -q pytest pillow numpy playwright
 
 # Claude cloud có sẵn Chrome (CDN của Playwright không nằm trong danh sách mạng mặc định); máy chưa có Chrome thì tải Chromium.
 if ! [ -x /usr/bin/google-chrome ]; then
   python3 -m playwright install --with-deps chromium >/dev/null
 fi
 
-if [ "${REELS_WITH_TTS:-0}" = 1 ]; then
+if [ "${REELS_WITH_TTS:-0}" = 1 ] && ! python3 -c 'import vieneu' 2>/dev/null; then
   python3 -m pip install -q "vieneu==3.8.3" "onnxruntime==1.23.2"
 fi
 
