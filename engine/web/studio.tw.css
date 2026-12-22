@@ -267,6 +267,8 @@ td { font-size: 14px; }
   .card { padding: 22px; }
   #usb-db-badge, #usb-hw-badge { display: inline-flex; flex-shrink: 0; white-space: nowrap; background: transparent; border: 1px solid var(--border); color: var(--subtle); font-family: var(--mono-font); font-weight: 500; }
   .usb-track { width: 140px; }
+  .unified-status-bar:is([data-busy="1"], [data-busy="alert"]) :is(#usb-db-badge, #usb-hw-badge) { display: none; }
+  .unified-status-bar:is([data-busy="1"], [data-busy="alert"]) #usb-task-label { white-space: normal; overflow-wrap: anywhere; }
   .toast { bottom: 28px; }
 
   .creator { grid-template-columns: minmax(0, 1fr) minmax(300px, 38%); max-width: 1120px; align-items: stretch; }

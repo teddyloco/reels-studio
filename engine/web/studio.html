@@ -2649,7 +2649,7 @@
 
               <div id="audio-preview-box" class="state-banner" hidden>
                 <div id="audio-preview-label" style="font-weight:600; margin-bottom:8px;"></div>
-                <audio id="audio-preview-player" controls style="width:100%;"></audio>
+                <audio id="audio-preview-player" aria-label="Nghe thử âm thanh" controls style="width:100%;"></audio>
               </div>
             </div>
           </div>
@@ -3479,11 +3479,18 @@
       document.querySelector('.main-col').inert = open;
       document.getElementById('tabbar').inert = open;
       if (open) document.getElementById('btn-sheet-close').focus({ preventScroll: true });
-      else if (sheetEl.contains(document.activeElement)) opener.focus({ preventScroll: true });
+      else if (document.activeElement === document.body || sheetEl.contains(document.activeElement)) opener.focus({ preventScroll: true });
+    }
+    // Dưới 900px nhóm nâng cao luôn mở trong ngăn kéo.
+    function syncAdvToggle() {
+      const isWide = window.matchMedia('(min-width:900px)').matches;
+      const toggle = document.getElementById('nav-adv-toggle');
+      toggle.disabled = !isWide;
+      toggle.setAttribute('aria-expanded', String(!isWide || !document.getElementById('nav-adv').hidden));
     }
     function setAdvancedNav(open) {
       document.getElementById('nav-adv').hidden = !open;
-      document.getElementById('nav-adv-toggle').setAttribute('aria-expanded', String(open));
+      syncAdvToggle();
     }
     const screenFromHash = () => (Object.hasOwn(SCREEN_TITLES, location.hash.slice(1)) ? location.hash.slice(1) : 'create');
     function goTo(key, fromHistory = false) {
@@ -3518,7 +3525,7 @@
     document.getElementById('btn-mobile-nav').onclick = () => setSheet(!sheetEl.classList.contains('mobile-open'));
     // Ngăn kéo chỉ có dưới 900px, nơi nhóm nâng cao luôn mở nên nút gập không có tác dụng.
     const wide = window.matchMedia('(min-width:900px)');
-    const syncWide = () => { document.getElementById('nav-adv-toggle').disabled = !wide.matches; if (wide.matches) setSheet(false); };
+    const syncWide = () => { syncAdvToggle(); if (wide.matches) setSheet(false); };
     wide.addEventListener('change', syncWide);
     syncWide();
     document.getElementById('btn-sheet-close').onclick = () => setSheet(false);
@@ -3558,13 +3565,20 @@
         paletteList.appendChild(btn);
       }
     }
+    let paletteOpener = null;
     function openPalette() {
+      paletteOpener = document.activeElement;
       paletteBg.classList.add('open');
       paletteInput.value = '';
       renderPalette('');
       paletteInput.focus();
     }
-    function closePalette() { paletteBg.classList.remove('open'); }
+    function closePalette() {
+      if (!paletteBg.classList.contains('open')) return;
+      const hadFocus = document.activeElement === document.body || paletteBg.contains(document.activeElement);
+      paletteBg.classList.remove('open');
+      if (hadFocus) paletteOpener?.focus({ preventScroll: true });
+    }
     document.getElementById('btn-open-palette').onclick = openPalette;
     paletteBg.onclick = (e) => { if (e.target === paletteBg) closePalette(); };
     paletteInput.oninput = () => renderPalette(paletteInput.value);
@@ -3806,21 +3820,25 @@
     };
 
     // Giữ kết quả theo từng video, để nạp lại danh sách không xóa mất kết quả vừa đo.
+    // Khóa gồm cả dung lượng và lượt việc: video bị ghi đè cùng tên thì số đo cũ không còn hiện.
     const qcResults = new Map();
+    let qcEpoch = 0;
+    const qcKey = (name) => JSON.stringify([name, cachedMedia.find((m) => m.name === name)?.size_bytes ?? null, qcEpoch]);
     function renderQcSummary() {
-      document.getElementById('qc-summary').textContent = qcResults.get(activeVideoName) || 'Chưa kiểm tra. Bấm “Kiểm tra chất lượng” để đo trên tệp thật.';
+      document.getElementById('qc-summary').textContent = qcResults.get(qcKey(activeVideoName)) || 'Chưa kiểm tra. Bấm “Kiểm tra chất lượng” để đo trên tệp thật.';
     }
 
     document.getElementById('btn-run-qc').onclick = async () => {
       if (!activeVideoName) { showToast('Chưa có video để kiểm định'); return; }
       const checkedName = activeVideoName;
+      const checkedKey = qcKey(checkedName);
       try {
         showToast('Đang kiểm tra chất lượng...');
         const { result } = await callAction('check', { file: checkedName, lufs: -14 });
         const verdict = String(result.verdict || '').toUpperCase();
         const verdictVi = { READY: 'Đạt', LOOK: 'Nên xem lại', NOT_READY: 'Chưa đạt' }[verdict] || verdict || 'Không rõ kết quả';
         const lufs = Number.parseFloat(result.metrics?.loudness?.input_i);
-        qcResults.set(checkedName, verdictVi + ' · ' + (result.findings?.length || 0) + ' điểm cần xem · Âm lượng ' + (Number.isFinite(lufs) ? lufs + ' LUFS' : 'chưa đo được'));
+        qcResults.set(checkedKey, verdictVi + ' · ' + (result.findings?.length || 0) + ' điểm cần xem · Âm lượng ' + (Number.isFinite(lufs) ? lufs + ' LUFS' : 'chưa đo được'));
         renderQcSummary();
         showToast('Kiểm tra xong: ' + verdictVi);
       } catch (e) {
@@ -4178,6 +4196,8 @@
     }
 
     function showInfoError() {
+      const vault = document.getElementById('vault-summary-box');
+      if (vault.textContent.startsWith('Đang nạp')) vault.textContent = 'Chưa tải được trạng thái khóa và hạn mức. Kiểm tra cửa sổ Studio còn mở không rồi tải lại trang.';
       const grid = document.getElementById('concepts-grid'), plugins = document.getElementById('plugins-table-body');
       if (grid.querySelector('[data-skel]')) grid.innerHTML = '<div class="card tw:col-span-full">' + emptyState('alert', 'Chưa tải được mẫu video', 'Kiểm tra cửa sổ Studio còn mở không rồi thử lại.', RETRY_BTN) + '</div>';
       if (plugins.querySelector('[data-skel]')) plugins.innerHTML = '<tr><td colspan="3">' + emptyState('alert', 'Chưa tải được danh sách mô-đun', 'Kiểm tra cửa sổ Studio còn mở không rồi thử lại.', RETRY_BTN) + '</td></tr>';
@@ -4203,7 +4223,7 @@
         // Doctor badges & v4.0 Env Fix Card
         renderDoctor(data.doctor);
         renderUnifiedStatusBar(null, data.hardware_profile, data.db_backend);
-        renderEnvFixCard(data.doctor, null);
+        renderEnvFixCard(data.doctor);
 
         // Concepts
         const concepts = data.concepts || [];
@@ -4965,7 +4985,23 @@
 
     // Chỉ báo lỗi ở mọi màn với việc chạy trong lần mở này; lỗi cũ vẫn nằm ở "Tất cả công cụ".
     const watchedTasks = new Set();
+    const runningTasks = new Set();
+    const dismissedTasks = new Set();
+    let taskError = null;
+    let envDismissed = false;
     let taskTimer = null;
+    function trackTask(id) {
+      if (!id) return;
+      watchedTasks.add(id);
+      runningTasks.add(id);
+      dismissedTasks.delete(id);
+    }
+    const isFailed = (t) => ['failed', 'error', 'interrupted'].includes(t.state || t.status);
+    // Lỗi mới nhất của lần mở này, chưa bị ẩn và chưa có việc nào bắt đầu sau khi nó hỏng.
+    function findTaskError(tasks) {
+      return tasks.find((t) => isFailed(t) && t.error_user && watchedTasks.has(t.id) && !dismissedTasks.has(t.id)
+        && !tasks.some((o) => watchedTasks.has(o.id) && String(o.created_at || '') > String(t.updated_at || ''))) || null;
+    }
     function watchTasks() {
       if (taskTimer) return;
       taskTimer = setTimeout(async () => {
@@ -4995,6 +5031,13 @@
       }
       if (!Array.isArray(tasks) || !stateBadge || !labelEl) return;
 
+      for (const t of tasks) {
+        if (['running', 'queued'].includes(t.state || t.status)) trackTask(t.id);
+        else if (runningTasks.delete(t.id)) qcEpoch += 1; // Việc vừa xong có thể đã ghi đè video, số đo cũ hết đúng.
+      }
+      taskError = findTaskError(tasks);
+      renderEnvFixCard();
+
       const active = tasks.find((t) => (t.state || t.status) === 'running' || (t.state || t.status) === 'queued') || tasks[0] || null;
       if (!active) {
         activeTaskIdForCancel = null;
@@ -5012,8 +5055,8 @@
       const busy = st === 'running' || st === 'queued';
       const known = Number.isFinite(active.progress_pct) || st !== 'running';
       const pct = Math.max(0, Math.min(100, Number(active.progress_pct ?? (st === 'done' ? 100 : 0))));
-      document.getElementById('unified-status-bar').dataset.busy = busy ? '1' : watchedTasks.has(active.id) && st !== 'done' && st !== 'canceled' ? 'alert' : '';
-      if (busy) { watchedTasks.add(active.id); watchTasks(); }
+      document.getElementById('unified-status-bar').dataset.busy = busy ? '1' : isFailed(active) && watchedTasks.has(active.id) && !dismissedTasks.has(active.id) ? 'alert' : '';
+      if (busy) watchTasks();
       const badgeCls = st === 'done'
         ? 'badge-success'
         : (st === 'failed' || st === 'error' || st === 'interrupted')
@@ -5034,7 +5077,7 @@
       stateBadge.className = 'badge ' + badgeCls;
       stateBadge.textContent = stateVi;
       const summary = active.error_user || active.payload?.summary || active.summary || active.job_type || active.action || active.id;
-      labelEl.textContent = (active.job_type || active.action || 'task') + ': ' + summary;
+      labelEl.textContent = labelEl.title = (active.job_type || active.action || 'task') + ': ' + summary;
       if (fillEl) {
         fillEl.style.width = pct + '%';
         fillEl.classList.toggle('is-indeterminate', !known);
@@ -5044,14 +5087,12 @@
       const canCancel = st === 'running' || st === 'queued';
       activeTaskIdForCancel = canCancel ? active.id : null;
       if (cancelBtn) cancelBtn.hidden = !canCancel;
-
-      if ((st === 'failed' || st === 'error' || st === 'interrupted') && active.error_user) {
-        renderEnvFixCard(lastDoctorSnapshot, active);
-      }
     }
 
-    function renderEnvFixCard(doc, failedTask) {
-      if (doc) lastDoctorSnapshot = doc;
+    function renderEnvFixCard(newDoctor) {
+      if (newDoctor) { lastDoctorSnapshot = newDoctor; envDismissed = false; }
+      const doc = lastDoctorSnapshot;
+      const failedTask = taskError;
       const card = document.getElementById('env-fix-card');
       const titleEl = document.getElementById('env-fix-title');
       const descEl = document.getElementById('env-fix-desc');
@@ -5065,7 +5106,8 @@
         if (doc.tools.python && !doc.tools.python.available) missing.push('Python 3');
       }
 
-      if (missing.length > 0) {
+      if (missing.length > 0 && !envDismissed) {
+        card.dataset.kind = 'env';
         card.hidden = false;
         titleEl.textContent = 'Thiếu công cụ trên máy: ' + missing.join(', ');
         descEl.textContent = 'Một số tính năng dựng video hoặc thuyết minh cần công cụ gốc trên máy trước khi chạy.';
@@ -5074,6 +5116,7 @@
       }
 
       if (failedTask && failedTask.error_user) {
+        card.dataset.kind = 'task';
         card.hidden = false;
         titleEl.textContent = 'Tác vụ cần xử lý: ' + (failedTask.job_type || failedTask.action || failedTask.id);
         descEl.textContent = failedTask.error_user;
@@ -5087,8 +5130,14 @@
 
     document.getElementById('btn-env-recheck')?.addEventListener('click', () => runDoctor());
     document.getElementById('btn-env-dismiss')?.addEventListener('click', () => {
-      const card = document.getElementById('env-fix-card');
-      if (card) card.hidden = true;
+      if (document.getElementById('env-fix-card').dataset.kind === 'env') envDismissed = true;
+      else if (taskError) {
+        dismissedTasks.add(taskError.id);
+        taskError = null;
+        const bar = document.getElementById('unified-status-bar');
+        if (bar.dataset.busy === 'alert') bar.dataset.busy = '';
+      }
+      renderEnvFixCard();
     });
 
     document.getElementById('btn-cancel-active-task')?.addEventListener('click', async (e) => {
@@ -5159,6 +5208,7 @@
         });
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error?.error_user || data.error?.message || ('HTTP ' + res.status));
+        trackTask(data.job_id);
         if (box) box.textContent = 'Đã đưa tác vụ ' + data.job_id + ' vào hàng đợi reels.db. Đang theo dõi tiến độ...';
         showToast('Đã gửi AutoClip VN vào hàng đợi bền vững');
         await loadState();
@@ -5351,6 +5401,7 @@
           if (!res.ok || !data.ok) {
             throw new Error(data.error?.error_user || data.error?.message || ('HTTP ' + res.status));
           }
+          trackTask(data.job_id);
           setBanner('Hoàn tất ' + label + ': ' + (data.job?.summary || data.result?.stage || 'OK'));
           showToast('Hoàn tất ' + label);
           await loadState();
@@ -5486,6 +5537,7 @@
           const response = await fetch('/api/jobs', { method: 'POST', headers: { ...authHeaders, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
           const payload = await response.json();
           if (!response.ok) throw new Error(payload.error?.message || 'Không gửi được yêu cầu.');
+          trackTask(payload.job_id);
           const file = await track(payload.stream_url);
           const url = '/api/media/' + encodeURIComponent(file);
           if (preview) {
