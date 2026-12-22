@@ -9,10 +9,13 @@ SUDO=""
 [ "$(id -u)" = 0 ] || SUDO="sudo"
 export DEBIAN_FRONTEND=noninteractive
 
-$SUDO apt-get update -qq
-$SUDO apt-get install -y -qq --no-install-recommends \
-  ffmpeg librsvg2-bin fonts-dejavu-core fonts-noto-core fonts-noto-color-emoji \
-  libgl1-mesa-dri libegl1 libgles2 python3-pip >/dev/null
+# Runner cố định cài sẵn gói hệ thống và không có sudo: đủ đồ thì bỏ qua apt.
+if ! { command -v ffmpeg && command -v rsvg-convert && python3 -m pip --version && fc-list | grep -q NotoSans-; } >/dev/null 2>&1; then
+  $SUDO apt-get update -qq
+  $SUDO apt-get install -y -qq --no-install-recommends \
+    ffmpeg librsvg2-bin fontconfig fonts-dejavu-core fonts-noto-core fonts-noto-color-emoji \
+    libgl1-mesa-dri libegl1 libgles2 python3-pip >/dev/null
+fi
 
 # motion-render gọi `python3` trong PATH nên cài thẳng vào python hệ thống, không dùng venv.
 export PIP_BREAK_SYSTEM_PACKAGES=1 PIP_DISABLE_PIP_VERSION_CHECK=1
