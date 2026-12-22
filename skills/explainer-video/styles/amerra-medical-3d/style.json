@@ -1,0 +1,48 @@
+{
+  "id": "amerra-medical-3d",
+  "station": "06-science-3d",
+  "stationTitleEn": "How Things Work & 3D Cutaways",
+  "order": 94,
+  "titleEn": "Clinical 3D Tissue Cutaway",
+  "taglineEn": "Follow a fine mist through a translucent nasal passage to the surface of the lining.",
+  "palette": [
+    "#E4FFF6",
+    "#81C8B8",
+    "#204C3D",
+    "#FDD0C5",
+    "#FBD4DA",
+    "#FBEF56",
+    "#A7364F",
+    "#502628",
+    "#BBDFE6",
+    "#745F5E"
+  ],
+  "bgm": "minimal_pad",
+  "duration": 24,
+  "fps": 30,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "bestForEn": [
+    "Airway anatomy",
+    "Pharmaceutical device animation",
+    "Microscopic tissue sections"
+  ],
+  "demoTitleEn": "Inside the Nose • A Droplet’s Journey",
+  "tech": [
+    "Three.js",
+    "Parametric anatomy",
+    "Fresnel cutaway",
+    "Instanced cells"
+  ],
+  "benchmarkChannel": {
+    "name": "Amerra Medical",
+    "handle": "@Amerra",
+    "url": "https://www.youtube.com/@Amerra",
+    "subscribers": 389000,
+    "subscribersDisplay": "389K",
+    "referenceVideo": "https://www.youtube.com/watch?v=EyJGwsW6VxU",
+    "referenceTitle": "Revolutionary Drain System Transforms Breast Cancer Recovery (3D Animation)"
+  }
+}

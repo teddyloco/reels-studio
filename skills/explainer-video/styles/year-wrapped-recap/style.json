@@ -1,0 +1,33 @@
+{
+  "id": "year-wrapped-recap",
+  "station": "02-viral-shorts",
+  "stationTitleEn": "Viral Shorts & Countdowns",
+  "order": 13,
+  "titleEn": "Annual Wrapped Reel",
+  "taglineEn": "Kinetic geometric ribbons, rolling milestone odometers, ranked highlights, and summary persona card.",
+  "palette": [
+    "#1E0038",
+    "#FF007F",
+    "#CCFF00",
+    "#00F5D4",
+    "#FF6D00"
+  ],
+  "bgm": "kinetic_drums",
+  "bestForEn": [
+    "Annual product, SaaS & creator Wrapped recaps",
+    "GitHub Unwrapped & community milestone showreels",
+    "Shareable user persona & achievement trading cards"
+  ],
+  "demoTitleEn": "Your 2026 in Motion — Top 0.2% Visual Architect",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Starburst Ribbons",
+    "Rolling Odometer",
+    "Memphis Geometry",
+    "3D Holo Tarot"
+  ]
+}

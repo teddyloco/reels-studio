@@ -1,0 +1,33 @@
+{
+  "id": "cyberpunk-glitch",
+  "station": "08-creative-brand",
+  "stationTitleEn": "Cinematic Essays & Visual Craft",
+  "order": 129,
+  "titleEn": "Industrial Glitch HUD",
+  "taglineEn": "High-contrast yellow and carbon frames with chamfered type, telemetry matrices, and RGB cuts.",
+  "palette": [
+    "#0F1117",
+    "#1B1F2A",
+    "#F43F5E",
+    "#22D3EE",
+    "#F8FAFC"
+  ],
+  "bgm": "cyber_grid",
+  "bestForEn": [
+    "AI infrastructure, security & high-speed GPU launches",
+    "Cybersecurity, Red-Team & Web3 protocol trailers",
+    "High-energy gaming & hardware benchmark reels"
+  ],
+  "demoTitleEn": "Breach Protocol 99.8%: High-Voltage Neural Throughput",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js Physical World",
+    "Beveled obsidian sections",
+    "Emissive crimson core",
+    "Polished stone reflection"
+  ]
+}

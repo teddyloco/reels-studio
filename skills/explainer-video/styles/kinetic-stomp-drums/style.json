@@ -1,0 +1,33 @@
+{
+  "id": "kinetic-stomp-drums",
+  "station": "02-viral-shorts",
+  "stationTitleEn": "Viral Shorts & Countdowns",
+  "order": 11,
+  "titleEn": "Percussion Type Stomp",
+  "taglineEn": "Full-bleed color inversions and beat-synced typographic slams built for fast-paced teasers.",
+  "palette": [
+    "#BEF264",
+    "#09090B",
+    "#2563EB",
+    "#FB7185",
+    "#FFFFFF"
+  ],
+  "bgm": "kinetic_drums",
+  "bestForEn": [
+    "High-voltage product teasers & sizzle openers",
+    "Thumb-stopping X, TikTok & Shorts launch ads",
+    "Keynote hype reels & bold creator manifestos"
+  ],
+  "demoTitleEn": "Stop Scrolling. Write One Prompt. Own Your Studio.",
+  "duration": 18,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Beat Color Inversion",
+    "Spring Type Slam",
+    "Kinetic Sunburst",
+    "Percussion Camera"
+  ]
+}

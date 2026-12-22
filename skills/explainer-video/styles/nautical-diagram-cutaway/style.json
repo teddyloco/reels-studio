@@ -1,0 +1,44 @@
+{
+  "id": "nautical-diagram-cutaway",
+  "station": "06-science-3d",
+  "stationTitleEn": "How Things Work & 3D Cutaways",
+  "order": 109,
+  "titleEn": "Nautical Engineering Cutaways",
+  "taglineEn": "Follow a trimaran from overhead to the waterline and see how a small float can right a leaning ship.",
+  "palette": [
+    "#04224A",
+    "#007ACE",
+    "#67E5FF",
+    "#F6FBFF",
+    "#FF9827",
+    "#FF303A",
+    "#B5FF32"
+  ],
+  "bgm": "editorial_pulse",
+  "demoTitleEn": "Why Three Hulls?",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js orthographic projection",
+    "Canvas 2D hull lofts",
+    "Animated section planes",
+    "Buoyancy vectors"
+  ],
+  "bestForEn": [
+    "Ship design and naval architecture",
+    "Buoyancy and stability lessons",
+    "Marine engineering comparisons"
+  ],
+  "benchmarkChannel": {
+    "name": "Casual Navigation",
+    "handle": "@CasualNavigation",
+    "url": "https://www.youtube.com/@CasualNavigation",
+    "subscribers": 634000,
+    "subscribersDisplay": "634K",
+    "referenceVideo": "https://www.youtube.com/watch?v=eDBbQhUuMjU",
+    "referenceTitle": "What’s the Advantage of Three Hulls?"
+  }
+}

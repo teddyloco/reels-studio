@@ -1,0 +1,42 @@
+{
+  "id": "clinical-procedure-3d",
+  "station": "06-science-3d",
+  "stationTitleEn": "How Things Work & 3D Cutaways",
+  "order": 112,
+  "titleEn": "Clinical Procedures & Childbirth in 3D",
+  "taglineEn": "Follow a birth from the first incision to the last stitch with close surgical views and a four-stage timeline.",
+  "palette": [
+    "#072A34",
+    "#12666B",
+    "#ECA378",
+    "#D87561",
+    "#FFF6E9"
+  ],
+  "bgm": "editorial_pulse",
+  "demoTitleEn": "How a Cesarean Birth Works",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js",
+    "Parametric anatomy",
+    "Deformable tissue layers",
+    "Canvas stage timeline"
+  ],
+  "bestForEn": [
+    "Childbirth education",
+    "Patient guides to surgery",
+    "Anatomy and clinical procedures"
+  ],
+  "benchmarkChannel": {
+    "name": "RMH Animations",
+    "handle": "@RMHAnimations",
+    "url": "https://www.youtube.com/@RMHAnimations",
+    "subscribers": 110000,
+    "subscribersDisplay": "110K",
+    "referenceVideo": "https://www.youtube.com/watch?v=kxZpA39FQeI",
+    "referenceTitle": "C-Section or Cesarean Section Animation | A ChildBirth Education 3D Animation"
+  }
+}

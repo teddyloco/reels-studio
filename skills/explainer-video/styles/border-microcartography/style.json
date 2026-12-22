@@ -1,0 +1,43 @@
+{
+  "id": "border-microcartography",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "order": 71,
+  "titleEn": "Border Microcartography",
+  "taglineEn": "Follow a pin from a shaded world map into the twists of a single border.",
+  "palette": [
+    "#0D304E",
+    "#768445",
+    "#DFCB96",
+    "#D00D30",
+    "#050507",
+    "#FFFFFF"
+  ],
+  "bgm": "docu_drone",
+  "demoTitleEn": "3 Countries Hidden Inside Other Countries",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js orthographic projection",
+    "Canvas vector boundaries and seeded hillshading",
+    "Geographic callouts and magnified border traces",
+    "Area-normalized silhouette comparison"
+  ],
+  "bestForEn": [
+    "Enclaves and exclaves",
+    "Political geography",
+    "Country size comparisons"
+  ],
+  "benchmarkChannel": {
+    "name": "WonderWhy",
+    "handle": "@WonderWhy",
+    "url": "https://www.youtube.com/@WonderWhy",
+    "subscribers": 849000,
+    "subscribersDisplay": "849K",
+    "referenceVideo": "https://www.youtube.com/watch?v=ZPZnTAAGKvs",
+    "referenceTitle": "Fun Fact About Every Country in the World - Part 1"
+  }
+}

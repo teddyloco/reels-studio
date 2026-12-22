@@ -1,0 +1,47 @@
+{
+  "id": "vox-halftone",
+  "station": "04-documentary",
+  "stationTitleEn": "Investigations, Scams & True Crime",
+  "order": 41,
+  "titleEn": "Editorial Halftone & Relief Map",
+  "taglineEn": "Trace Vancouver’s shoreline from orbit, then see how a slender tower meets the street.",
+  "palette": [
+    "#FFDB26",
+    "#FFFDF7",
+    "#131313",
+    "#E9DBBE",
+    "#8FB4B4",
+    "#183953",
+    "#231425"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Urban planning and architecture",
+    "Geographic comparisons",
+    "Documentary investigations"
+  ],
+  "demoTitleEn": "Why Vancouver Builds Up",
+  "duration": 24,
+  "fps": 30,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Satellite relief with elevation displacement",
+    "Textured print cartography",
+    "Photographic magnification",
+    "Orthographic architectural model",
+    "Spherical night map and great-circle arcs"
+  ],
+  "benchmarkChannel": {
+    "name": "Vox",
+    "handle": "@Vox",
+    "url": "https://www.youtube.com/@Vox",
+    "subscribers": 12700000,
+    "subscribersDisplay": "12.7M",
+    "referenceVideo": "https://www.youtube.com/watch?v=tFHOzuW8Fio",
+    "referenceTitle": "Vancouverism, explained"
+  },
+  "darkHorses": []
+}

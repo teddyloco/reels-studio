@@ -1,0 +1,58 @@
+{
+  "id": "wealth-compounding",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "order": 56,
+  "titleEn": "Editorial Finance & Compounding",
+  "taglineEn": "A torn banknote opens onto a working brass vault. Follow one deposit from a split paycheck to four decades of growth.",
+  "palette": [
+    "#395E3D",
+    "#051B14",
+    "#FFFDF7",
+    "#F6C15A",
+    "#86BBA0"
+  ],
+  "bgm": "docu_drone",
+  "bestForEn": [
+    "Personal finance & wealth-building explainers",
+    "Dividend reinvestment, FIRE & asset allocation",
+    "Fintech, private wealth & family office storytelling"
+  ],
+  "demoTitleEn": "How to Actually Build Wealth",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Torn paper masks and engraved banknote detail",
+    "Hand-drawn condensed vector lettering",
+    "Proportional Sankey ribbons",
+    "Three.js brass flywheel and milled coin stacks",
+    "Annual interest crossover plot"
+  ],
+  "fps": 30,
+  "benchmarkChannel": {
+    "name": "How Money Works",
+    "handle": "@HowMoneyWorks",
+    "url": "https://www.youtube.com/@HowMoneyWorks",
+    "subscribers": 1770000,
+    "subscribersDisplay": "1.77M",
+    "referenceVideo": "https://www.youtube.com/watch?v=_INmFnlp-hU",
+    "referenceTitle": "The Hidden Brilliance of Stealth Wealth - How Money Works"
+  },
+  "darkHorses": [
+    {
+      "name": "How Money Works Uncut",
+      "handle": "@HowMoneyWorksUncut",
+      "subscribers": 122000,
+      "subscriber_source": "yt-dlp channel_follower_count",
+      "recent_hit_title": "Broken Incentives",
+      "recent_hit_url": "https://www.youtube.com/watch?v=FzqcXVPtNZs",
+      "views": 256763,
+      "why_code_can_replicate": "Same faceless finance-animation grammar as the main HMW channel at mid-tier scale—Sankey/flywheel scenes replace stock B-roll.",
+      "faceless": true,
+      "checked_at": "2026-12-12T13:20:00+08:00"
+    }
+  ]
+}

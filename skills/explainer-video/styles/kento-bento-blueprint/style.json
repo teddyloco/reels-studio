@@ -1,0 +1,45 @@
+{
+  "id": "kento-bento-blueprint",
+  "station": "04-documentary",
+  "stationTitleEn": "Investigations, Scams & True Crime",
+  "order": 50,
+  "titleEn": "Paper-Cut Heist Blueprint",
+  "taglineEn": "A broken cord, three suspects and two photographs trace a missing theatre mask.",
+  "palette": [
+    "#18171F",
+    "#EEB474",
+    "#38452B",
+    "#476C96",
+    "#4E2B4B",
+    "#FAF3ED",
+    "#B53031"
+  ],
+  "duration": 24,
+  "fps": 30,
+  "bgm": "docu_drone",
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "bestForEn": [
+    "Heist reconstructions",
+    "Witness accounts",
+    "Locked-room mysteries"
+  ],
+  "demoTitleEn": "The Missing Fox",
+  "tech": [
+    "Canvas 2D",
+    "Articulated ink portraits",
+    "Architectural cutaway",
+    "Seeded paper grain"
+  ],
+  "benchmarkChannel": {
+    "name": "Kento Bento",
+    "handle": "@KentoBento",
+    "url": "https://www.youtube.com/@KentoBento",
+    "subscribers": 1300000,
+    "subscribersDisplay": "1.3M",
+    "referenceVideo": "https://www.youtube.com/watch?v=oI8trlbCbU8",
+    "referenceTitle": "The Incredible Japanese Prison Break"
+  }
+}

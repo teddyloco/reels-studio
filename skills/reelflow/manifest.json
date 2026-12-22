@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "ReelFlow — AI Workflow Studio",
+  "short_name": "ReelFlow",
+  "version": "0.1.0",
+  "description": "Local-first AI workflow and motion studio side panel for Chrome.",
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting",
+    "sidePanel"
+  ],
+  "host_permissions": [
+    "https://flow.google.com/*",
+    "https://chatgpt.com/*",
+    "https://grok.com/*",
+    "https://gemini.google.com/*",
+    "https://muse.ai/*"
+  ],
+  "side_panel": {
+    "default_path": "sidepanel/index.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "ReelFlow"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://flow.google.com/*",
+        "https://chatgpt.com/*",
+        "https://grok.com/*",
+        "https://gemini.google.com/*",
+        "https://muse.ai/*"
+      ],
+      "js": [
+        "content/provider-driver.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "rules/providers.json",
+        "content/provider-driver-lib.js"
+      ],
+      "matches": [
+        "https://flow.google.com/*",
+        "https://chatgpt.com/*",
+        "https://grok.com/*",
+        "https://gemini.google.com/*",
+        "https://muse.ai/*"
+      ]
+    }
+  ]
+}

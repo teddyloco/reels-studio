@@ -1,0 +1,43 @@
+{
+  "id": "token-senate-diagram",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "order": 76,
+  "titleEn": "Senate Token Diagram",
+  "taglineEn": "Follow a single square across the senate floor and watch a tied vote release three ships.",
+  "palette": [
+    "#94B2CD",
+    "#DAC169",
+    "#201D19",
+    "#EDE4CF",
+    "#366BA5",
+    "#C14D3E"
+  ],
+  "bgm": "docu_drone",
+  "demoTitleEn": "The Grain Vote",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js orthographic camera",
+    "Canvas 2D engraving",
+    "Procedural harbor plan",
+    "Position-based vote tally"
+  ],
+  "bestForEn": [
+    "Parliamentary votes",
+    "Faction realignments",
+    "Trade and political history"
+  ],
+  "benchmarkChannel": {
+    "name": "Historia Civilis",
+    "handle": "@HistoriaCivilis",
+    "url": "https://www.youtube.com/@HistoriaCivilis",
+    "subscribers": 1090000,
+    "subscribersDisplay": "1.09M",
+    "referenceVideo": "https://www.youtube.com/watch?v=aq4G-7v-_xI",
+    "referenceTitle": "The Bronze Age Collapse (approximately 1200 B.C.E.)"
+  }
+}

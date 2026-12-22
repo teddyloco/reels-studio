@@ -1,0 +1,43 @@
+{
+  "id": "magnates-corkboard",
+  "station": "04-documentary",
+  "stationTitleEn": "Investigations, Scams & True Crime",
+  "order": 42,
+  "titleEn": "Investigative Evidence Board",
+  "taglineEn": "Follow a crimson thread from a shared mailbox to a midnight wire under a moving tungsten lamp.",
+  "palette": [
+    "#171213",
+    "#855736",
+    "#E7AC51",
+    "#F32238",
+    "#FFF4DC"
+  ],
+  "bgm": "docu_drone",
+  "demoTitleEn": "Inside the $3.42 Billion Midnight Ledger Trail",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js PhysicalWorld with ACES and soft spot shadows",
+    "Procedural photo prints and curled paper",
+    "Instanced brass pins and animated yarn splines",
+    "Depth-based focus and volumetric dust",
+    "Dual-aspect editorial typography"
+  ],
+  "bestForEn": [
+    "Offshore ownership investigations",
+    "Forensic accounting and wire transfers",
+    "Corporate bankruptcies and leaked records"
+  ],
+  "benchmarkChannel": {
+    "name": "MagnatesMedia",
+    "handle": "@MagnatesMedia",
+    "url": "https://www.youtube.com/@MagnatesMedia",
+    "subscribers": 1860000,
+    "subscribersDisplay": "1.86M",
+    "referenceVideo": "https://www.youtube.com/watch?v=I6R3_7N6H80",
+    "referenceTitle": "MagnatesMedia Investigation Documentary"
+  }
+}

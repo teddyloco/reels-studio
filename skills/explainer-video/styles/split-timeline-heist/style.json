@@ -1,0 +1,46 @@
+{
+  "id": "split-timeline-heist",
+  "station": "04-documentary",
+  "stationTitleEn": "Investigations, Scams & True Crime",
+  "order": 43,
+  "titleEn": "Split Timeline Heist",
+  "taglineEn": "One clock follows a figure at a window and a car on the street until their paths meet.",
+  "palette": [
+    "#C5B8A4",
+    "#F5EBD6",
+    "#17232B",
+    "#EAB565",
+    "#FF560B",
+    "#F32809",
+    "#FFFFFF"
+  ],
+  "bgm": "docu_drone",
+  "bestForEn": [
+    "Escape and heist reconstructions",
+    "Parallel eyewitness accounts",
+    "Timed chains of events"
+  ],
+  "demoTitleEn": "The Ten Seconds Before the Landing",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Synchronized orthographic cameras",
+    "Articulated figure and coachwork",
+    "Filmic lighting and contact shadows",
+    "Projected callout arrows"
+  ],
+  "fps": 30,
+  "benchmarkChannel": {
+    "name": "Primal Space",
+    "handle": "@primalspace",
+    "url": "https://www.youtube.com/@primalspace",
+    "subscribers": 1950000,
+    "subscribersDisplay": "1.95M",
+    "referenceVideo": "https://www.youtube.com/watch?v=P0BUbWXvySE",
+    "referenceTitle": "The Escape of Europe’s Smartest Criminal"
+  },
+  "darkHorses": []
+}

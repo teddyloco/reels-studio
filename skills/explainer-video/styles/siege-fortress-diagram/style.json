@@ -1,0 +1,43 @@
+{
+  "id": "siege-fortress-diagram",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "order": 67,
+  "titleEn": "Siege Fortress Diagram",
+  "taglineEn": "An engraved map of Candia tilts into relief as twenty-one years pass along the coast of Crete.",
+  "palette": [
+    "#209FE4",
+    "#699342",
+    "#F5E3BD",
+    "#91232B",
+    "#201A1C"
+  ],
+  "bgm": "docu_drone",
+  "bestForEn": [
+    "Siege chronologies",
+    "Fortified port cities",
+    "Architectural cutaways"
+  ],
+  "demoTitleEn": "Candia · 21 Years Under Siege",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js orthographic projection",
+    "Canvas ink and relief shading",
+    "Seeded map engraving",
+    "ExplainerStage"
+  ],
+  "benchmarkChannel": {
+    "name": "SandRhoman History",
+    "handle": "@SandRhomanHistory",
+    "url": "https://www.youtube.com/@SandRhomanHistory",
+    "subscribers": 528000,
+    "subscribersDisplay": "528K",
+    "referenceVideo": "https://www.youtube.com/watch?v=XQQy5V0jOkQ",
+    "referenceTitle": "Second Longest Siege in History: The (Staggering) Siege of Candia 1648-1669"
+  },
+  "darkHorses": []
+}

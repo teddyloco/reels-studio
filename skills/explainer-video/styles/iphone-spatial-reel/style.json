@@ -1,0 +1,33 @@
+{
+  "id": "iphone-spatial-reel",
+  "station": "01-product-launch",
+  "stationTitleEn": "Product & App Showcases",
+  "order": 3,
+  "titleEn": "Mobile Studio Reel",
+  "taglineEn": "Warm cyclorama 3D smartphone showcase with live Dynamic Island waveforms and swipeable cards.",
+  "palette": [
+    "#F5EFE6",
+    "#111827",
+    "#2563EB",
+    "#EC4899",
+    "#10B981"
+  ],
+  "bgm": "bento_warm",
+  "bestForEn": [
+    "iOS & Android flagship app launches",
+    "AI voice assistant & fintech promos",
+    "App Store preview & Reels ads"
+  ],
+  "demoTitleEn": "Launch Mobile Apps in Warm 3D Studio Space",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js PBR",
+    "Dynamic Island UI",
+    "Warm Cyclorama",
+    "3D Callout Tracking"
+  ]
+}

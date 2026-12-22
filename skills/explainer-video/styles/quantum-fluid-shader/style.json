@@ -1,0 +1,33 @@
+{
+  "id": "quantum-fluid-shader",
+  "station": "08-creative-brand",
+  "stationTitleEn": "Cinematic Essays & Visual Craft",
+  "order": 127,
+  "titleEn": "Iridescent Wavefield",
+  "taglineEn": "Domain-warped liquid shader resolving from organic turbulence into coherent wave interference.",
+  "palette": [
+    "#0F1117",
+    "#1B1F2A",
+    "#38BDF8",
+    "#E2E8F0",
+    "#F59E0B"
+  ],
+  "bgm": "minimal_zen",
+  "bestForEn": [
+    "Frontier AI & foundation model launches",
+    "Quantum computing & research keynotes",
+    "Luxury deep-tech brand anthem films"
+  ],
+  "demoTitleEn": "Frontier Model v4 — Quantum Wave Architecture",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js Physical World",
+    "Instanced silver beads",
+    "Radial standing-wave nodes",
+    "Machined steel and brass"
+  ]
+}

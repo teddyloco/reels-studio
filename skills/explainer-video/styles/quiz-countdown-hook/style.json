@@ -1,0 +1,33 @@
+{
+  "id": "quiz-countdown-hook",
+  "station": "02-viral-shorts",
+  "stationTitleEn": "Viral Shorts & Countdowns",
+  "order": 15,
+  "titleEn": "5-Second Brain-Teaser Quiz Reel",
+  "taglineEn": "Three folds, one hole, and five seconds to call the result.",
+  "palette": [
+    "#FBF9F5",
+    "#EAE5DC",
+    "#2563EB",
+    "#D97706",
+    "#14161C"
+  ],
+  "bgm": "cyber_grid",
+  "bestForEn": [
+    "Spatial puzzles",
+    "Classroom warm-ups",
+    "Pause-and-guess reels"
+  ],
+  "demoTitleEn": "One punch through three folds",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js physical world (gallery-daylight)",
+    "Pivoted brass metronome",
+    "Lettered hollow ceramic vessels",
+    "Hinged lid and rising illuminated sphere"
+  ]
+}

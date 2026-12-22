@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "providers": {
+    "flow": {
+      "id": "flow",
+      "label": "Flow",
+      "url": "https://flow.google.com/",
+      "hosts": [
+        "flow.google.com"
+      ],
+      "urlPatterns": [
+        "https://flow.google.com/*"
+      ],
+      "selectors": {
+        "composer": [
+          "textarea",
+          "[contenteditable=\"true\"]",
+          "[role=\"textbox\"]"
+        ],
+        "submit": [
+          "button[type=\"submit\"]",
+          "button[aria-label*=\"create\" i]",
+          "button[aria-label*=\"generate\" i]"
+        ],
+        "busy": [
+          "[aria-busy=\"true\"]",
+          "[role=\"progressbar\"]"
+        ],
+        "error": [
+          "[role=\"alert\"]",
+          "[data-state=\"error\"]"
+        ]
+      }
+    },
+    "chatgpt": {
+      "id": "chatgpt",
+      "label": "ChatGPT",
+      "url": "https://chatgpt.com/",
+      "hosts": [
+        "chatgpt.com"
+      ],
+      "urlPatterns": [
+        "https://chatgpt.com/*"
+      ],
+      "selectors": {
+        "composer": [
+          "textarea#prompt-textarea",
+          "div#prompt-textarea[contenteditable=\"true\"]",
+          "textarea",
+          "[contenteditable=\"true\"]"
+        ],
+        "submit": [
+          "button[data-testid=\"send-button\"]",
+          "button[aria-label*=\"send\" i]",
+          "button[type=\"submit\"]"
+        ],
+        "busy": [
+          "button[data-testid=\"stop-button\"]",
+          "[aria-busy=\"true\"]"
+        ],
+        "error": [
+          "[role=\"alert\"]",
+          "[data-testid=\"error-banner\"]"
+        ]
+      }
+    },
+    "grok": {
+      "id": "grok",
+      "label": "Grok",
+      "url": "https://grok.com/",
+      "hosts": [
+        "grok.com"
+      ],
+      "urlPatterns": [
+        "https://grok.com/*"
+      ],
+      "selectors": {
+        "composer": [
+          "textarea[aria-label*=\"ask\" i]",
+          "textarea",
+          "[contenteditable=\"true\"]"
+        ],
+        "submit": [
+          "button[aria-label*=\"submit\" i]",
+          "button[aria-label*=\"send\" i]",
+          "button[type=\"submit\"]"
+        ],
+        "busy": [
+          "button[aria-label*=\"stop\" i]",
+          "[aria-busy=\"true\"]"
+        ],
+        "error": [
+          "[role=\"alert\"]"
+        ]
+      }
+    },
+    "gemini": {
+      "id": "gemini",
+      "label": "Gemini",
+      "url": "https://gemini.google.com/",
+      "hosts": [
+        "gemini.google.com"
+      ],
+      "urlPatterns": [
+        "https://gemini.google.com/*"
+      ],
+      "selectors": {
+        "composer": [
+          "rich-textarea [contenteditable=\"true\"]",
+          "[role=\"textbox\"][contenteditable=\"true\"]",
+          "textarea",
+          "[contenteditable=\"true\"]"
+        ],
+        "submit": [
+          "button[aria-label*=\"send\" i]",
+          "button[type=\"submit\"]"
+        ],
+        "busy": [
+          "button[aria-label*=\"stop\" i]",
+          "[aria-busy=\"true\"]"
+        ],
+        "error": [
+          "[role=\"alert\"]"
+        ]
+      }
+    },
+    "muse": {
+      "id": "muse",
+      "label": "Muse",
+      "url": "https://muse.ai/",
+      "hosts": [
+        "muse.ai"
+      ],
+      "urlPatterns": [
+        "https://muse.ai/*"
+      ],
+      "selectors": {
+        "composer": [
+          "textarea",
+          "[contenteditable=\"true\"]",
+          "[role=\"textbox\"]"
+        ],
+        "submit": [
+          "button[type=\"submit\"]",
+          "button[aria-label*=\"generate\" i]",
+          "button[aria-label*=\"send\" i]"
+        ],
+        "busy": [
+          "[aria-busy=\"true\"]",
+          "[role=\"progressbar\"]"
+        ],
+        "error": [
+          "[role=\"alert\"]"
+        ]
+      }
+    }
+  }
+}

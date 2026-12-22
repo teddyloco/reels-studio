@@ -1,0 +1,43 @@
+{
+  "id": "ancient-civ-mapboard",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "order": 75,
+  "titleEn": "Ancient Civilization Mapboard",
+  "taglineEn": "Ink portraits give way to a parchment atlas of sea crossings, coastal cities and painted pottery.",
+  "palette": [
+    "#FCF8EE",
+    "#211711",
+    "#E61710",
+    "#E4BD78",
+    "#87B9BB",
+    "#203D62"
+  ],
+  "bgm": "docu_drone",
+  "demoTitleEn": "Who Were the Philistines?",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Canvas 2D ink portraits",
+    "Three.js Bézier routes",
+    "Seeded parchment grain",
+    "Two-scale coastal cartography"
+  ],
+  "bestForEn": [
+    "Ancient history explainers",
+    "Migration and settlement maps",
+    "Archaeological finds in context"
+  ],
+  "benchmarkChannel": {
+    "name": "Epimetheus",
+    "handle": "@EpimetheusHistory",
+    "url": "https://www.youtube.com/@EpimetheusHistory",
+    "subscribers": 718000,
+    "subscribersDisplay": "718K",
+    "referenceVideo": "https://www.youtube.com/watch?v=S3eLWgy2jus",
+    "referenceTitle": "Who were the Philistines? (History of the Philistines explained)"
+  }
+}

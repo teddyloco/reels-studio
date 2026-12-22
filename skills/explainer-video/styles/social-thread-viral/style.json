@@ -1,0 +1,32 @@
+{
+  "id": "social-thread-viral",
+  "station": "02-viral-shorts",
+  "stationTitleEn": "Viral Shorts & Countdowns",
+  "order": 12,
+  "titleEn": "Thread & Chat Breakdown",
+  "taglineEn": "3D-angled social post thread paired with team chat excerpts and optical highlight zoom.",
+  "palette": [
+    "#FBF9F5",
+    "#EAE5DC",
+    "#0284C7",
+    "#F43F5E",
+    "#14161C"
+  ],
+  "bgm": "kinetic_drums",
+  "bestForEn": [
+    "Founder build-in-public stories & viral X thread breakdowns",
+    "SaaS ROI teardowns & leaked chat receipt reels",
+    "High-retention Shorts, Reels & TikTok social proof hooks"
+  ],
+  "demoTitleEn": "How 200 Lines of JS Sparked a 4.8M-View X Thread",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Folded paper geometry",
+    "Branching flight formation",
+    "Gallery daylight and soft shadows"
+  ]
+}

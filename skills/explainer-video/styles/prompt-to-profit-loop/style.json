@@ -1,0 +1,33 @@
+{
+  "id": "prompt-to-profit-loop",
+  "station": "03-ai-tech",
+  "stationTitleEn": "AI Workflows & Tech Reviews",
+  "order": 34,
+  "titleEn": "Multi-Channel Content Flywheel",
+  "taglineEn": "Watch one research idea take five shapes and feed the next edition.",
+  "palette": [
+    "#FBF9F5",
+    "#EAE5DC",
+    "#D4AF37",
+    "#2563EB",
+    "#14161C"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Content repurposing",
+    "Newsletter launches",
+    "Creator distribution strategy"
+  ],
+  "demoTitleEn": "Five Editions · The life of one idea",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Nested gimbal bearings",
+    "Brushed brass and cobalt enamel",
+    "Veined marble plinth",
+    "Analytical rotor acceleration"
+  ]
+}

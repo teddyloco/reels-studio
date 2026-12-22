@@ -1,0 +1,45 @@
+{
+  "id": "dayone-docu-essay",
+  "station": "04-documentary",
+  "stationTitleEn": "Investigations, Scams & True Crime",
+  "order": 48,
+  "titleEn": "Monochrome Ink & Crimson Essay",
+  "taglineEn": "A shadow offers one more minute. A bedside clock keeps the receipt.",
+  "palette": [
+    "#0C0C0C",
+    "#040404",
+    "#2B2C3E",
+    "#646470",
+    "#DFDECD",
+    "#EEE9D5",
+    "#CF2D32"
+  ],
+  "bgm": "docu_drone",
+  "demoTitleEn": "The Night Is Yours",
+  "duration": 24,
+  "fps": 30,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Canvas ink silhouettes and articulated character poses",
+    "Three.js Bézier paths for charge transfer and marker strokes",
+    "Hand-lettered captions and seven-segment clock",
+    "Seeded grain, localized light and dual-aspect camera blocking"
+  ],
+  "bestForEn": [
+    "Personal essays about attention and sleep",
+    "Visual investigations of hidden costs",
+    "Short psychological parables"
+  ],
+  "benchmarkChannel": {
+    "name": "Day One Films",
+    "handle": "@dayonefilmsofficial",
+    "url": "https://www.youtube.com/@dayonefilmsofficial",
+    "subscribers": 200000,
+    "subscribersDisplay": "200K",
+    "referenceVideo": "https://www.youtube.com/watch?v=URwzQvDxKCQ",
+    "referenceTitle": "YOUR BRAIN IS FRIED"
+  }
+}

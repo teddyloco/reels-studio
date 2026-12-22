@@ -1,0 +1,33 @@
+{
+  "id": "product-hunt-teaser",
+  "station": "01-product-launch",
+  "stationTitleEn": "Product & App Showcases",
+  "order": 7,
+  "titleEn": "Launch Day Reel",
+  "taglineEn": "Before-and-after workflow contrast, 3D product card flip, maker quotes, and launch-day milestone lockup.",
+  "palette": [
+    "#F2EFE9",
+    "#DDD7CC",
+    "#EA580C",
+    "#D4AF37",
+    "#18181B"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Product Hunt launch day #1 gallery trailers",
+    "Open-source & indie SaaS problem-to-solution reels",
+    "High-converting landing page hero videos"
+  ],
+  "demoTitleEn": "Stop Paying the Tool Tax — #1 Product of the Day",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Hinged split-flap digits",
+    "Brushed terracotta and brass",
+    "Ballistic upvote tokens",
+    "Three.js trophy lift"
+  ]
+}

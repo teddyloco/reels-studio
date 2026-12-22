@@ -1,0 +1,33 @@
+{
+  "id": "bento-keynote",
+  "station": "01-product-launch",
+  "stationTitleEn": "Product & App Showcases",
+  "order": 6,
+  "titleEn": "Keynote Bento Grid",
+  "taglineEn": "Daylight architectural Bento layout with macro camera dives into custom silicon and performance tiles.",
+  "palette": [
+    "#FBF9F5",
+    "#E5E0D5",
+    "#18181B",
+    "#D4AF37",
+    "#2563EB"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Apple-style hardware & flagship v2.0 keynotes",
+    "AI model benchmark & capability summary walls",
+    "SaaS changelog & multi-feature launch reels"
+  ],
+  "demoTitleEn": "Present Six Flagship Specs in One Keynote Grid",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Milled six-pocket tray",
+    "Ceramic compartment liners",
+    "Sculpted hardware lift",
+    "Three.js orbital camera"
+  ]
+}

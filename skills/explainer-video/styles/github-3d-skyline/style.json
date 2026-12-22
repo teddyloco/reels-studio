@@ -1,0 +1,33 @@
+{
+  "id": "github-3d-skyline",
+  "station": "01-product-launch",
+  "stationTitleEn": "Product & App Showcases",
+  "order": 5,
+  "titleEn": "Commit Skyline",
+  "taglineEn": "Isometric 3D city of emerald contribution towers with low-altitude camera fly-through and release milestones.",
+  "palette": [
+    "#060D14",
+    "#10B981",
+    "#34D399",
+    "#FACC15",
+    "#E2E8F0"
+  ],
+  "bgm": "cyber_grid",
+  "bestForEn": [
+    "Open-source GitHub repository announcements",
+    "Developer year-in-review & milestone reels",
+    "CLI, SDK & framework v2.0 release trailers"
+  ],
+  "demoTitleEn": "Turn Every Commit Into a 3D Open-Source Launch",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js Skyline",
+    "16x7 Commit Grid",
+    "3D Drone Flythrough",
+    "PRNG Spring Towers"
+  ]
+}

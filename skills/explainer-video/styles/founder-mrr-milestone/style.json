@@ -1,0 +1,33 @@
+{
+  "id": "founder-mrr-milestone",
+  "station": "01-product-launch",
+  "stationTitleEn": "Product & App Showcases",
+  "order": 10,
+  "titleEn": "Founder Revenue Milestone",
+  "taglineEn": "Follow the first subscription through a sapphire ledger to a five-figure monthly run rate.",
+  "palette": [
+    "#DCEAF7",
+    "#1E4E8C",
+    "#FFFFFF",
+    "#D4AF37",
+    "#0F172A"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Founder updates",
+    "Subscription product launches",
+    "Revenue retrospectives"
+  ],
+  "demoTitleEn": "Fieldnote • The first $50,000",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Twelve sequenced stone treads",
+    "Stepped architectural arcade",
+    "Gilded summit arch",
+    "Sunlit cloud deck"
+  ]
+}

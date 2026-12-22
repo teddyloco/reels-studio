@@ -1,7 +1,7 @@
 {
   "name": "reels-studio",
-  "version": "4.2.0",
-  "description": "Reels Studio v4.2.0 (MIT) — Local-First AI-Agent Video Studio (Node.js ESM, zero runtime deps): 42 plugins, 125 CLI, 109 MCP tools, hard-gated edit-flow, 21 Craft Guides, Style Profile, 6 Builder Kits, Filmstrip/Audio-Levels/Keep-Windows/Speed-Ramp, 18-Platform Target-MB Compressor & 5-Structure Ad Variants.",
+  "version": "4.3.0",
+  "description": "Reels Studio v4.3.0 (MIT) — Local-First AI-Agent Video Studio (Node.js ESM, zero runtime deps): 43 plugins, 126 CLI, 110 MCP tools, hard-gated edit-flow, 21 Craft Guides, Style Profile, 6 Builder Kits, Filmstrip/Audio-Levels/Keep-Windows/Speed-Ramp, 18-Platform Target-MB Compressor, 5-Structure Ad Variants & 132 Explainer Video styles.",
   "author": {
     "name": "AgentSea / teddyloco",
     "url": "https://github.com/teddyloco"
@@ -22,9 +22,9 @@
   "skills": "./skills/reels-studio/SKILL.md",
   "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "Reels Studio v4.2 (MIT)",
-    "shortDescription": "Local-first AI video production studio with edit-flow, 21 Craft Guides, Style Profile, 6 Builder Kits, 18-Platform Compressor & 109 MCP tools.",
-    "longDescription": "Zero-dependency Node.js ESM + FFmpeg video studio for AI coding agents: hard-gated edit-flow, 21 on-demand Craft Guides, unlimited free Style Profile, 6 Software Builder Kits, Filmstrip/Audio-Levels/Keep-Windows/Speed-Ramp, 18-Platform Target-MB Compressor, 5-Structure Ad Variants, 28 MIT templates, and 109 stdio MCP tools.",
+    "displayName": "Reels Studio v4.3 (MIT)",
+    "shortDescription": "Local-first AI video production studio with edit-flow, 21 Craft Guides, Style Profile, 6 Builder Kits, 18-Platform Compressor, 132 Explainer Video styles & 110 MCP tools.",
+    "longDescription": "Zero-dependency Node.js ESM + FFmpeg video studio for AI coding agents: hard-gated edit-flow, 21 on-demand Craft Guides, unlimited free Style Profile, 6 Software Builder Kits, Filmstrip/Audio-Levels/Keep-Windows/Speed-Ramp, 18-Platform Target-MB Compressor, 5-Structure Ad Variants, 28 MIT templates, 132 cleaned Explainer Video Code-Cinema styles, and 110 stdio MCP tools.",
     "developerName": "AgentSea / teddyloco",
     "category": "Media",
     "capabilities": [

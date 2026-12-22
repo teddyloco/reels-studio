@@ -1523,6 +1523,16 @@
       .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
       .track-row { grid-template-columns: 74px minmax(0, 1fr); }
     }
+    #studio-shortcuts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-bottom:18px; }
+    #studio-shortcuts button { min-height:42px; padding:5px; border:1px solid var(--border); border-radius:10px; font-weight:600; cursor:pointer; }
+    #studio-shortcuts button:is(:hover,[aria-current]) { background:#1f6f3d; color:white; }
+    #sound-form, #sound-form label { display:grid; gap:8px; min-width:0; }
+    #sound-form { margin:16px 0; gap:14px; grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)); align-items:end; }
+    #screen-sound :is(input,select,audio,iframe,video) { width:100%; min-width:0; }
+    #screen-sound iframe { height:70vh; border:1px solid var(--border); border-radius:12px; }
+    #screen-sound video { max-height:55vh; background:black; }
+    #screen-sound p { margin:10px 0; overflow-wrap:anywhere; }
+    @media(max-width:560px) { #studio-shortcuts { grid-template-columns:1fr 1fr; } }
   </style>
 </head>
 <body>
@@ -1687,6 +1697,12 @@
       </header>
 
       <main class="screen-host">
+        <nav id="studio-shortcuts" aria-label="Công cụ nhanh">
+          <button data-jump="review">Chỉnh sửa</button>
+          <button data-jump="concepts">Mẫu video</button>
+          <button id="quick-ai" aria-current="page">Video AI</button>
+          <button data-jump="sound">Âm thanh</button>
+        </nav>
         <div id="status-banner" class="state-banner">Đang kết nối cục bộ tới Reels Studio Engine...</div>
 
         <!-- ===== v4.0 Unified Status Bar (reels.db + Hardware + Cancel) ===== -->
@@ -3232,6 +3248,26 @@
             </div>
           </div>
         </section>
+        <section class="screen" id="screen-sound" hidden>
+          <h2>Âm thanh · Walzer</h2>
+          <p>Chọn bản nhạc trong Walzer, bấm <strong>WAV</strong> để gửi về Studio. Nghe thử bên dưới rồi chọn video để ghép.</p>
+          <iframe id="walzer-frame" title="Soạn nhạc với Walzer" loading="lazy"></iframe>
+          <p id="sound-track" role="status">Chưa nhận bản WAV.</p>
+          <audio id="sound-preview" controls hidden></audio>
+          <form id="sound-form">
+            <label>Video trong dự án<select class="select" id="sound-video" required></select></label>
+            <label>Hoặc nhập MP4<input type="file" id="sound-import" accept="video/mp4,.mp4"></label>
+            <label>Loại âm thanh<select class="select" id="sound-mode"><option value="music">Nhạc nền</option><option value="fx">Hiệu ứng</option></select></label>
+            <label>Âm lượng (0–1)<input class="input" id="sound-gain" type="number" min="0" max="1" step="0.01" value="0.35" required></label>
+            <label>Hiệu ứng bắt đầu (giây)<input class="input" id="sound-at" type="number" min="0" step="0.01" value="0" disabled required></label>
+            <button class="btn btn-primary" id="sound-apply" disabled>Ghép vào MP4 mới</button>
+          </form>
+          <p id="sound-status" role="status"></p>
+          <div id="sound-result" hidden>
+            <video id="sound-output" controls playsinline></video>
+            <a class="btn btn-primary" id="sound-download" download>Tải MP4 mới</a>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -3266,6 +3302,7 @@
       shorts: { top: 160 / 1920, bottom: 400 / 1920, right: 150 / 1080 },
     };
     const SCREEN_TITLES = {
+      sound: 'Âm thanh',
       overview: 'Tổng quan',
       library: 'Thư viện tệp',
       review: 'Duyệt & Sửa NLE',
@@ -3390,6 +3427,18 @@
     /* ===== Navigation & Sidebar ===== */
     function switchScreen(id, quick = false) {
       if (!SCREEN_TITLES[id]) return;
+      document.querySelectorAll('#studio-shortcuts button').forEach(button => {
+        if (quick ? button.id === 'quick-ai' : button.dataset.jump === id) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      });
+      const frame = document.getElementById('walzer-frame');
+      if (id === 'sound') {
+        player.pause();
+        if (!frame.hasAttribute('src')) frame.src = '/walzer/';
+      } else {
+        document.getElementById('sound-preview').pause();
+        document.getElementById('sound-output').pause();
+      }
       document.getElementById('app-shell').classList.toggle('quick-view', quick);
       document.getElementById('cr-workspace').textContent = quick ? 'Nâng cao' : 'Tạo video';
       if (!quick) {
@@ -3853,6 +3902,7 @@
       }
 
       // Fill file dropdowns for AutoClip VN, Podcast, Talking-Head, Livestream, Multi-Format, Zero-Token & Audio Lab
+      soundVideos(videos.map(item => item.name));
       for (const [selId, list, allowEmpty] of [
         ['v4-ac-file', videos, false],
         ['pod-file', videos, false],
@@ -5316,6 +5366,7 @@
             el('cover').hidden = el('caption').hidden = true;
             el('preview-title').textContent = 'Video vừa dựng · 9:16';
             video.src = save.href = url; save.download = file;
+            soundVideos([], file);
             video.hidden = save.hidden = false;
             notify('Đã lưu video vào thư viện.');
             if (window.matchMedia('(max-width:760px)').matches) video.scrollIntoView({ block: 'center' });
@@ -5328,6 +5379,84 @@
       form.onsubmit = event => { event.preventDefault(); start(false); };
     })();
 
+    document.getElementById('quick-ai').onclick = () => switchScreen('overview', true);
+    const sound = key => document.getElementById('sound-' + key);
+    function soundVideos(names, chosen) {
+      const select = sound('video');
+      const selected = chosen || select.value;
+      const files = new Set([selected, ...names, ...Array.from(select.options, opt => opt.value)].filter(name => /\.mp4$/i.test(name)));
+      select.replaceChildren(...Array.from(files, name => new Option(name, name)));
+      if (!files.size) select.add(new Option('Nhập MP4 để bắt đầu', ''));
+    }
+    (() => {
+      const frame = document.getElementById('walzer-frame');
+      const preview = sound('preview'), status = sound('status');
+      let wav, busy = false;
+      function update() {
+        sound('apply').disabled = busy || !wav;
+        sound('import').disabled = busy;
+        sound('at').disabled = sound('mode').value === 'music';
+      }
+      sound('mode').onchange = update;
+      window.addEventListener('message', event => {
+        if (event.origin !== location.origin || event.source !== frame.contentWindow || event.data?.type !== 'walzer-wav') return;
+        const { bytes, name } = event.data;
+        if (!(bytes instanceof ArrayBuffer) || bytes.byteLength < 44) return;
+        const header = new DataView(bytes);
+        if (header.getUint32(0) !== 0x52494646 || header.getUint32(8) !== 0x57415645) return;
+        wav = new Blob([bytes], { type: 'audio/wav' });
+        if (preview.src) URL.revokeObjectURL(preview.src);
+        preview.src = URL.createObjectURL(wav);
+        preview.hidden = false;
+        sound('track').textContent = 'Nghe thử: ' + (typeof name === 'string' ? name : 'Walzer.wav');
+        update();
+        if (!sound('form').closest('.screen').hidden) preview.scrollIntoView({ block: 'center' });
+      });
+      async function send(path, body, importing) {
+        if (busy) return;
+        busy = true;
+        update();
+        status.textContent = importing ? 'Đang nhập MP4…' : 'Đang ghép âm thanh…';
+        sound('output').pause();
+        sound('result').hidden = true;
+        try {
+          const response = await fetch('/api/sound/' + path, {
+            method: 'POST', body, headers: { ...authHeaders, 'Content-Type': importing ? 'video/mp4' : 'audio/wav' }
+          });
+          const data = await response.json();
+          if (!response.ok || !data.ok || !data.file) throw new Error(data.error?.message || 'Không xử lý được tệp.');
+          if (importing) {
+            soundVideos([], data.file);
+            status.textContent = 'Đã chọn ' + data.file;
+          } else {
+            sound('output').src = sound('download').href = mediaUrl(data.file);
+            sound('download').download = data.file.split('/').pop();
+            sound('result').hidden = false;
+            status.textContent = 'Đã lưu bản mới: ' + data.file;
+            sound('result').scrollIntoView({ block: 'nearest' });
+          }
+          loadState();
+        } catch (error) {
+          status.textContent = 'Không thể hoàn tất: ' + error.message;
+        } finally {
+          busy = false;
+          update();
+        }
+      }
+      sound('import').onchange = event => {
+        const file = event.target.files[0];
+        event.target.value = '';
+        if (file) send('import', file, true);
+      };
+      sound('form').onsubmit = event => {
+        event.preventDefault();
+        if (!wav || busy) return;
+        preview.pause();
+        const mode = sound('mode').value;
+        const params = new URLSearchParams({ video: sound('video').value, mode, gain: sound('gain').value, at: mode === 'music' ? '0' : sound('at').value });
+        send('mix?' + params, wav, false);
+      };
+    })();
     /* ===== Boot ===== */
     loadState();
     loadInfo();

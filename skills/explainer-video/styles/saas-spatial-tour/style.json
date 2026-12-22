@@ -1,0 +1,33 @@
+{
+  "id": "saas-spatial-tour",
+  "station": "01-product-launch",
+  "stationTitleEn": "Product & App Showcases",
+  "order": 2,
+  "titleEn": "Spatial Glass Walkthrough",
+  "taglineEn": "Perspective-tilted frosted workspace with animated cursor choreography, Command-K modal, and live metrics.",
+  "palette": [
+    "#FBF9F5",
+    "#EAE5DC",
+    "#2563EB",
+    "#93C5FD",
+    "#14161C"
+  ],
+  "bgm": "cyber_grid",
+  "bestForEn": [
+    "B2B SaaS & AI workspace product tours",
+    "Linear, Raycast & developer cloud feature launches",
+    "Interactive ⌘K workflow & live MRR growth reels"
+  ],
+  "demoTitleEn": "Linear-Grade 3D Spatial SaaS Launch Film",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Refractive optical glass",
+    "Anodized aperture frames",
+    "Z-axis exploded assembly",
+    "Three.js daylight shadows"
+  ]
+}

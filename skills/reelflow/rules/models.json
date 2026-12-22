@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "defaultProvider": "flow",
+  "providers": {
+    "flow": {
+      "label": "Flow",
+      "ratios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "3:4",
+        "4:3"
+      ],
+      "resolutions": [
+        "360p",
+        "720p"
+      ],
+      "models": [
+        "flow-image-1",
+        "flow-video-1"
+      ]
+    },
+    "chatgpt": {
+      "label": "ChatGPT",
+      "ratios": [
+        "1:1",
+        "16:9",
+        "9:16",
+        "3:4",
+        "4:3"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "models": [
+        "chatgpt-image-1",
+        "chatgpt-speech-1"
+      ]
+    },
+    "grok": {
+      "label": "Grok",
+      "ratios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:3"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "models": [
+        "grok-visual-1",
+        "grok-motion-1"
+      ]
+    },
+    "gemini": {
+      "label": "Gemini",
+      "ratios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "3:4",
+        "4:3"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "models": [
+        "gemini-image-1",
+        "gemini-video-1"
+      ]
+    },
+    "muse": {
+      "label": "Muse",
+      "ratios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "resolutions": [
+        "360p",
+        "720p"
+      ],
+      "models": [
+        "muse-video-1",
+        "muse-audio-1"
+      ]
+    }
+  },
+  "limits": {
+    "quantityMax": 4,
+    "maxRefImages": 10
+  }
+}

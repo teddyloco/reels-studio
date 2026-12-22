@@ -1178,7 +1178,7 @@ function buildBuiltinMcpResources() {
     {
       uri: 'reels-studio://skill/SKILL.md',
       name: 'Reels Studio SKILL.md',
-      description: 'Compact multi-agent Reels Studio v4.2 skill manual (<= 4096 bytes)',
+      description: 'Compact multi-agent Reels Studio v4.3 skill manual (<= 4096 bytes)',
       mimeType: 'text/markdown',
       read: () => fs.readFileSync(path.join(SKILL_SOURCE_DIR, 'SKILL.md'), 'utf8'),
     },

@@ -1,0 +1,45 @@
+{
+  "id": "astrum-space-odyssey",
+  "station": "06-science-3d",
+  "stationTitleEn": "How Things Work & 3D Cutaways",
+  "order": 96,
+  "titleEn": "Deep Space Planetary Flyby",
+  "taglineEn": "Follow Voyager 1 past the cloud belts of Jupiter and the rings of Saturn into interstellar space.",
+  "palette": [
+    "#04060A",
+    "#141C35",
+    "#404A57",
+    "#828377",
+    "#D5EEFD",
+    "#563A3C",
+    "#F5FCFD"
+  ],
+  "bgm": "docu_drone",
+  "bestForEn": [
+    "Planetary flybys",
+    "Spacecraft anatomy",
+    "Deep-space documentaries"
+  ],
+  "demoTitleEn": "Voyager 1 · Into Interstellar Space",
+  "duration": 24,
+  "fps": 30,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js",
+    "GLSL",
+    "Procedural atmospheres",
+    "Perspective camera"
+  ],
+  "benchmarkChannel": {
+    "name": "Astrum",
+    "handle": "@astrumspace",
+    "url": "https://www.youtube.com/@astrumspace",
+    "subscribers": null,
+    "subscribersDisplay": "",
+    "referenceVideo": "https://www.youtube.com/watch?v=NiVGpee8M7s",
+    "referenceTitle": "What Voyager 1 Found Beyond the Edge of Our Solar System"
+  }
+}

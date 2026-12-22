@@ -160,7 +160,7 @@ export const OverlayScene: React.FC<{ frame?: number; fps?: number; title?: stri
 
 export default {
   name: 'scenes',
-  version: '2.0.0',
+  version: '4.3.0',
   provides: ['scenes'],
   needs: ['env'],
 
@@ -343,7 +343,7 @@ export default {
     api.registerCommand({
       name: 'motion-render',
       summary: 'Render deterministic 30/60fps HTML/GSAP/Canvas/SVG motion video to MP4 via local Playwright Chromium + FFmpeg',
-      usage: 'reels-studio motion-render <film.html> --out <out.mp4> [--width 1080] [--height 1920] [--fps 30] [--duration 0] [--audio <track.wav>] [--contact-sheet <sheet.jpg>] [--dry-run]',
+      usage: 'reels-studio motion-render <film.html> --out <out.mp4> [--width 1080] [--height 1920] [--fps 30] [--duration 0] [--audio <track.wav>] [--contact-sheet <sheet.jpg>] [--webgl] [--serve-root <dir>] [--query <qs>] [--dry-run]',
       async run({ args, flags }) {
         const htmlArg = args[0] || (flags.html ? String(flags.html) : '');
         const outArg = flags.out ? String(flags.out) : '';
@@ -398,6 +398,13 @@ export default {
         if (flags.query) pyArgs.push('--query', String(flags.query));
         if (flags.webgl) pyArgs.push('--webgl');
         if (flags['gl-backend']) pyArgs.push('--gl-backend', String(flags['gl-backend']));
+        if (flags['serve-root']) {
+          const serveRoot = path.resolve(String(flags['serve-root']));
+          if (!fs.existsSync(serveRoot) || !fs.statSync(serveRoot).isDirectory()) {
+            throw new ReelsStudioError(ERROR_CODES.SOURCE_INVALID, `--serve-root not found: ${flags['serve-root']}`);
+          }
+          pyArgs.push('--serve-root', serveRoot);
+        }
 
         if (flags['dry-run']) {
           return {
@@ -460,6 +467,7 @@ export default {
           audio: { type: 'string', description: 'Optional audio WAV/M4A/MP3 to mux' },
           contact_sheet: { type: 'string', description: 'Optional 12-frame contact sheet JPG path' },
           webgl: { type: 'boolean', description: 'Enable WebGL / Three.js rendering (SwiftShader ANGLE)' },
+          serve_root: { type: 'string', description: 'Optional static server root (e.g. skills/explainer-video for ExplainerStage demos)' },
           dry_run: { type: 'boolean' },
         },
       },
@@ -472,6 +480,7 @@ export default {
         if (args.audio) flags.audio = String(args.audio);
         if (args.contact_sheet) flags['contact-sheet'] = String(args.contact_sheet);
         if (args.webgl) flags.webgl = true;
+        if (args.serve_root) flags['serve-root'] = String(args.serve_root);
         if (args.dry_run) flags['dry-run'] = true;
         return api.kernel.runCommand('motion-render', [args.html], flags);
       },

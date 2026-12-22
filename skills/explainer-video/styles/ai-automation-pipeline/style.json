@@ -1,0 +1,35 @@
+{
+  "id": "ai-automation-pipeline",
+  "station": "03-ai-tech",
+  "stationTitleEn": "AI Workflows & Tech Reviews",
+  "order": 32,
+  "titleEn": "Autonomous Content & Lead Pipeline",
+  "taglineEn": "Slate marbles pass through three brass gates and a glass prism. A stream of gold takes over the flywheel.",
+  "palette": [
+    "#F2EFE9",
+    "#D4AF37",
+    "#2563EB",
+    "#18181B",
+    "#DDD7CC"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Publishing automation",
+    "Lead generation demos",
+    "Agent workflow walkthroughs"
+  ],
+  "demoTitleEn": "Compound Motion",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js ACESFilmic tone mapping",
+    "PCFSoftShadowMap soft shadows",
+    "Physical World · sunlit-concrete",
+    "Brushed brass and refractive glass"
+  ],
+  "featured": true,
+  "featuredRank": 10
+}

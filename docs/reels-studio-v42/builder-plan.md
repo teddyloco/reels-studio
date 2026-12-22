@@ -1,6 +1,6 @@
 # Builder plan — reels-studio-v42
 
-BA audit: PASS
+Kit version: v0.5.0 | BA audit: PASS
 
 ## Phase 1 — Architecture & Plan Lock
 
@@ -36,6 +36,14 @@ Skills: ags-test, ags-verify, ags-web-testing, ags-agent-browser, ags-code-revie
 - [ ] Automate docs/reels-studio-v42/userstories/us-001.md: 8 Given/When/Then scenario(s) via E2E
 - [ ] Run 7-layer deterministic gate (`ai-sdlc verify --target . --deep --review-brief`, plus `ai-sdlc mutate --strict` for critical logic) before independent review
 - [ ] Review diff against srs/spec.md, api-map.md and the prototype before merge
+
+## Phase 5 — Đóng gói & Dọn dẹp Tất định
+
+Agents: devops, git-manager, code-reviewer
+Skills: ags-dod, ags-verify, ags-ship
+
+- [ ] Release session leases via `ai-sdlc lease release` and rotate stale handoffs via `ai-sdlc hygiene --rotate-handoffs`
+- [ ] Run deterministic closeout gate (`ai-sdlc closeout --target . --json`, exit 0 = DONE, exit 2 = PARKED with open PR)
 
 ## Generated from
 

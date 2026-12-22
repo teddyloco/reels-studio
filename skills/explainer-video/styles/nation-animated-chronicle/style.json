@@ -1,0 +1,44 @@
+{
+  "id": "nation-animated-chronicle",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "order": 73,
+  "titleEn": "Nation Animated Chronicle",
+  "taglineEn": "The courtiers reach across the table. On the map beneath their hands, a country disappears.",
+  "palette": [
+    "#A32140",
+    "#E6B15B",
+    "#36567B",
+    "#428575",
+    "#EED4A1",
+    "#20151E"
+  ],
+  "bgm": "docu_drone",
+  "demoTitleEn": "Poland • Three Partitions and a Return",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js perspective projection of a hinged atlas",
+    "Canvas cutout characters with articulated poses",
+    "Shared-edge territorial morphs",
+    "Seeded paper grain and engraved terrain",
+    "Dual-aspect chapter ruler"
+  ],
+  "bestForEn": [
+    "National histories",
+    "Shifting borders",
+    "Dynastic rivalries"
+  ],
+  "benchmarkChannel": {
+    "name": "Suibhne",
+    "handle": "@Suibhne",
+    "url": "https://www.youtube.com/@Suibhne",
+    "subscribers": 686000,
+    "subscribersDisplay": "686K",
+    "referenceVideo": "https://www.youtube.com/watch?v=bcYvYyQN29c",
+    "referenceTitle": "The Complete History of Poland | Compilation"
+  }
+}

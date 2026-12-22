@@ -5,7 +5,7 @@ license: MIT
 metadata:
   version: 2.1.0
   updated_at: 2026-12-09
-  engine: "reels-studio v4.2 (mascot-host + ui-stage-kit + jetlag-repurpose + viral-1line-dual + ui-sfx)"
+  engine: "reels-studio v4.3 (mascot-host + ui-stage-kit + jetlag-repurpose + viral-1line-dual + ui-sfx)"
   brand: "Reels Studio"
 ---
 

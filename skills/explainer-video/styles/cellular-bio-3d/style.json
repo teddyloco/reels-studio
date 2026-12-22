@@ -1,0 +1,47 @@
+{
+  "id": "cellular-bio-3d",
+  "station": "06-science-3d",
+  "stationTitleEn": "How Things Work & 3D Cutaways",
+  "order": 97,
+  "titleEn": "Bioluminescent Microscopic 3D Biology",
+  "taglineEn": "Travel from a capillary bed through a translucent cell to the rotating machinery of a mitochondrial membrane.",
+  "palette": [
+    "#4F0A1E",
+    "#E7C1C3",
+    "#032B34",
+    "#176864",
+    "#95C9C2",
+    "#C8ECF4",
+    "#29424E",
+    "#628997",
+    "#183643"
+  ],
+  "bestForEn": [
+    "Cell biology",
+    "Molecular mechanisms of action",
+    "Biomedical animation"
+  ],
+  "demoTitleEn": "Inside a Cell • The ATP Motor",
+  "duration": 24,
+  "fps": 30,
+  "bgm": "minimal_pad",
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js",
+    "Refractive membranes",
+    "Instanced phospholipids",
+    "Depth of field"
+  ],
+  "benchmarkChannel": {
+    "name": "Cortical Studios",
+    "handle": "@corticalstudios",
+    "url": "https://www.youtube.com/@corticalstudios",
+    "subscribers": 119000,
+    "subscribersDisplay": "119K",
+    "referenceVideo": "https://www.youtube.com/watch?v=aoeC0XF2rW0",
+    "referenceTitle": "Showreel 2025 - Cortical Studios | MoA animations"
+  }
+}

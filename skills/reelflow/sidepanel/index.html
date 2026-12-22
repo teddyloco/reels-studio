@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReelFlow — AI Workflow Studio</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="rf-app" id="rfApp">
+    <header class="rf-header">
+      <div class="rf-brand">
+        <span class="rf-logo" aria-hidden="true">RF</span>
+        <div class="rf-brand-text">
+          <span class="rf-title">ReelFlow</span>
+          <span class="rf-version">v0.1.0</span>
+        </div>
+      </div>
+
+      <div class="rf-header-controls">
+        <select id="projectSelect" class="rf-select rf-project-select" aria-label="Active project"></select>
+        <button id="settingsBtn" class="rf-btn rf-btn-ghost" type="button" title="Settings">Settings</button>
+      </div>
+    </header>
+
+    <nav class="rf-tabs" id="tabBar" role="tablist" aria-label="Main workspace tabs">
+      <button class="rf-tab is-active" type="button" role="tab" data-tab="projects" aria-selected="true">Projects</button>
+      <button class="rf-tab" type="button" role="tab" data-tab="generate" aria-selected="false">Generate</button>
+      <button class="rf-tab" type="button" role="tab" data-tab="workflow" aria-selected="false">Workflow</button>
+      <button class="rf-tab" type="button" role="tab" data-tab="motion" aria-selected="false">Motion</button>
+      <button class="rf-tab" type="button" role="tab" data-tab="history" aria-selected="false">History</button>
+    </nav>
+
+    <main class="rf-main" id="tabContent" aria-live="polite"></main>
+
+    <div class="rf-toast" id="toast" hidden role="status"></div>
+  </div>
+
+  <!-- Modal tạo dự án mới -->
+  <div class="rf-modal-backdrop" id="newProjectModal" hidden>
+    <div class="rf-modal" role="dialog" aria-modal="true" aria-labelledby="newProjectTitle">
+      <div class="rf-modal-head">
+        <h2 id="newProjectTitle">Create new project</h2>
+        <button class="rf-icon-btn" type="button" id="closeNewProjectBtn" aria-label="Close">×</button>
+      </div>
+      <form id="newProjectForm" class="rf-form">
+        <label class="rf-field">
+          <span class="rf-label" id="newProjectNameLabel">Project name</span>
+          <input id="newProjectName" class="rf-input" type="text" required maxlength="80" placeholder="Enter project name...">
+        </label>
+        <label class="rf-checkbox-row">
+          <input id="newProjectMotion" type="checkbox">
+          <span>Motion project</span>
+        </label>
+        <div class="rf-modal-actions">
+          <button class="rf-btn rf-btn-ghost" type="button" id="cancelNewProjectBtn">Cancel</button>
+          <button class="rf-btn rf-btn-accent" type="submit" id="confirmNewProjectBtn">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal cài đặt và ghi chú -->
+  <div class="rf-modal-backdrop" id="settingsModal" hidden>
+    <div class="rf-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="rf-modal-head">
+        <h2 id="settingsTitle">Settings</h2>
+        <button class="rf-icon-btn" type="button" id="closeSettingsBtn" aria-label="Close">×</button>
+      </div>
+      <form id="settingsForm" class="rf-form">
+        <label class="rf-field">
+          <span class="rf-label">Language</span>
+          <select id="settingsLang" class="rf-select">
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label class="rf-checkbox-row">
+          <input id="settingsAutoSubmit" type="checkbox">
+          <span>Auto-submit after filling prompt</span>
+        </label>
+        <label class="rf-field">
+          <span class="rf-label">Workspace notes</span>
+          <textarea id="settingsNotes" class="rf-textarea" rows="4" placeholder="Local notes stored in chrome.storage.local..."></textarea>
+        </label>
+        <div class="rf-modal-actions">
+          <button class="rf-btn rf-btn-ghost" type="button" id="cancelSettingsBtn">Close</button>
+          <button class="rf-btn rf-btn-accent" type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

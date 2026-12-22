@@ -1,0 +1,43 @@
+{
+  "id": "machine-cutaway-3d",
+  "station": "06-science-3d",
+  "stationTitleEn": "How Things Work & 3D Cutaways",
+  "order": 104,
+  "titleEn": "3D Engineering Cutaway",
+  "taglineEn": "Follow a moving part from the whole machine into a working cross section and back.",
+  "palette": [
+    "#090A0C",
+    "#F4B633",
+    "#C6CDD2",
+    "#40C363",
+    "#169BFF",
+    "#FF5627"
+  ],
+  "bgm": "editorial_pulse",
+  "demoTitleEn": "Inside a Bulldozer: How the Blade Lifts",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js hard-surface modeling",
+    "Split cylinder meshes",
+    "Pivot-driven hydraulic linkage",
+    "Projected Canvas labels"
+  ],
+  "bestForEn": [
+    "Construction equipment",
+    "Hydraulic systems",
+    "Exploded assembly walkthroughs"
+  ],
+  "benchmarkChannel": {
+    "name": "Jared Owen",
+    "handle": "@JaredOwen",
+    "url": "https://www.youtube.com/@JaredOwen",
+    "subscribers": 4450000,
+    "subscribersDisplay": "4.45M",
+    "referenceVideo": "https://www.youtube.com/watch?v=SdL55HWNPRM",
+    "referenceTitle": "How does a Tank work? (M1A2 Abrams)"
+  }
+}

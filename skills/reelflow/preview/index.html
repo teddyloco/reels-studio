@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReelFlow — Static UI Preview</title>
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body>
+  <div class="pv-shell">
+    <aside class="pv-banner">
+      <div class="pv-brand-line">
+        <span class="pv-logo">RF</span>
+        <div>
+          <h1>ReelFlow — AI Workflow Studio</h1>
+          <p class="pv-sub">Spec-built interactive static preview (offline file:// ready · v0.1.0)</p>
+        </div>
+      </div>
+      <div class="pv-banner-actions">
+        <button id="pvQuickMotion" class="pv-btn pv-btn-accent" type="button">Motion Studio</button>
+        <button id="pvQuickModal" class="pv-btn" type="button">+ New project</button>
+      </div>
+    </aside>
+
+    <div class="pv-frame">
+      <header class="rf-header">
+        <div class="rf-brand">
+          <span class="rf-logo" aria-hidden="true">RF</span>
+          <span class="rf-title">ReelFlow</span>
+        </div>
+        <div class="rf-header-controls">
+          <select id="pvProjectSelect" class="rf-select" aria-label="Active project"></select>
+          <button id="pvSettingsBtn" class="rf-btn rf-btn-ghost" type="button">Settings</button>
+        </div>
+      </header>
+
+      <nav class="rf-tabs" id="pvTabBar" role="tablist">
+        <button class="rf-tab" type="button" role="tab" data-tab="projects">Projects</button>
+        <button class="rf-tab" type="button" role="tab" data-tab="generate">Generate</button>
+        <button class="rf-tab" type="button" role="tab" data-tab="workflow">Workflow</button>
+        <button class="rf-tab is-active" type="button" role="tab" data-tab="motion">Motion</button>
+        <button class="rf-tab" type="button" role="tab" data-tab="history">History</button>
+      </nav>
+
+      <main class="rf-main" id="pvMain"></main>
+    </div>
+  </div>
+
+  <!-- Modal tạo dự án mới -->
+  <div class="rf-modal-backdrop" id="pvNewProjectModal" hidden>
+    <div class="rf-modal" role="dialog" aria-modal="true" aria-labelledby="pvModalTitle">
+      <div class="rf-modal-head">
+        <h2 id="pvModalTitle">Create new project</h2>
+        <button class="rf-icon-btn" type="button" id="pvCloseNewBtn" aria-label="Close">×</button>
+      </div>
+      <form id="pvNewProjectForm" class="rf-form">
+        <label class="rf-field">
+          <span class="rf-label">Project name</span>
+          <input id="pvNewName" class="rf-input" type="text" required placeholder="Motion project">
+        </label>
+        <label class="rf-checkbox-row">
+          <input id="pvNewMotion" type="checkbox" checked>
+          <span>Motion project</span>
+        </label>
+        <div class="rf-modal-actions">
+          <button class="rf-btn rf-btn-ghost" type="button" id="pvCancelNewBtn">Cancel</button>
+          <button class="rf-btn rf-btn-accent" type="submit">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal ghi chú cài đặt -->
+  <div class="rf-modal-backdrop" id="pvSettingsModal" hidden>
+    <div class="rf-modal" role="dialog" aria-modal="true" aria-labelledby="pvSettingsTitle">
+      <div class="rf-modal-head">
+        <h2 id="pvSettingsTitle">Settings &amp; Notes</h2>
+        <button class="rf-icon-btn" type="button" id="pvCloseSettingsBtn" aria-label="Close">×</button>
+      </div>
+      <div class="rf-form">
+        <p class="rf-muted">Chế độ xem tĩnh chạy hoàn toàn cục bộ trong bộ nhớ trình duyệt, không gọi mạng ngoài.</p>
+        <label class="rf-field">
+          <span class="rf-label">Notes</span>
+          <textarea id="pvNotesInput" class="rf-textarea" rows="3">ReelFlow v0.1.0 local preview session.</textarea>
+        </label>
+        <div class="rf-modal-actions">
+          <button class="rf-btn rf-btn-accent" type="button" id="pvSaveSettingsBtn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rf-toast" id="pvToast" hidden></div>
+
+  <script src="preview.js" defer></script>
+</body>
+</html>

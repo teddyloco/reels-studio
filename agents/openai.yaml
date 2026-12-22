@@ -1,12 +1,12 @@
 name: reels-studio
-version: "4.2.0"
+version: "4.3.0"
 license: MIT
 author: AgentSea / teddyloco
 repository: https://github.com/teddyloco/reels-studio
 
 interface:
-  display_name: "Reels Studio v4.2 (Local-First MIT Video Studio)"
-  short_description: "Zero-dependency Node.js ESM + FFmpeg AI video studio with edit-flow, 21 Craft Guides, Style Profile, 6 Builder Kits, 18-Platform Compressor, Ad Variants & 109 MCP tools."
+  display_name: "Reels Studio v4.3 (Local-First MIT Video Studio)"
+  short_description: "Zero-dependency Node.js ESM + FFmpeg AI video studio with edit-flow, 21 Craft Guides, Style Profile, 6 Builder Kits, 18-Platform Compressor, Ad Variants, 132 Explainer Video styles & 110 MCP tools."
   default_prompt: "Run reels doctor first to verify local tools and ask permission in Vietnamese before installing missing dependencies; guide the user step by step in Vietnamese before editing or rendering video with reels-studio."
 
 runtime:

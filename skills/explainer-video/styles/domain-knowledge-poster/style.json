@@ -1,0 +1,44 @@
+{
+  "id": "domain-knowledge-poster",
+  "order": 124,
+  "station": "07-courses-books",
+  "stationTitleEn": "Mindset, Psychology & Books",
+  "titleEn": "Subject Map & Knowledge Poster",
+  "taglineEn": "Follow a falling apple, a curved grid and a photon across one hand-lettered map of physics.",
+  "palette": [
+    "#FFBDA8",
+    "#A9D9EF",
+    "#DAADE2",
+    "#ACD488",
+    "#FFF6DD",
+    "#211B23"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Subject overviews",
+    "Illustrated book summaries",
+    "Scientific family trees"
+  ],
+  "demoTitleEn": "The Map of Physics",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Hand-drawn vector lettering",
+    "Seeded paper grain",
+    "Three.js orbital projection",
+    "Continuous map camera"
+  ],
+  "benchmarkChannel": {
+    "name": "Domain of Science",
+    "handle": "@DomainofScience",
+    "url": "https://www.youtube.com/@DomainofScience",
+    "subscribers": 1670000,
+    "subscribersDisplay": "1.67M",
+    "referenceVideo": "https://www.youtube.com/watch?v=ZihywtixUYo",
+    "referenceTitle": "The Map of Physics"
+  },
+  "darkHorses": []
+}

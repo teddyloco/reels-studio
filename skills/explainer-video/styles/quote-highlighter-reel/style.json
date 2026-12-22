@@ -1,0 +1,33 @@
+{
+  "id": "quote-highlighter-reel",
+  "station": "02-viral-shorts",
+  "stationTitleEn": "Viral Shorts & Countdowns",
+  "order": 18,
+  "titleEn": "Editorial Book Quote Highlighter",
+  "taglineEn": "An open clothbound book becomes a two-color pull quote you can pass on.",
+  "palette": [
+    "#372E2B",
+    "#D79A35",
+    "#438E73",
+    "#FAEBCB",
+    "#382B22"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Original poetry reels",
+    "Reading journal excerpts",
+    "Independent author teasers"
+  ],
+  "demoTitleEn": "The margin remembers",
+  "tech": [
+    "Affine page projection",
+    "Seeded rag-paper fibers",
+    "Chisel-nib ink geometry",
+    "Intaglio portrait"
+  ],
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ]
+}

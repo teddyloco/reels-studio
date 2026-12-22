@@ -1,0 +1,42 @@
+{
+  "id": "flotilla-track-diagram",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "order": 77,
+  "titleEn": "Flotilla Track Diagram",
+  "taglineEn": "Follow two white tracks across a midnight sea and watch the order of events reverse.",
+  "palette": [
+    "#041524",
+    "#FFD21B",
+    "#33CFFA",
+    "#FAFBEE",
+    "#F76410",
+    "#56BC2C"
+  ],
+  "bgm": "docu_drone",
+  "demoTitleEn": "Two Carriers Sunk in a Day",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js orthographic projection",
+    "Canvas 2D procedural sea, flags and relief silhouettes",
+    "Time-coded track animation and loss counter"
+  ],
+  "bestForEn": [
+    "Naval history",
+    "Parallel event timelines",
+    "Fleet movements"
+  ],
+  "benchmarkChannel": {
+    "name": "Historigraph",
+    "handle": "@historigraph",
+    "url": "https://www.youtube.com/@historigraph",
+    "subscribers": 530000,
+    "subscribersDisplay": "530K",
+    "referenceVideo": "https://www.youtube.com/watch?v=JS2p1eUeuAs",
+    "referenceTitle": "US Subs sink 2 Carriers in 1 Day - Sinking of Shokaku and Taiho"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "empire-territory-timelapse",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "order": 61,
+  "titleEn": "Market Conquest Map Timelapse",
+  "taglineEn": "Follow a fictional parcel carrier from one Portland depot to six rail hubs and 74% of U.S. parcel volume.",
+  "palette": [
+    "#070707",
+    "#FF8A00",
+    "#FFFFFF",
+    "#FFEA19",
+    "#C99865",
+    "#176575"
+  ],
+  "bgm": "docu_drone",
+  "bestForEn": [
+    "Market concentration stories",
+    "Regional rollout timelines",
+    "Distribution network growth"
+  ],
+  "demoTitleEn": "How 1 Depot Could Win 74% of U.S. Parcels",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Procedural shaded relief",
+    "Three.js orthographic camera",
+    "3D intermodal freight yard",
+    "Time-based service territories",
+    "Projected freight paths"
+  ],
+  "fps": 30,
+  "benchmarkChannel": {
+    "name": "RealLifeLore",
+    "handle": "@RealLifeLore",
+    "url": "https://www.youtube.com/@RealLifeLore",
+    "subscribers": 7930000,
+    "subscribersDisplay": "7.93M",
+    "referenceVideo": "https://www.youtube.com/watch?v=1S3Ca9v6pyo",
+    "referenceTitle": "How 1 Boat Caused a $400 Million an Hour Traffic Jam"
+  },
+  "darkHorses": [
+    {
+      "name": "Map Pack",
+      "handle": "@MapPack",
+      "subscribers": 447000,
+      "subscriber_source": "yt-dlp channel_follower_count",
+      "recent_hit_title": "Why This Island Will Trigger World War 3",
+      "recent_hit_url": "https://www.youtube.com/watch?v=C_mZ6lM55dQ",
+      "views": 15158,
+      "why_code_can_replicate": "Territory fill + alliance expansion beats are keyframe fills on vector polygons—native to code timelines.",
+      "faceless": true,
+      "checked_at": "2026-12-12T13:20:00+08:00"
+    }
+  ]
+}

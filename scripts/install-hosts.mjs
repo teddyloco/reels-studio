@@ -29,9 +29,9 @@ export const SERVER_NAME = 'reels-studio';
 export const SKILL_OWNERSHIP_MANIFEST = '.reels-studio-skill.json';
 const PACKAGE_VERSION = (() => {
   try {
-    return JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')).version || '4.2.0';
+    return JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')).version || '4.3.0';
   } catch {
-    return '4.2.0';
+    return '4.3.0';
   }
 })();
 export const GEMINI_COMPANION_SKILLS = Object.freeze([
@@ -605,8 +605,8 @@ export function formatInstallReport(report) {
   lines.push('');
   lines.push(
     report.dryRun
-      ? `Reels Studio v4.2 — Xem trước cài đặt ${report.hosts.length} Host (--dry-run, CHƯA ghi file nào):`
-      : `Reels Studio v4.2 — Đã cài đặt an toàn cho ${report.hosts.length} Host (giữ nguyên cấu hình cũ):`,
+      ? `Reels Studio v4.3 — Xem trước cài đặt ${report.hosts.length} Host (--dry-run, CHƯA ghi file nào):`
+      : `Reels Studio v4.3 — Đã cài đặt an toàn cho ${report.hosts.length} Host (giữ nguyên cấu hình cũ):`,
   );
   lines.push('');
 

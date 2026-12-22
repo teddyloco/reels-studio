@@ -50,8 +50,8 @@ after(() => {
 describe('Reels Studio v3.3.0 — Director 3D Previs, Multi-Pass Depth/Normal, Human-Lock & ERP Async Queue', () => {
   test('1. Kernel registers 35 active plugins, director3d CLI & 6 MCP tools (82 total), SKILL.md <= 4096 bytes', async () => {
     const kernel = await createKernel();
-    assert.equal(kernel.version, '4.2.0');
-    assert.equal(kernel.plugins.length, 42);
+    assert.equal(kernel.version, '4.3.0');
+    assert.equal(kernel.plugins.length, 43);
     assert.ok(kernel.plugins.every((p) => p.status === 'active'));
     assert.ok(kernel.commands.has('director3d'));
 

@@ -1,0 +1,44 @@
+{
+  "id": "clean-vector-explainer",
+  "station": "06-science-3d",
+  "stationTitleEn": "How Things Work & 3D Cutaways",
+  "order": 91,
+  "titleEn": "Clean Vector Explainer",
+  "taglineEn": "A tiny runner pushes a giant switch. Each morning, a colored signal traces the habit taking shape.",
+  "palette": [
+    "#B9E6F7",
+    "#162A45",
+    "#FF7848",
+    "#3677F6",
+    "#16B994",
+    "#FFF8E6"
+  ],
+  "bgm": "bento_warm",
+  "demoTitleEn": "How Compound Decisions Wire a Habit Loop",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Canvas 2D vector cutouts",
+    "Two-link inverse kinematics",
+    "Three.js Bézier paths",
+    "Analytical springs",
+    "Multiplane parallax"
+  ],
+  "bestForEn": [
+    "Habit formation and behavioral science",
+    "Feedback loops and control systems",
+    "Visual lessons about daily routines"
+  ],
+  "benchmarkChannel": {
+    "name": "Simply Animated Visuals",
+    "handle": "@simplyanimatedvisuals",
+    "url": "https://www.youtube.com/@simplyanimatedvisuals",
+    "subscribers": 120000,
+    "subscribersDisplay": "120K",
+    "referenceVideo": "https://www.youtube.com/@simplyanimatedvisuals",
+    "referenceTitle": "Clean Geometric Explainer Cards"
+  }
+}

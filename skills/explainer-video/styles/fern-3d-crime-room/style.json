@@ -1,0 +1,46 @@
+{
+  "id": "fern-3d-crime-room",
+  "station": "04-documentary",
+  "stationTitleEn": "Investigations, Scams & True Crime",
+  "order": 46,
+  "titleEn": "3D Isometric Crime Scene",
+  "taglineEn": "A steel door swings open. Follow a seven-second walk through the vault, then read the route on the floor plan.",
+  "palette": [
+    "#0A1420",
+    "#90A4AF",
+    "#72E6FF",
+    "#FFAA42",
+    "#FF3752",
+    "#F4F4EC"
+  ],
+  "bgm": "docu_drone",
+  "demoTitleEn": "Seven Seconds in Room B (Director's Cut)",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js Physical World · noir-maquette",
+    "ACES filmic tone mapping and PCF soft shadows",
+    "Instanced architecture and articulated vault hardware",
+    "Procedural light shafts and seeded airborne dust",
+    "Two-link leg IK and camera-projected plan drawings"
+  ],
+  "bestForEn": [
+    "Spatial investigations",
+    "Witness timelines",
+    "Architectural cutaways"
+  ],
+  "featured": true,
+  "featuredRank": 7,
+  "benchmarkChannel": {
+    "name": "fern",
+    "handle": "@fern-tv",
+    "url": "https://www.youtube.com/@fern-tv",
+    "subscribers": 5770000,
+    "subscribersDisplay": "5.77M",
+    "referenceVideo": "https://www.youtube.com/watch?v=wkVygetgeRY",
+    "referenceTitle": "The Hunt for America's Smartest Killer"
+  }
+}

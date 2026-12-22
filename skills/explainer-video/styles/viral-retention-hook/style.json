@@ -1,0 +1,32 @@
+{
+  "id": "viral-retention-hook",
+  "station": "02-viral-shorts",
+  "stationTitleEn": "Viral Shorts & Countdowns",
+  "order": 19,
+  "titleEn": "3-Second Pattern-Interrupt Hook",
+  "taglineEn": "A drop jumps back into the pipette, posing a question that holds the cut together.",
+  "palette": [
+    "#FBF9F5",
+    "#EAE5DC",
+    "#E11D48",
+    "#2563EB",
+    "#14161C"
+  ],
+  "bgm": "cyber_grid",
+  "bestForEn": [
+    "Creator editing lessons",
+    "Short-form hook breakdowns",
+    "Retention analytics walkthroughs"
+  ],
+  "demoTitleEn": "Why did the drop go up?",
+  "tech": [
+    "Stratified limestone cutaway",
+    "Hinged magnetic bridge",
+    "Analytical rolling and free fall"
+  ],
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ]
+}

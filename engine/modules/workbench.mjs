@@ -12,6 +12,7 @@ import { createOrphanReaper, formatUserError } from '../core/orphan-reaper.mjs';
 import { ensureContainedNonSymlink, ensureDirSafe, safeWriteText } from '../core/paths.mjs';
 import { getReviewStatus } from './quality.mjs';
 import { creatorIssue, creatorOptions, runCreator, samplePath } from '../core/studio-creator.mjs';
+import { handleSound, serveWalzer } from '../core/studio-sound.mjs';
 
 const STUDIO_HTML_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../web/studio.html');
 
@@ -420,6 +421,13 @@ export async function createStudioServer({
         res.writeHead(200, hdrs);
         res.end(html);
         return;
+      }
+
+      if (req.method === 'GET' && urlObj.pathname.startsWith('/walzer/')) {
+        return serveWalzer(res, urlObj.pathname, sendJson);
+      }
+      if (req.method === 'POST' && ['/api/sound/mix', '/api/sound/import'].includes(urlObj.pathname)) {
+        return await handleSound(req, res, urlObj, absProj, sendJson);
       }
 
       if (req.method === 'GET' && urlObj.pathname === '/api/creator') {

@@ -1,0 +1,47 @@
+{
+  "id": "lesics-engineering-3d",
+  "station": "06-science-3d",
+  "stationTitleEn": "How Things Work & 3D Cutaways",
+  "order": 101,
+  "titleEn": "3D Electromechanical Cutaway",
+  "taglineEn": "Slide a motor apart and follow the current from copper windings to a spinning fan.",
+  "palette": [
+    "#F2F2F2",
+    "#9E9E9E",
+    "#29292C",
+    "#BFC1C3",
+    "#CB733B",
+    "#00F2FA",
+    "#F4AC19",
+    "#00C848",
+    "#FFED16"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Electric machines and drives",
+    "Electromagnetism",
+    "Mechanical cutaways"
+  ],
+  "demoTitleEn": "How does a brushless motor turn a fan?",
+  "duration": 24,
+  "fps": 30,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js",
+    "Lathed steel and wound copper",
+    "Six-step commutation",
+    "Projected annotations"
+  ],
+  "benchmarkChannel": {
+    "name": "Lesics",
+    "handle": "@Lesics",
+    "url": "https://www.youtube.com/@Lesics",
+    "subscribers": 6500000,
+    "subscribersDisplay": "6.5M",
+    "referenceVideo": "https://www.youtube.com/@Lesics",
+    "referenceTitle": "Lesics"
+  }
+}

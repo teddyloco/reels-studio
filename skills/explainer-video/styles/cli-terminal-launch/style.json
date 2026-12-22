@@ -1,0 +1,32 @@
+{
+  "id": "cli-terminal-launch",
+  "station": "03-ai-tech",
+  "stationTitleEn": "AI Workflows & Tech Reviews",
+  "order": 24,
+  "titleEn": "Frosted CLI Walkthrough",
+  "taglineEn": "Translucent terminal over an aurora desktop running a one-line build alongside a live preview window.",
+  "palette": [
+    "#F2EFE9",
+    "#D4D4D8",
+    "#18181B",
+    "#EA580C",
+    "#059669"
+  ],
+  "bgm": "cyber_grid",
+  "bestForEn": [
+    "Open-source CLI & developer SDK launches",
+    "GitHub README & Product Hunt release trailers",
+    "AI coding agent & build-tool announcements"
+  ],
+  "demoTitleEn": "Zero to 1080p Launch Video in One npx Command",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Anodized instrument enclosure",
+    "Key travel and live repo payload",
+    "Recessed CanvasTexture OLED"
+  ]
+}
