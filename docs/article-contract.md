@@ -22,7 +22,7 @@ Cần Node 20+, FFmpeg và Python Playwright (`bash scripts/cloud-setup.sh`).
 | `cta` | không | 70 ký tự |
 | `accent` | không | màu `#RRGGBB` |
 
-Tệp `.md`: dòng `# Tiêu đề`, các dòng gạch đầu dòng là `points`, dòng `CTA: ...` là `cta`. Văn xuôi còn lại bị bỏ qua, nên câu nào cần lên hình phải nằm ở một trong ba chỗ đó.
+Tệp `.md`: dòng `# Tiêu đề`, các dòng gạch đầu dòng là `points`, dòng `CTA: ...` là `cta`. Dòng viết liền ngay dưới một ý hoặc CTA được nối vào câu đó. Đoạn văn khác bị bỏ qua, nên câu nào cần lên hình phải nằm ở một trong ba chỗ đó. Gạch đầu dòng thụt lề, đoạn thụt lề sau một ý, hoặc hai dòng CTA thì báo lỗi.
 
 Luật nội dung:
 
@@ -51,7 +51,9 @@ Luật nội dung:
 }
 ```
 
-`ok: true` nghĩa là đã tạo đủ tệp. Trước khi đăng, bên gọi phải xem `check.verdict`: chỉ `ready` là đạt; `look` cần người xem lại (hay gặp ở bài quá ngắn, hình gần như đứng yên). Lỗi đầu vào: mã thoát khác 0 và JSON lỗi, không có `ket-qua.json` mới.
+`ok: true` nghĩa là đã tạo đủ tệp. Trước khi đăng, bên gọi phải xem `check.verdict`: chỉ `ready` là đạt; `look` cần người xem lại; `not_ready` là hỏng.
+
+Bên gọi luôn xem mã thoát. Lỗi thì mã khác 0 và in JSON lỗi. Đã bắt đầu dựng mà lỗi thì `ket-qua.json` cũ bị xoá; lỗi đầu vào thì thư mục giữ nguyên như trước. Mỗi bài dùng một `--out-dir` riêng: hai lượt cùng lúc trên một thư mục thì lượt sau bị từ chối.
 
 ## Dựng hàng loạt
 

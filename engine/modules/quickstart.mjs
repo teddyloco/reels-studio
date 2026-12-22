@@ -1207,7 +1207,7 @@ export default {
       usage: 'reels-studio quick "<ý tưởng hoặc chủ đề tiếng Việt>" [--goal auto|ban-hang|chia-se|bds|fnb|cong-nghe|podcast|hoc-thuat] [--template <id>] [--out-dir <dir>] [--duration 12] [--points "Ý 1;Ý 2"] [--cta "..."] [--price "..."] [--old-price "..."] [--discount "..."] [--data <file.json>] [--render] | quick --article <bai.json|bai.md|JSON> --out-dir <dir> [--duration 12]',
       async run({ kernel, args, flags, run }) {
         if (flags.article !== undefined) {
-          const extra = ['topic', 'goal', 'template', 'data', ...QUICK_VALUE_FLAGS.slice(1)].filter((k) => flags[k] !== undefined);
+          const extra = Object.keys(flags).filter((k) => !['article', 'out-dir', 'duration', 'json', 'pretty'].includes(k));
           if (args.length || extra.length) {
             throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, `--article lấy mọi chữ từ bài, bỏ phần thừa: ${[...args, ...extra].join(', ')}`);
           }

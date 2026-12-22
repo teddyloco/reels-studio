@@ -40,8 +40,36 @@ test('markdown: tiêu đề, gạch đầu dòng, CTA; văn xuôi không lên h�
   assert.throws(() => parseArticleMarkdown('Chỉ có văn xuôi'), /Markdown cần/);
 });
 
+test('markdown: ý xuống dòng được nối, không mất vế điều kiện', () => {
+  const md = '# Đổi trả\n\n- Hoàn tiền trong 7 ngày\n  chỉ khi còn nguyên tem\n- Đổi size tại quán\nnếu còn hàng\n\n```\n- không lên hình\n```\n- CTA: Hỏi shop\n';
+  assert.deepEqual(parseArticleMarkdown(md), { title: 'Đổi trả', points: ['Hoàn tiền trong 7 ngày chỉ khi còn nguyên tem', 'Đổi size tại quán nếu còn hàng'], cta: 'Hỏi shop' });
+  assert.throws(() => parseArticleMarkdown('# T\n- Một\n  - Con\n- Hai'), /thụt lề/);
+  assert.throws(() => parseArticleMarkdown('# T\n- Một\n\n  chỉ khi còn tem\n- Hai'), /thụt lề/);
+  assert.throws(() => parseArticleMarkdown('# T\n- Một\n- Hai\n\nCTA: A\n\nCTA: B'), /một dòng "CTA:"/);
+  assert.throws(() => validateArticle({ ...SAMPLE, title: '\u200b' }), /title/);
+});
+
+test('thư mục đang có lượt dựng khác hoặc đích là liên kết thì từ chối ngay, giữ kết quả cũ', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'article-'));
+  const run = () => cli(['quick', '--article', 'examples/article.json', '--out-dir', out]);
+  try {
+    fs.writeFileSync(path.join(out, 'ket-qua.json'), 'cũ');
+    fs.writeFileSync(path.join(out, '.article.lock'), String(process.pid));
+    assert.throws(run);
+    fs.rmSync(path.join(out, '.article.lock'));
+    fs.symlinkSync(path.join(out, 'noi-khac.png'), path.join(out, 'anh.png'));
+    assert.throws(run);
+    assert.equal(fs.readFileSync(path.join(out, 'ket-qua.json'), 'utf8'), 'cũ');
+    assert.equal(fs.existsSync(path.join(out, 'video.mp4')), false);
+  } finally {
+    fs.rmSync(out, { recursive: true, force: true });
+  }
+});
+
 test('quick --article không nhận thêm nội dung ngoài bài', () => {
-  assert.throws(() => cli(['quick', '--article', 'examples/article.json', '--price', '99k', '--out-dir', 'x']));
+  for (const flag of ['--price', '--subtitle']) {
+    assert.throws(() => cli(['quick', '--article', 'examples/article.json', flag, '99k', '--out-dir', 'x']));
+  }
 });
 
 test('dựng thật: ảnh + video 1080x1920 qua cổng kiểm', { timeout: 300_000 }, () => {

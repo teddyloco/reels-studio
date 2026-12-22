@@ -6,7 +6,7 @@ import path from 'node:path';
 import { buildContentOnlyData } from '../core/content-only.mjs';
 import { ERROR_CODES, ReelsStudioError } from '../core/errors.mjs';
 import { runCmd, whichBin } from '../core/exec.mjs';
-import { ensureDirSafe, publishStagedFile, sha256File, withSafeTempDir } from '../core/paths.mjs';
+import { ensureDirSafe, guardNotOverwriteSource, publishTransaction, sha256File, withSafeTempDir } from '../core/paths.mjs';
 import { buildTemplateHtml } from './templates.mjs';
 
 export const ARTICLE_SCHEMA = 'reels.article.v1';
@@ -18,7 +18,8 @@ const LUFS = -14;
 const FIELDS = new Set(['schema', 'id', 'title', 'subtitle', 'points', 'cta', 'accent']);
 // Chữ to hơn mẫu gốc để đọc được trên điện thoại; bài dài thì template tự thu nhỏ cho vừa khung.
 const READABLE_CSS = `<style>h1{font-size:76px!important;line-height:1.18!important}.sub{font-size:36px!important}
-.cl-txt{font-size:40px!important;line-height:1.3!important}.kw-cta{font-size:38px!important}</style></head>`;
+.cl-txt{font-size:40px!important;line-height:1.3!important;min-width:0}.kw-cta{font-size:38px!important}
+h1,.sub,.cl-txt,.kw-cta{overflow-wrap:anywhere}</style></head>`;
 
 // Phóng rất chậm cả khung để đoạn cuối (đã hiện đủ ý) không bị tính là đứng hình.
 const SLOW_ZOOM = `<script>(function(){const stage=document.getElementById('stage'),seek=window.seek,dur=window.__duration;
@@ -29,7 +30,7 @@ const invalid = (message, hint) => new ReelsStudioError(ERROR_CODES.INPUT_INVALI
 function cleanText(value, field, max) {
   if (value === undefined || value === null) return '';
   if (typeof value !== 'string') throw invalid(`"${field}" phải là chuỗi chữ`);
-  const text = value.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const text = value.replace(/[\u200b\u2060\ufeff\u202a-\u202e\u2066-\u2069]/g, '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
   // Không tự cắt chữ: cắt ngang có thể làm mất điều kiện đi kèm và đổi nghĩa câu.
   if ([...text].length > max) throw invalid(`"${field}" dài ${[...text].length} ký tự, tối đa ${max}. Hãy viết ngắn lại.`);
   return text;
@@ -62,23 +63,58 @@ export function validateArticle(raw) {
   };
 }
 
-/** Markdown: "# tiêu đề", các dòng gạch đầu dòng là ý, dòng "CTA: ..." là lời kêu gọi. Văn xuôi khác bị bỏ qua. */
+/**
+ * Markdown: "# tiêu đề", các dòng gạch đầu dòng là ý, dòng "CTA: ..." là lời kêu gọi. Đoạn văn xuôi khác bị bỏ qua.
+ * Dòng viết liền ngay dưới một ý hoặc CTA là phần còn lại của câu đó, phải nối vào, không được bỏ.
+ */
 export function parseArticleMarkdown(text) {
   const body = String(text).replace(/^\uFEFF/, '').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
-  const article = { title: '', points: [] };
   const plain = (s) => s.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*|__|`/g, '').trim();
+  let title = '';
+  const points = [];
+  const ctas = [];
+  let open = null; // ý hoặc CTA đang viết dở
+  let listed = false; // đã qua dòng trống sau một ý
+  let fenced = false;
   for (const line of body.split(/\r?\n/)) {
-    const heading = /^#\s+(.+)$/.exec(line);
-    const item = /^(?:[-*+]|\d{1,2}[.)])\s+(.+)$/.exec(line);
-    const cta = /^\s*(?:\*\*)?CTA(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.+)$/i.exec(line);
-    if (heading && !article.title) article.title = plain(heading[1]);
-    else if (cta) article.cta = plain(cta[1]);
-    else if (item) article.points.push(plain(item[1]));
+    if (/^\s*(```|~~~)/.test(line)) {
+      fenced = !fenced;
+      open = null;
+      continue;
+    }
+    if (fenced) continue;
+    if (!line.trim()) {
+      listed = listed || Boolean(open);
+      open = null;
+      continue;
+    }
+    const heading = /^#{1,6}\s+(.+)$/.exec(line);
+    const item = /^(\s*)(?:[-*+]|\d{1,2}[.)])\s+(.+)$/.exec(line);
+    const cta = /^\s*(?:(?:[-*+]|\d{1,2}[.)])\s+)?(?:\*\*)?CTA(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.+)$/i.exec(line);
+    if (heading) {
+      if (!title && line.startsWith('# ')) title = plain(heading[1]);
+      open = null;
+      listed = false;
+    } else if (cta) {
+      open = { list: ctas, at: ctas.push(plain(cta[1])) - 1 };
+      listed = false;
+    } else if (item) {
+      if (item[1].length > 1) throw invalid(`Gạch đầu dòng thụt lề không lên hình được: "${line.trim()}". Gộp vào ý phía trên hoặc bỏ thụt lề.`);
+      open = { list: points, at: points.push(plain(item[2])) - 1 };
+      listed = false;
+    } else if (open) {
+      open.list[open.at] = `${open.list[open.at]} ${plain(line)}`;
+    } else if (listed && /^\s+\S/.test(line)) {
+      throw invalid(`Đoạn thụt lề sau một ý sẽ bị mất: "${line.trim()}". Gộp vào ý đó hoặc bỏ đi.`);
+    } else {
+      listed = false;
+    }
   }
-  if (!article.title || article.points.length === 0) {
+  if (ctas.length > 1) throw invalid('Markdown chỉ được có một dòng "CTA:"');
+  if (!title || points.length === 0) {
     throw invalid('Markdown cần một dòng "# Tiêu đề" và ít nhất một dòng gạch đầu dòng "- ý"');
   }
-  return article;
+  return { title, points, ...(ctas.length ? { cta: ctas[0] } : {}) };
 }
 
 /** --article nhận đường dẫn tệp .json/.md, hoặc chuỗi JSON viết thẳng. */
@@ -146,6 +182,36 @@ export function buildArticleHtml(article, duration = 12) {
     .replace('</body>', () => SLOW_ZOOM);
 }
 
+/** Mỗi thư mục ra chỉ một lượt dựng tại một thời điểm, để ket-qua.json luôn đúng bài. */
+async function withOutDirLock(outDir, work) {
+  const lock = path.join(outDir, '.article.lock');
+  const take = () => fs.writeFileSync(lock, String(process.pid), { flag: 'wx' });
+  try {
+    take();
+  } catch (err) {
+    if (err.code !== 'EEXIST') throw err;
+    const owner = Number(fs.readFileSync(lock, 'utf8'));
+    let alive = true;
+    try {
+      process.kill(owner, 0);
+    } catch (probe) {
+      alive = probe.code === 'EPERM';
+    }
+    if (!owner || alive) {
+      throw new ReelsStudioError(ERROR_CODES.PATH_FORBIDDEN, `Thư mục đang có lượt dựng khác: ${outDir}`, {
+        hint: `Mỗi bài dùng một --out-dir riêng. Nếu chắc không còn lượt nào chạy, xoá ${lock}`,
+      });
+    }
+    fs.rmSync(lock, { force: true });
+    take();
+  }
+  try {
+    return await work();
+  } finally {
+    fs.rmSync(lock, { force: true });
+  }
+}
+
 export async function buildArticle({ flags, run }) {
   const { article, source } = loadArticle(flags.article);
   if (!flags['out-dir'] || flags['out-dir'] === true) throw invalid('Cần --out-dir <thư mục>');
@@ -161,7 +227,17 @@ export async function buildArticle({ flags, run }) {
   const ffmpeg = whichBin(['ffmpeg']);
   if (!ffmpeg) throw new ReelsStudioError(ERROR_CODES.TOOL_MISSING, 'Cần cài ffmpeg');
 
-  return withSafeTempDir('reels-article', async (tmp) => {
+  // Ba đích phải ghi được và không phải chính tệp bài, biết trước khi tốn công dựng.
+  for (const dest of Object.values(out)) {
+    guardNotOverwriteSource(dest, sources);
+    if (fs.lstatSync(dest, { throwIfNoEntry: false })?.isSymbolicLink()) {
+      throw new ReelsStudioError(ERROR_CODES.PATH_FORBIDDEN, `Không ghi đè liên kết: ${dest}`);
+    }
+  }
+
+  return withOutDirLock(outDir, () => withSafeTempDir('reels-article', async (tmp) => {
+    // Lỗi giữa chừng thì thư mục không được còn kết quả cũ báo "đạt".
+    fs.rmSync(out.result, { force: true });
     const page = path.join(tmp, 'index.html');
     const silent = path.join(tmp, 'silent.mp4');
     const bed = path.join(tmp, 'bed.wav');
@@ -173,17 +249,16 @@ export async function buildArticle({ flags, run }) {
     await addMusic(ffmpeg, silent, bed, video);
     // Ảnh đăng bài = khung cuối, lúc đã hiện đủ mọi ý.
     await runCmd(ffmpeg, ['-y', '-v', 'error', '-sseof', '-0.1', '-i', video, '-frames:v', '1', '-update', '1', image]);
-    publishStagedFile(video, out.video, { sources });
-    publishStagedFile(image, out.image, { sources });
 
-    const check = await run('check', [out.video], { lufs: String(LUFS), size: '1080x1920', fps: '30' });
+    // Kiểm và lấy mã băm trên chính tệp vừa dựng, rồi mới công bố cả ba một lượt.
+    const check = await run('check', [video], { lufs: String(LUFS), size: '1080x1920', fps: '30' });
     const result = {
       schema: RESULT_SCHEMA,
       id: article.id,
       ok: true,
       // Đường dẫn tính từ thư mục chứa ket-qua.json, để chép cả thư mục đi nơi khác vẫn đúng.
-      image: { file: 'anh.png', width: 1080, height: 1920, sha256: sha256File(out.image) },
-      video: { file: 'video.mp4', width: 1080, height: 1920, duration_sec: duration, sha256: sha256File(out.video) },
+      image: { file: 'anh.png', width: 1080, height: 1920, sha256: sha256File(image) },
+      video: { file: 'video.mp4', width: 1080, height: 1920, duration_sec: duration, sha256: sha256File(video) },
       text: { title: article.title, subtitle: article.subtitle, points: article.points, cta: article.cta },
       check: {
         verdict: check.verdict,
@@ -194,7 +269,14 @@ export async function buildArticle({ flags, run }) {
     };
     const staged = path.join(tmp, 'ket-qua.json');
     fs.writeFileSync(staged, `${JSON.stringify(result, null, 2)}\n`, 'utf8');
-    publishStagedFile(staged, out.result, { sources });
+    publishTransaction(
+      [
+        { stagedPath: video, destPath: out.video },
+        { stagedPath: image, destPath: out.image },
+        { stagedPath: staged, destPath: out.result },
+      ],
+      { sources },
+    );
     return { ...result, out_dir: outDir, result_file: out.result };
-  });
+  }));
 }
