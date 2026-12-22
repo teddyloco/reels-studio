@@ -179,7 +179,9 @@ final class ReelsStudioUITests: XCTestCase {
 
         app.typeKey("j", modifierFlags: .command)
         XCTAssertTrue(app.popovers.firstMatch.waitForExistence(timeout: 10), "⌘J không mở danh sách việc")
-        app.typeKey("j", modifierFlags: .command)
+        // Đóng hẳn bảng việc trước khi bấm vào ô chữ, nếu không cú bấm chỉ đóng bảng.
+        app.typeKey(.escape, modifierFlags: [])
+        XCTAssertTrue(app.popovers.firstMatch.waitForNonExistence(timeout: 10), "Esc không đóng danh sách việc")
 
         // ⌘R dựng lại sau khi sửa chữ của cảnh.
         app.typeKey("2", modifierFlags: .command)
