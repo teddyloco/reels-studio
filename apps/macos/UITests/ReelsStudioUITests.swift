@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 
 /// Chạy app thật với engine thật. Đường dẫn công cụ lấy từ biến môi trường của CI (TEST_RUNNER_*).
@@ -135,6 +136,140 @@ final class ReelsStudioUITests: XCTestCase {
         let deadline = Date().addingTimeInterval(600)
         while mp4Files().count < 2 && Date() < deadline { sleep(2) }
         XCTAssertEqual(mp4Files().count, 2)
+    }
+
+    /// Mở dự án và dựng một video để các bài kiểm phím tắt có dữ liệu.
+    private func makeVideo(_ project: String) {
+        launch()
+        createProject(project)
+        fillVideoForm()
+        element("create.submit").click()
+        XCTAssertTrue(element("player.info").waitForExistence(timeout: 420), "không sang Bàn dựng")
+    }
+
+    /// Phím tắt: ⌘1–5, ⌘N, ⌘O, ⌘J, Space, ⌘R, ⌘.
+    func testShortcuts() throws {
+        makeVideo("Phím tắt")
+        for (key, id) in [("1", "projects.new"), ("3", "create.title"), ("4", "batch.text"), ("5", "sound.pickFile"), ("2", "player.info")] {
+            app.typeKey(key, modifierFlags: .command)
+            wait(element(id), 10)
+        }
+
+        // Space phát rồi dừng: thanh thời gian đổi khi đang phát, đứng yên khi đã dừng.
+        let player = element("workbench.player")
+        wait(player)
+        sleep(2)
+        let still = player.screenshot().pngRepresentation
+        app.typeKey(" ", modifierFlags: [])
+        sleep(3)
+        XCTAssertNotEqual(player.screenshot().pngRepresentation, still, "Space không phát video")
+        app.typeKey(" ", modifierFlags: [])
+        sleep(2)
+        let paused = player.screenshot().pngRepresentation
+        sleep(2)
+        XCTAssertEqual(player.screenshot().pngRepresentation, paused, "Space không dừng video")
+
+        app.typeKey("n", modifierFlags: .command)
+        wait(element("projects.name"), 10)
+        app.typeKey(.escape, modifierFlags: [])
+
+        app.typeKey("o", modifierFlags: .command)
+        XCTAssertTrue(app.dialogs.firstMatch.waitForExistence(timeout: 10), "⌘O không mở hộp chọn tệp")
+        app.typeKey(.escape, modifierFlags: [])
+
+        app.typeKey("j", modifierFlags: .command)
+        XCTAssertTrue(app.popovers.firstMatch.waitForExistence(timeout: 10), "⌘J không mở danh sách việc")
+        app.typeKey("j", modifierFlags: .command)
+
+        // ⌘R dựng lại sau khi sửa chữ của cảnh.
+        app.typeKey("2", modifierFlags: .command)
+        type("workbench.sceneText", " mới")
+        app.typeKey("r", modifierFlags: .command)
+        let deadline = Date().addingTimeInterval(420)
+        while mp4Files().count < 2 && Date() < deadline { sleep(2) }
+        XCTAssertEqual(mp4Files().count, 2, "⌘R không dựng lại")
+
+        // ⌘. huỷ việc đang chạy.
+        app.typeKey("3", modifierFlags: .command)
+        fillVideoForm(title: "Cách rửa phin")
+        element("create.submit").click()
+        let started = Date().addingTimeInterval(60)
+        while try pids("render-html-motion.py").isEmpty && Date() < started { usleep(200_000) }
+        XCTAssertFalse(try pids("render-html-motion.py").isEmpty, "không thấy tiến trình dựng")
+        app.typeKey(".", modifierFlags: .command)
+        wait(element("create.submit"), 5)
+    }
+
+    /// Cài đặt: khoá nhập vào được lưu Keychain, còn sau khi mở lại và tới được engine.
+    func testSettingsKeepsKey() throws {
+        let extra = ["REELS_KEYCHAIN": "1"]
+        func open() {
+            app.typeKey(",", modifierFlags: .command)
+            wait(element("settings.model"), 10)
+        }
+        func replace(_ id: String, _ text: String) {
+            element(id).click()
+            app.typeKey("a", modifierFlags: .command)
+            app.typeKey(.delete, modifierFlags: [])
+            if !text.isEmpty { element(id).typeText(text) }
+        }
+        launch(extra)
+        open()
+        replace("settings.model", "mo-hinh-thu")
+        replace("settings.key", "khoa-thu-khong-that")
+        element("settings.save").click()
+        wait(element("settings.saved"), 30)
+        app.terminate()
+
+        launch(extra)
+        open()
+        XCTAssertEqual(element("settings.model").value as? String, "mo-hinh-thu")
+        XCTAssertFalse((element("settings.key").value as? String ?? "").isEmpty, "khoá không còn sau khi mở lại")
+        var seen = ""
+        for pid in try pids("reels-studio.mjs studio") {
+            let ps = Process()
+            let pipe = Pipe()
+            ps.executableURL = URL(fileURLWithPath: "/bin/ps")
+            ps.arguments = ["eww", "-p", pid, "-o", "command="]
+            ps.standardOutput = pipe
+            try ps.run()
+            seen += String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+            ps.waitUntilExit()
+        }
+        XCTAssertTrue(seen.contains("OPENAI_MODEL=mo-hinh-thu"), "engine không nhận được cài đặt")
+
+        // Dọn: để trống và lưu là xoá khỏi Keychain.
+        replace("settings.model", "")
+        replace("settings.key", "")
+        element("settings.save").click()
+        wait(element("settings.saved"), 30)
+    }
+
+    /// Kéo tệp CSV từ Finder thả vào cửa sổ app → màn Hàng loạt đọc được danh sách.
+    func testDropFileFromFinder() throws {
+        let folder = library.appendingPathComponent("keo-tha")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let name = "danh-sach.csv"
+        let file = folder.appendingPathComponent(name)
+        try "Cách ủ cà phê,Đong cà phê|Thêm nước,Lưu lại,comic-hype\n".write(to: file, atomically: true, encoding: .utf8)
+
+        launch(["REELS_WINDOW": "1120x720"])
+        NSWorkspace.shared.activateFileViewerSelecting([file])
+        let finder = XCUIApplication(bundleIdentifier: "com.apple.finder")
+        let window = finder.windows[folder.lastPathComponent]
+        XCTAssertTrue(window.waitForExistence(timeout: 20), "Finder không mở thư mục")
+        let item = window.descendants(matching: .any)
+            .matching(NSPredicate(format: "value == %@ OR label == %@ OR title == %@", name, name, name)).firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 20), "không thấy tệp trong Finder")
+
+        // Đẩy cửa sổ Finder xuống dưới để chừa phần trên của app làm chỗ thả.
+        let bar = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 12))
+        bar.press(forDuration: 0.5, thenDragTo: bar.withOffset(CGVector(dx: 300, dy: 600)))
+
+        let target = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.2))
+        item.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1, thenDragTo: target)
+        app.activate()
+        wait(element("batch.summary"), 20)
     }
 
     /// Tiêu chí 5: 5 màn × sáng/tối × 2 cỡ cửa sổ.

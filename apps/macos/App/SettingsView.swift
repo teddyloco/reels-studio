@@ -10,12 +10,15 @@ struct SettingsView: View {
         Form {
             Section("Kết nối AI (tuỳ chọn)") {
                 TextField("Địa chỉ máy chủ", text: binding("OPENAI_BASE_URL"), prompt: Text("https://…"))
+                    .accessibilityIdentifier("settings.baseURL")
                 SecureField("Khoá API", text: binding("OPENAI_API_KEY"))
+                    .accessibilityIdentifier("settings.key")
                 TextField("Tên mô hình", text: binding("OPENAI_MODEL"))
+                    .accessibilityIdentifier("settings.model")
                 Text("Khoá của bạn lưu trong Keychain trên máy này. App không kèm khoá nào.").font(.captionText)
             }
             HStack {
-                if saved { Text("Đã lưu. Engine đã khởi động lại.").font(.captionText) }
+                if saved { Text("Đã lưu. Engine đã khởi động lại.").font(.captionText).accessibilityIdentifier("settings.saved") }
                 if failed { Text("Không lưu được vào Keychain.").font(.captionText).foregroundStyle(Palette.danger) }
                 Spacer()
                 Button("Lưu") {
@@ -26,6 +29,7 @@ struct SettingsView: View {
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(!model.jobs.allSatisfy { $0.status.finished })
+                .accessibilityIdentifier("settings.save")
             }
         }
         .formStyle(.grouped)

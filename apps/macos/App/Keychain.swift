@@ -29,8 +29,9 @@ enum Keychain {
 
     static func environment() -> [String: String] {
         var env: [String: String] = [:]
-        // Test không đọc Keychain của máy để tránh hộp thoại xin quyền.
-        if ProcessInfo.processInfo.environment["REELS_REPO_DIR"] != nil { return env }
+        // Test không đọc Keychain của máy để tránh hộp thoại xin quyền, trừ test màn Cài đặt (REELS_KEYCHAIN=1).
+        let process = ProcessInfo.processInfo.environment
+        if process["REELS_REPO_DIR"] != nil && process["REELS_KEYCHAIN"] != "1" { return env }
         for name in names {
             let value = read(name)
             if !value.isEmpty { env[name] = value }
