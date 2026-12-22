@@ -18,6 +18,14 @@ import {
   stripVietnameseDiacritics,
 } from '../engine/modules/quickstart.mjs';
 import { createStudioServer } from '../engine/modules/workbench.mjs';
+import { parseScenes } from '../engine/core/studio-creator.mjs';
+
+test('Reject incomplete storyboards and speech file directives', () => {
+  const scene = { line: 'Mở hộp quà bên cửa sổ.', image: 'A box on a windowsill' };
+  for (const scenes of [[scene], [scene, null, scene], [scene, { ...scene, line: ' @script.txt' }, scene]]) {
+    assert.throws(() => parseScenes(JSON.stringify({ scenes })), /kịch bản/i);
+  }
+});
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -313,6 +321,17 @@ describe('Reels Studio v4.1 — Suite 3: Studio Web UX (quickPromptGallery, 1-Cl
       const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
       assert.ok(scriptMatch && scriptMatch[1].length > 1000, 'Expected main inline <script> block in studio.html');
       assert.doesNotThrow(() => new vm.Script(scriptMatch[1], { filename: 'studio.html' }));
+      const base = `http://${studio.host}:${studio.port}`;
+      const headers = { Authorization: `Bearer ${studio.token}`, 'Content-Type': 'application/json' };
+      const valid = { action: 'create-reel', idea: 'Buổi sáng ở đảo', style: 'cut-paper', voice: 'Thanh Bình', mode: 'ai' };
+      for (const bad of [{ idea: '  ' }, { style: 'unknown' }, { voice: 'unknown' }, { idea: 'x'.repeat(601) }, { mode: 'local', idea: '@file.txt' }]) {
+        const response = await fetch(base + '/api/jobs', { method: 'POST', headers, body: JSON.stringify({ ...valid, ...bad }) });
+        assert.equal(response.status, 400);
+      }
+      assert.deepEqual((await (await fetch(base + '/api/jobs', { headers })).json()).jobs, []);
+      const sample = await fetch(base + '/api/creator/styles/cut-paper', { headers });
+      assert.equal(sample.headers.get('content-type'), 'image/png');
+      assert.ok((await sample.arrayBuffer()).byteLength > 1024);
     } finally {
       await studio.close();
     }

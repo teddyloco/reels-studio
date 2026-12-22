@@ -1,0 +1,11 @@
+ReelFlow — AI Workflow Studio
+Copyright (c) 2026 ReelFlow contributors
+
+This project is an original implementation built from behavioural specification.
+All source code, selectors, stylesheets, tests, and documentation in this repository
+were authored from scratch without referencing or copying third-party proprietary code
+or assets.
+
+No external npm runtime dependencies are used. The extension performs no external
+network calls to third-party APIs; it interacts exclusively with local browser storage
+and user-initiated DOM actions on supported provider tabs.

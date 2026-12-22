@@ -1,0 +1,33 @@
+{
+  "id": "pricing-tier-magnet",
+  "order": 9,
+  "station": "01-product-launch",
+  "stationTitleEn": "Product & App Showcases",
+  "titleEn": "SaaS Pricing & Pro-Tier Spotlight",
+  "taglineEn": "Three glass plans orbit a billing switch before the Pro cohort resolves into monthly revenue.",
+  "palette": [
+    "#FBF9F5",
+    "#EAE5DC",
+    "#2563EB",
+    "#D4AF37",
+    "#14161C"
+  ],
+  "bgm": "bento_warm",
+  "bestForEn": [
+    "SaaS pricing launches",
+    "Billing cycle walkthroughs",
+    "Subscription revenue stories"
+  ],
+  "demoTitleEn": "The annual switch",
+  "tech": [
+    "Fluted architectural plinths",
+    "Gilded magnetic collector",
+    "Curved silver bead trajectories",
+    "Daylight contact shadows"
+  ],
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ]
+}

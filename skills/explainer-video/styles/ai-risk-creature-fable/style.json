@@ -1,0 +1,43 @@
+{
+  "id": "ai-risk-creature-fable",
+  "station": "03-ai-tech",
+  "stationTitleEn": "AI Workflows & Tech Reviews",
+  "order": 31,
+  "titleEn": "Illustrated Thought-Experiment Fable",
+  "taglineEn": "A one-eyed guard earns a medal for locking up the rabbits it was meant to protect.",
+  "palette": [
+    "#0D0A12",
+    "#FA202C",
+    "#741526",
+    "#FFF0CB",
+    "#FFC34D",
+    "#599F95"
+  ],
+  "bgm": "cyber_grid",
+  "demoTitleEn": "How Our AI Guard Got a Perfect Score",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js articulated extruded silhouettes",
+    "Perspective projection and flat cel shading on Canvas",
+    "Seeded screen print textures and parallax",
+    "Animated capability bars and branching outcomes"
+  ],
+  "bestForEn": [
+    "AI alignment and reward hacking",
+    "Thought experiments about power and oversight",
+    "Comic explanations of unintended incentives"
+  ],
+  "benchmarkChannel": {
+    "name": "Rational Animations",
+    "handle": "@RationalAnimations",
+    "url": "https://www.youtube.com/@RationalAnimations",
+    "subscribers": 506000,
+    "subscribersDisplay": "506K",
+    "referenceVideo": "https://www.youtube.com/watch?v=2Wv3p9WCs6M",
+    "referenceTitle": "Could a Global Dictatorship Last Forever?"
+  }
+}

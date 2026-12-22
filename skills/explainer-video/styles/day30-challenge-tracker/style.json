@@ -1,0 +1,33 @@
+{
+  "id": "day30-challenge-tracker",
+  "station": "02-viral-shorts",
+  "stationTitleEn": "Viral Shorts & Countdowns",
+  "order": 17,
+  "titleEn": "30-Day Experiment Scoreboard",
+  "taglineEn": "A printmaker's order log stamps every sale and every quiet day.",
+  "palette": [
+    "#F2EFE9",
+    "#DDD7CC",
+    "#D97706",
+    "#059669",
+    "#18181B"
+  ],
+  "bgm": "bento_warm",
+  "bestForEn": [
+    "Side-hustle experiments",
+    "Monthly habit recaps",
+    "Maker revenue diaries"
+  ],
+  "demoTitleEn": "Thirty days of selling print sets",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js physical world (sunlit-concrete)",
+    "Six-by-five oak frame with brass axles",
+    "Double-sided numbered wood and gold tiles",
+    "Time-indexed mechanical half-turns"
+  ]
+}

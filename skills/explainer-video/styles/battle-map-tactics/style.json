@@ -1,0 +1,45 @@
+{
+  "id": "battle-map-tactics",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "order": 62,
+  "titleEn": "Tactical Battle Maps",
+  "taglineEn": "Rank by rank, an army disappears inside a closing crescent on a sculpted parchment map.",
+  "palette": [
+    "#E5CB99",
+    "#9F192C",
+    "#184C98",
+    "#F5C765",
+    "#FFF4D7",
+    "#488F91",
+    "#312016"
+  ],
+  "bgm": "docu_drone",
+  "demoTitleEn": "Cannae 216 BC: Anatomy of a Perfect Double Envelopment",
+  "duration": 24,
+  "fps": 30,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js PhysicalWorld with instanced miniature ranks",
+    "Procedural parchment relief, engraved contours and riverbanks",
+    "Perspective camera tracking and projected tactical arrows",
+    "Deterministic formation choreography and impact rings"
+  ],
+  "bestForEn": [
+    "Ancient history documentaries",
+    "Battlefield reconstructions",
+    "Animated campaign maps"
+  ],
+  "benchmarkChannel": {
+    "name": "Kings and Generals",
+    "handle": "@KingsandGenerals",
+    "url": "https://www.youtube.com/@KingsandGenerals",
+    "subscribers": 3400000,
+    "subscribersDisplay": "3.4M",
+    "referenceVideo": "https://www.youtube.com/@KingsandGenerals",
+    "referenceTitle": "Kings and Generals Tactical Battle Maps"
+  }
+}

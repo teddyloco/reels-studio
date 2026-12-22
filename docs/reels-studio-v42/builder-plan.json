@@ -1,5 +1,6 @@
 {
   "feature": "reels-studio-v42",
+  "kit_version": "0.5.0",
   "ba_audit_status": "PASS",
   "phases": [
     {
@@ -84,6 +85,24 @@
         "Automate docs/reels-studio-v42/userstories/us-001.md: 8 Given/When/Then scenario(s) via E2E",
         "Run 7-layer deterministic gate (`ai-sdlc verify --target . --deep --review-brief`, plus `ai-sdlc mutate --strict` for critical logic) before independent review",
         "Review diff against srs/spec.md, api-map.md and the prototype before merge"
+      ]
+    },
+    {
+      "phase": 5,
+      "name": "Đóng gói & Dọn dẹp Tất định",
+      "agents": [
+        "devops",
+        "git-manager",
+        "code-reviewer"
+      ],
+      "skills": [
+        "ags-dod",
+        "ags-verify",
+        "ags-ship"
+      ],
+      "tasks": [
+        "Release session leases via `ai-sdlc lease release` and rotate stale handoffs via `ai-sdlc hygiene --rotate-handoffs`",
+        "Run deterministic closeout gate (`ai-sdlc closeout --target . --json`, exit 0 = DONE, exit 2 = PARKED with open PR)"
       ]
     }
   ],

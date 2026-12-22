@@ -1,0 +1,45 @@
+{
+  "id": "polity-year-morph",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "order": 69,
+  "titleEn": "Year-by-Year Political Atlas",
+  "taglineEn": "Follow a moving frontier one year at a time, from the whole continent down to a single strait.",
+  "palette": [
+    "#151516",
+    "#535355",
+    "#61F345",
+    "#198DE4",
+    "#38D7F5",
+    "#F73E85",
+    "#F29A24",
+    "#E02134"
+  ],
+  "bgm": "docu_drone",
+  "demoTitleEn": "The Early Caliphates, 632–721 CE",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js orthographic camera",
+    "Canvas 2D coastline clipping",
+    "Geographic border interpolation",
+    "Synchronized circular detail map"
+  ],
+  "bestForEn": [
+    "Political geography",
+    "Historical border changes",
+    "Regional diffusion maps"
+  ],
+  "benchmarkChannel": {
+    "name": "Ollie Bye",
+    "handle": "@OllieBye",
+    "url": "https://www.youtube.com/@OllieBye",
+    "subscribers": 377000,
+    "subscribersDisplay": "377K",
+    "referenceVideo": "https://www.youtube.com/watch?v=eUpJ4yVCNrI",
+    "referenceTitle": "The Spread of Writing: Every Year"
+  }
+}

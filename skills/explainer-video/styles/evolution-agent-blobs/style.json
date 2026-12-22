@@ -1,0 +1,43 @@
+{
+  "id": "evolution-agent-blobs",
+  "station": "06-science-3d",
+  "stationTitleEn": "How Things Work & 3D Cutaways",
+  "order": 99,
+  "titleEn": "Evolutionary Blob Agents",
+  "taglineEn": "Watch two blobs fight over lunch, then follow the cost of that fight across fifty generations.",
+  "palette": [
+    "#1B1C1E",
+    "#F6F3EB",
+    "#F4EC66",
+    "#4799BF",
+    "#EF705B",
+    "#FFBD29"
+  ],
+  "bgm": "bento_warm",
+  "demoTitleEn": "Day 1 to Generation 50: How Cooperation Emerges",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js instanced lathed characters",
+    "Seeded hawk–dove selection model",
+    "Pairwise contact resolution and food trajectories",
+    "Shape-preserving cubic population curves"
+  ],
+  "bestForEn": [
+    "Evolutionary game theory",
+    "Agent-based simulations",
+    "Emergent cooperation"
+  ],
+  "benchmarkChannel": {
+    "name": "Primer",
+    "handle": "@PrimerBlobs",
+    "url": "https://www.youtube.com/@PrimerBlobs",
+    "subscribers": 1940000,
+    "subscribersDisplay": "1.94M",
+    "referenceVideo": "https://www.youtube.com/watch?v=tCoEYFbDVoI",
+    "referenceTitle": "Simulating the Evolution of Rock, Paper, Scissors"
+  }
+}

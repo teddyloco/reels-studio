@@ -1,0 +1,650 @@
+:root {
+  --bg: #0b0f14;
+  --panel: #11161d;
+  --panel-alt: #161d26;
+  --border: #1e2630;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --accent: #adff2f;
+  --accent-ink: #0b0f14;
+  --danger: #ff5c5c;
+  --warn: #f2b84b;
+  --info: #58a6ff;
+  --radius: 10px;
+  --sp-1: 8px;
+  --sp-2: 12px;
+  --sp-3: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.rf-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.rf-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.rf-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.rf-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.rf-brand-text {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.rf-title {
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+}
+
+.rf-version {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.rf-header-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.rf-project-select {
+  max-width: 150px;
+}
+
+.rf-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: var(--sp-1) var(--sp-2);
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.rf-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 7px 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 12px;
+  text-align: center;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.rf-tab:hover {
+  color: var(--text);
+  background: var(--panel-alt);
+}
+
+.rf-tab.is-active {
+  color: var(--accent);
+  background: rgba(173, 255, 47, 0.08);
+  border-color: rgba(173, 255, 47, 0.3);
+}
+
+.rf-main {
+  flex: 1;
+  padding: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.rf-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.rf-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex-wrap: wrap;
+}
+
+.rf-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-1);
+  flex-wrap: wrap;
+}
+
+.rf-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-1);
+}
+
+.rf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rf-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rf-input,
+.rf-select,
+.rf-textarea {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  color: var(--text);
+  outline: none;
+}
+
+.rf-input:focus,
+.rf-select:focus,
+.rf-textarea:focus {
+  border-color: var(--accent);
+}
+
+.rf-textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+
+.rf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: var(--panel-alt);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: 7px 12px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 12px;
+  transition: opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.rf-btn:hover {
+  border-color: #314052;
+}
+
+.rf-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rf-btn-accent {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.rf-btn-accent:hover {
+  opacity: 0.92;
+  border-color: var(--accent);
+}
+
+.rf-btn-danger {
+  background: rgba(255, 92, 92, 0.14);
+  color: var(--danger);
+  border-color: rgba(255, 92, 92, 0.35);
+}
+
+.rf-btn-ghost {
+  background: transparent;
+  color: var(--muted);
+}
+
+.rf-btn-ghost:hover {
+  color: var(--text);
+  background: var(--panel-alt);
+}
+
+.rf-btn-sm {
+  padding: 4px 8px;
+  font-size: 11px;
+  border-radius: 8px;
+}
+
+.rf-icon-btn {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.rf-icon-btn:hover {
+  color: var(--text);
+  background: var(--panel-alt);
+}
+
+.rf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--panel-alt);
+  color: var(--muted);
+}
+
+.rf-badge.is-accent {
+  color: var(--accent);
+  border-color: rgba(173, 255, 47, 0.35);
+  background: rgba(173, 255, 47, 0.08);
+}
+
+.rf-badge.is-done {
+  color: var(--accent);
+  border-color: rgba(173, 255, 47, 0.35);
+  background: rgba(173, 255, 47, 0.08);
+}
+
+.rf-badge.is-running {
+  color: var(--info);
+  border-color: rgba(88, 166, 255, 0.35);
+  background: rgba(88, 166, 255, 0.1);
+}
+
+.rf-badge.is-queued {
+  color: var(--warn);
+  border-color: rgba(242, 184, 75, 0.35);
+  background: rgba(242, 184, 75, 0.1);
+}
+
+.rf-badge.is-error {
+  color: var(--danger);
+  border-color: rgba(255, 92, 92, 0.35);
+  background: rgba(255, 92, 92, 0.1);
+}
+
+.rf-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.rf-item {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rf-item.is-selected {
+  border-color: rgba(173, 255, 47, 0.5);
+}
+
+.rf-muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.rf-empty {
+  padding: var(--sp-3);
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.rf-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.rf-chip button {
+  background: none;
+  border: none;
+  color: var(--danger);
+  cursor: pointer;
+  padding: 0 2px;
+  font-weight: 700;
+}
+
+.rf-progress {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.rf-progress-bar {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  transition: width 0.2s ease;
+}
+
+/* Workflow nodes */
+.rf-node-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.rf-node-card[draggable="true"] {
+  cursor: grab;
+}
+
+.rf-node-card.is-drag-over {
+  border-color: var(--accent);
+}
+
+.rf-node-connector {
+  width: 2px;
+  height: 12px;
+  background: var(--border);
+  margin: 0 auto;
+}
+
+/* Motion Studio */
+.rf-motion-steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rf-step-pill {
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.rf-step-pill.is-current {
+  color: var(--accent);
+  border-color: rgba(173, 255, 47, 0.4);
+  background: rgba(173, 255, 47, 0.08);
+}
+
+.rf-motion-grid {
+  display: grid;
+  grid-template-columns: minmax(190px, 230px) minmax(0, 1fr);
+  gap: var(--sp-2);
+}
+
+@media (max-width: 560px) {
+  .rf-motion-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rf-motion-stage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+@media (max-width: 480px) {
+  .rf-motion-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rf-preview-box {
+  min-height: 120px;
+  border-radius: var(--radius);
+  border: 1px dashed var(--border);
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--sp-2);
+  color: var(--muted);
+}
+
+.rf-toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rf-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-1);
+  font-size: 12px;
+}
+
+.rf-toggle-row input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+}
+
+.rf-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rf-track {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: var(--sp-1);
+  align-items: center;
+}
+
+.rf-track-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.rf-track-lane {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px;
+}
+
+.rf-track.is-muted .rf-track-lane {
+  opacity: 0.45;
+}
+
+.rf-block {
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 1px solid var(--border);
+  background: var(--panel-alt);
+}
+
+.rf-block.is-flow {
+  border-color: rgba(173, 255, 47, 0.35);
+  background: rgba(173, 255, 47, 0.1);
+  color: var(--accent);
+}
+
+.rf-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  cursor: pointer;
+}
+
+.rf-checkbox-row input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+}
+
+/* Modals & Toast */
+.rf-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 7, 11, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-3);
+  z-index: 30;
+}
+
+.rf-modal-backdrop[hidden] {
+  display: none;
+}
+
+.rf-modal {
+  width: 100%;
+  max-width: 380px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.rf-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rf-modal-head h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.rf-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.rf-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-1);
+  margin-top: 4px;
+}
+
+.rf-toast {
+  position: fixed;
+  bottom: 14px;
+  right: 14px;
+  left: 14px;
+  background: var(--panel-alt);
+  border: 1px solid rgba(173, 255, 47, 0.4);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: 12px;
+  z-index: 40;
+}

@@ -1,0 +1,45 @@
+{
+  "id": "geopolitics-chokepoint",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "order": 55,
+  "titleEn": "3D Geopolitical Map & Globe",
+  "taglineEn": "Dive from a paper globe to tanker level, measure a strait and follow the oil east.",
+  "palette": [
+    "#0B2531",
+    "#DBC39A",
+    "#F4EBD4",
+    "#FFDA36",
+    "#71E9ED",
+    "#FF4A32"
+  ],
+  "bgm": "docu_drone",
+  "demoTitleEn": "21 Miles Wide: The Chokepoint That Moves 20% of World Oil",
+  "duration": 24,
+  "fps": 30,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js spherical relief mesh",
+    "Natural Earth vector cartography",
+    "Procedural bathymetric bands and adaptive graticule",
+    "Instanced tankers and animated GLSL lane ribbons",
+    "Camera-tracked calipers and paper annotations"
+  ],
+  "bestForEn": [
+    "Geopolitical documentaries about maritime trade",
+    "Oil and LNG supply chains",
+    "Geography explainers about straits, canals and ports"
+  ],
+  "benchmarkChannel": {
+    "name": "Johnny Harris",
+    "handle": "@johnnyharris",
+    "url": "https://www.youtube.com/@johnnyharris",
+    "subscribers": 6400000,
+    "subscribersDisplay": "6.4M",
+    "referenceVideo": "https://www.youtube.com/@johnnyharris",
+    "referenceTitle": "Johnny Harris Spotlight Map Documentaries"
+  }
+}

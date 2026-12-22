@@ -96,11 +96,11 @@ after(() => {
 });
 
 describe('Reels Studio v4.2.0 — Agentic Edit-Flow, Craft Guides, Style Profile, Builder Kits & Delivery Tools', () => {
-  test('1. Kernel registers 42 active plugins, 125 CLI commands, 109 MCP tools, SKILL.md <= 4096 B, 0 CJK & 0 runtime deps', () => {
-    assert.equal(VERSION, '4.2.0');
-    assert.equal(KERNEL.plugins.length, 42);
-    assert.equal(KERNEL.plugins.filter((p) => p.status === 'active').length, 42);
-    assert.equal(KERNEL.commands.size, 125);
+  test('1. Kernel registers 43 active plugins, 126 CLI commands, 110 MCP tools, SKILL.md <= 4096 B, 0 CJK & 0 runtime deps', () => {
+    assert.equal(VERSION, '4.3.0');
+    assert.equal(KERNEL.plugins.length, 43);
+    assert.equal(KERNEL.plugins.filter((p) => p.status === 'active').length, 43);
+    assert.equal(KERNEL.commands.size, 126);
 
     for (const cmd of [
       'edit-flow', 'guide', 'style-profile', 'builder-kit',
@@ -111,7 +111,7 @@ describe('Reels Studio v4.2.0 — Agentic Edit-Flow, Craft Guides, Style Profile
     }
 
     const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-    assert.equal(pkg.version, '4.2.0');
+    assert.equal(pkg.version, '4.3.0');
     assert.equal(Object.keys(pkg.dependencies || {}).length, 0);
 
     const skillPath = path.join(REPO_ROOT, 'skills', 'reels-studio', 'SKILL.md');
@@ -246,8 +246,8 @@ describe('Reels Studio v4.2.0 — Agentic Edit-Flow, Craft Guides, Style Profile
     fs.mkdirSync(projDir, { recursive: true });
 
     const gLs = await KERNEL.runCommand('guide', ['ls'], {});
-    assert.equal(gLs.total, 19);
-    assert.equal(CRAFT_GUIDES.length, 19);
+    assert.equal(gLs.total, 21);
+    assert.equal(CRAFT_GUIDES.length, 21);
 
     const gSearch = await KERNEL.runCommand('guide', ['search', 'quang cao'], {});
     assert.ok(gSearch.total >= 2);

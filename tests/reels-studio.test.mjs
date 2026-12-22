@@ -133,7 +133,7 @@ describe('AC-01: Plugin Kernel, Doctor, Fault Isolation & MCP Stdio', () => {
     assert.equal(ls.status, 0);
     assert.equal(ls.json.ok, true);
     assert.equal(ls.json.zero_paywall, true);
-    assert.equal(ls.json.plugins.length, 42);
+    assert.equal(ls.json.plugins.length, 43);
     assert.ok(ls.json.plugins.every((p) => p.status === 'active'));
     const pluginNames = ls.json.plugins.map((p) => p.name);
     for (const modName of ['talking-head', 'livestream', 'hybrid-kit', 'vault', 'studio-ops', 'multiformat', 'fx-studio', 'pipelines', 'agent-bridge', 'tonal-sfx', 'director', 'footage-pro', 'mascot-host', 'ui-stage-kit', 'jetlag-repurpose', 'map-route', 'templates', 'tools-hub', 'director3d', 'papercraft', 'autoclip-vn']) {
@@ -223,7 +223,7 @@ describe('AC-01: Plugin Kernel, Doctor, Fault Isolation & MCP Stdio', () => {
     assert.deepEqual(byId.get(2).result, {});
 
     const toolNames = byId.get(3).result.tools.map((t) => t.name);
-    assert.equal(toolNames.length, 109, `Expected 109 MCP tools, got ${toolNames.length}`);
+    assert.equal(toolNames.length, 110, `Expected 110 MCP tools, got ${toolNames.length}`);
     for (const expected of [
       'reels_studio_doctor',
       'reels_autoclip_vn',
@@ -1516,7 +1516,7 @@ describe('v2.2 Modules: Post-Prod (cut-silence, audio-enhance, mobile-copy), Scr
   test('version is 4.1.0 and cut-silence removes dead air cleanly, preserves continuous speech & blocks source overwrite', () => {
     const ver = runCli(['--version']);
     assert.equal(ver.status, 0);
-    assert.equal(ver.json.version, '4.2.0');
+    assert.equal(ver.json.version, '4.3.0');
 
     // Synthetic 3.6s video: 1.0s tone + 1.6s silence + 1.0s tone (small 320x240 for fast encode)
     const deadAirVid = path.join(WORK_DIR, 'dead-air.mp4');
@@ -1677,6 +1677,16 @@ describe('v2.2 Modules: Post-Prod (cut-silence, audio-enhance, mobile-copy), Scr
     assert.equal(dry.json.total, 4);
     assert.equal(dry.json.concurrency, 2);
     assert.ok(!fs.existsSync(sfxOut), 'dry-run must not execute jobs');
+
+    // --shard i/n: các máy chia nhau manifest, không trùng và không sót; máy dư thì nhận 0 việc
+    const shardIds = (s) => runCli(['batch', '--manifest', mixedManifest, '--shard', s, '--dry-run']).json.jobs.map((j) => j.id);
+    assert.deepEqual([shardIds('1/3'), shardIds('2/3'), shardIds('3/3')], [['j1', 'j4-fail'], ['j2'], ['j3']]);
+    const idle = runCli(['batch', '--manifest', mixedManifest, '--shard', '5/5']);
+    assert.equal(idle.json.ok, true);
+    assert.equal(idle.json.total, 0);
+    for (const bad of ['0/2', '3/2', '1', '1/0', 'a/b']) {
+      assert.equal(runCli(['batch', '--manifest', mixedManifest, '--shard', bad]).json.error.code, 'E-reels-studio-003', bad);
+    }
 
     // Live run with partial failure: completes all 4 jobs without crashing
     const live = runCli(['batch', '--manifest', mixedManifest, '--concurrency', '2']);

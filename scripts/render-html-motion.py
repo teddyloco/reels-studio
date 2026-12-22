@@ -19,6 +19,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.parse
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -112,6 +113,7 @@ SEEK_HELPER_JS = """
 DETECT_DURATION_JS = """
 () => {
   if (typeof window.DURATION === 'number' && window.DURATION > 0) return window.DURATION;
+  if (typeof window.DUR === 'number' && window.DUR > 0) return window.DUR;
   if (window.TIMING && typeof window.TIMING.duration === 'number' && window.TIMING.duration > 0) return window.TIMING.duration;
   if (window.PLAN && typeof window.PLAN.duration === 'number' && window.PLAN.duration > 0) return window.PLAN.duration;
   if (window.__timelines && window.__timelines.main && typeof window.__timelines.main.duration === 'function') {
@@ -151,6 +153,7 @@ def main():
     ap.add_argument("--query", default="", help="Optional query string (e.g. clean=1)")
     ap.add_argument("--webgl", action="store_true", help="Enable WebGL/Three.js rendering (Metal ANGLE / Mesa llvmpipe / SwiftShader)")
     ap.add_argument("--gl-backend", choices=["auto", "metal", "llvmpipe", "swiftshader"], default="auto", help="WebGL backend selector (auto: Metal on macOS, Mesa llvmpipe on Linux when available)")
+    ap.add_argument("--serve-root", default="", help="Optional static server root (default: directory of the HTML file; relative URLs resolve from this root)")
     args = ap.parse_args()
 
     html_path = Path(args.html).resolve()
@@ -162,8 +165,17 @@ def main():
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     exe = find_chromium_executable()
-    httpd, port = start_local_server(html_path.parent)
-    url = f"http://127.0.0.1:{port}/{html_path.name}"
+    serve_root = Path(args.serve_root).resolve() if args.serve_root else html_path.parent
+    if not serve_root.is_dir():
+        print(f"ERROR: --serve-root is not a directory: {serve_root}", file=sys.stderr)
+        sys.exit(2)
+    try:
+        rel_url = html_path.relative_to(serve_root).as_posix()
+    except ValueError:
+        print(f"ERROR: HTML {html_path} is not inside --serve-root {serve_root}", file=sys.stderr)
+        sys.exit(2)
+    httpd, port = start_local_server(serve_root)
+    url = f"http://127.0.0.1:{port}/{urllib.parse.quote(rel_url)}"
     if args.query:
         url = f"{url}?{args.query.lstrip('?')}"
 

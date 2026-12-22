@@ -1,12 +1,22 @@
-# Reels Studio v4.2 (MIT)
+# Reels Studio v4.3 (MIT)
 
 **Xưởng dựng video AI mã nguồn mở toàn diện dùng gọn trực tiếp bên trong 6 AI Host — Claude Code · Codex · Google Antigravity (`agy`) · Cursor · OpenCode · VS Code (Copilot / MCP) — và CLI trực tiếp trên macOS / Linux / Windows.**
 
-Chạy thuần **Node.js >= 20 ESM + FFmpeg** · **42 mô-đun Plugin** · **125 lệnh CLI** · **109 công cụ MCP `stdio`** · **Máy trạng thái khóa cổng `edit-flow` (`brief → plan → approve → assemble` + `checkpoint/restore/undo/redo`)** · **Kho 19 Craft Guides nạp theo yêu cầu (`reels guide`) & Hồ sơ phong cách / AI Board Notes không giới hạn (`reels style-profile`, 0 paywall)** · **6 Bộ Quy Trình Software Builder (`reels builder-kit`: PM, Developer, Designer, Founder, Vibe Coder, Growth Marketer)** · **Thị giác/Thính giác Agent (`filmstrip`, `audio-levels`, `review-join`), Cắt theo văn bản (`keep-windows`), Tua nhịp giữ cao độ (`speed-ramp`), 18 Giới hạn Nền tảng & Nén đúng trần MB (`platform-limits`, `compress-target`: GitHub 10 MB, Discord 20 MB, Gmail 25 MB, App Store `886×1920` / `1200×1600`) & 5 Biến thể Quảng cáo Khác Cấu Trúc (`ad-variants`)** · **Viral Lab (`viral-plan/record/report`, `brand-check`) & Ghép clip Omni 9:16 (`omni-assemble`)** · **Code-Cinema & `fframes` SVG 0-Chromium** · **25 Executable MIT Templates + `template restyle`** · **Đọc thẳng `.pdf`/`.docx`/`.epub`/URL xuất MP4** · **AI Lip-Sync, Veo 3.1 Ref & `upscale`** · **Cơ sở dữ liệu bền vững `reels.db` (SQLite WAL)** · **AutoClip VN + CapCut Desktop Draft** · **Director 3D Previs & Pop-Up Papercraft** · **Gemini TTS + VieNeu-TTS v3 Turbo 48kHz cục bộ** · **0 dependency npm ngoài** · **0 watermark** · **0 paywall**.
+Chạy thuần **Node.js >= 20 ESM + FFmpeg** · **43 mô-đun Plugin** · **126 lệnh CLI** · **110 công cụ MCP `stdio`** · **Máy trạng thái khóa cổng `edit-flow` (`brief → plan → approve → assemble` + `checkpoint/restore/undo/redo`)** · **Kho 21 Craft Guides nạp theo yêu cầu (`reels guide`) & Hồ sơ phong cách / AI Board Notes không giới hạn (`reels style-profile`, 0 paywall)** · **6 Bộ Quy Trình Software Builder (`reels builder-kit`: PM, Developer, Designer, Founder, Vibe Coder, Growth Marketer)** · **Thị giác/Thính giác Agent (`filmstrip`, `audio-levels`, `review-join`), Cắt theo văn bản (`keep-windows`), Tua nhịp giữ cao độ (`speed-ramp`), 18 Giới hạn Nền tảng & Nén đúng trần MB (`platform-limits`, `compress-target`: GitHub 10 MB, Discord 20 MB, Gmail 25 MB, App Store `886×1920` / `1200×1600`) & 5 Biến thể Quảng cáo Khác Cấu Trúc (`ad-variants`)** · **Viral Lab (`viral-plan/record/report`, `brand-check`) & Ghép clip Omni 9:16 (`omni-assemble`)** · **Code-Cinema & `fframes` SVG 0-Chromium** · **132 Mẫu Explainer Video Code-Cinema (`reels explainer-video`)** · **25 Executable MIT Templates + `template restyle`** · **Đọc thẳng `.pdf`/`.docx`/`.epub`/URL xuất MP4** · **AI Lip-Sync, Veo 3.1 Ref & `upscale`** · **Cơ sở dữ liệu bền vững `reels.db` (SQLite WAL)** · **AutoClip VN + CapCut Desktop Draft** · **Director 3D Previs & Pop-Up Papercraft** · **Gemini TTS + VieNeu-TTS v3 Turbo 48kHz cục bộ** · **0 dependency npm ngoài** · **0 watermark** · **0 paywall**.
 
+## Tạo video dọc trên trình duyệt
+
+Nhấp đúp `CHAY-REELS-STUDIO.command` (macOS) hoặc `CHAY-REELS-STUDIO.bat` (Windows). Ở đầu trang, chọn cách dựng, nhập nội dung, chọn hình và nghe thử giọng. Bấm **Tạo video** để xem và tải MP4 9:16 có phụ đề. Bản gốc nằm trong thư mục dự án.
+
+- **AI viết và vẽ:** gửi ý tưởng đến dịch vụ AI đã cấu hình để viết ba cảnh, sau đó gửi mô tả từng cảnh để vẽ ba ảnh. Có thể tính phí theo dịch vụ. Đặt `OPENAI_BASE_URL` (HTTPS hoặc máy cục bộ), `OPENAI_API_KEY`, `OPENAI_MODEL` (hỗ trợ `/v1/chat/completions` và JSON) và `OPENAI_IMAGE_MODEL` (GPT Image trên cùng dịch vụ) trong môi trường chạy Studio. Không nhập khóa vào ô ý tưởng.
+- **Đọc lời có sẵn:** dựng trên máy với ảnh mẫu chuyển động. Mỗi dòng tương ứng một cảnh, tối đa ba dòng, 240 ký tự mỗi dòng, tổng cộng không quá 600 ký tự. Không gửi nội dung đến dịch vụ AI.
+
+Cả hai cách dùng VieNeu tiếng Việt, FFmpeg có `libass`, `libx264` và FFprobe. Nếu dùng môi trường Python riêng, đặt `REELS_STUDIO_VIENEU_PYTHON` trỏ đến Python đã cài `vieneu`. Lần đầu VieNeu có thể cần tải mô hình. Chọn **Nghe thử** để kiểm tra giọng trước khi dựng. Nếu VieNeu 3.8.8 báo thiếu `Tokenizer.encode`, dùng `python -m pip install tokenizers==0.22.2` trong môi trường đó.
+
+Khi chưa cấu hình AI, Studio mở ở **Đọc lời có sẵn**. Chọn **Nâng cao** để mở bàn dựng đầy đủ, **Tạo video** để quay lại.
 ## Quick Start Tiếng Việt — Dùng Gọn Trong 6 AI Host + CLI Trực Tiếp
 
-Clone repo một lần (`git clone https://github.com/teddiesloco/reels-studio.git && cd reels-studio`), rồi chọn đúng 1 dòng theo môi trường bạn đang dùng (thêm `--dry-run` để xem trước kế hoạch cài & snippet MCP mà không ghi file):
+Clone repo một lần (`git clone https://github.com/teddyloco/reels-studio.git && cd reels-studio`), rồi chọn đúng 1 dòng theo môi trường bạn đang dùng (thêm `--dry-run` để xem trước kế hoạch cài & snippet MCP mà không ghi file):
 
 | Môi trường | Manifest tích hợp sẵn trong repo | Lệnh cài / dùng nhanh (1 dòng) |
 | :--- | :--- | :--- |
@@ -76,6 +86,10 @@ Clone repo một lần (`git clone https://github.com/teddiesloco/reels-studio.g
   - `genie-4-live-world` ([SKILL.md](skills/genie-4-live-world/SKILL.md), Google Gemini `gemini-skills`, Apache-2.0): tạo thế giới 3D/video tương tác thời gian thực `720p @ 24fps + 48kHz` (`models/genie-4`, `/genie`).
   - `remotion` ([SKILL.md](skills/remotion/SKILL.md), Google Labs `stitch-skills`, Apache-2.0): dựng video walkthrough lập trình React bằng Remotion (`/remotion`).
   - `papercraft` ([SKILL.md](skills/papercraft/SKILL.md), Reels Studio MIT, Three.js r187): dựng video cắt giấy Pop-Up 3D/2D offline 9:16 + tiếng giấy foley (`/papercraft`).
+  - `explainer-studio` ([SKILL.md](skills/explainer-studio/SKILL.md), Reels Studio MIT + Mali Font SIL OFL-1.1): xưởng dựng video giải thích tiếng Việt `30fps` với bộ khung cắt giấy/editorial Remotion, nét bút viết tay `<InkSketchOverlay>` 221 glyph tiếng Việt, cầu nối GPT Image chuẩn OpenAI-compatible và đồng bộ giọng đọc 48kHz (`VieNeu-TTS` / `Gemini TTS` + `faster-whisper`).
+  - `explainer-video` ([SKILL.md](skills/explainer-video/SKILL.md), vendored MIT từ `doorlessai/explainer-video`): **132 mẫu Code-Cinema** dựng video giải thích bằng Three.js + Canvas thuần (0 API AI) theo phong cách Vox, Kurzgesagt, Fern, 3Blue1Brown, Johnny Harris, LEMMiNO…; tra bằng `reels explainer-video ls|search|show|stats`, render 16:9/9:16 bằng `reels motion-render --webgl --serve-root skills/explainer-video`.
+  - `reelflow` ([SKILL.md](skills/reelflow/SKILL.md), Reels Studio MIT, bản dựng từ đặc tả): extension Chrome MV3 side panel cho workflow AI + Motion Studio (Projects, Generate queue, Workflow engine, Motion timeline, content driver 5 host, preview tinh, 27 test); ban dung sach tu dac ta, ten moi ReelFlow.
+  - `viral-story-deck` ([SKILL.md](skills/viral-story-deck/SKILL.md), Reels Studio MIT): **StoryDeck** — 3 mẫu nguyên bản (`desk-journal` Sổ Tay Tạp Chí, `swiss-poster` Áp Phích Thụy Sĩ, `glass-deck` Bộ Thẻ Kính 3D), 4 nhân vật hoạt hình SVG (`--cast cat|fox|owl|kiko|none`), Remotion 4 TSX starter riêng + quy trình xưởng 3 thư mục (`doctor --smoke`, `style-profile init-workspace|analyze-ref|export-md`, `edit-flow assemble --auto-version --edit-table`).
   - Cài bất kỳ skill nào vào workspace dự án riêng (xóa dự án là dọn sạch): `reels skills install --skill <tên-skill> --workspace <dir>`.
 
 ---
@@ -124,7 +138,7 @@ reels marketing-kit scaffold san-pham-ads --topic "Combo Cà Phê Sáng" --out .
 
 # Xuất thẳng timeline.json / storyboard.json sang dự án Remotion React TSX hoặc HyperFrames HTML+GSAP
 reels remotion-bridge --plan ./work/sb/storyboard.json --out ./work/remotion-app --format remotion
-reels remotion-bridge --plan ./work/sb/storyboard.json --out ./work/hf-scene --format hyperframes
+reels remotion-bridge --plan ./work/sb/storyboard.json --out ./work/hf-scene --format hyperframes --theme glass-deck
 ```
 
 ### 3b) Ghép clip Omni/AI đã tạo sẵn thành phim 9:16 (không gọi API)

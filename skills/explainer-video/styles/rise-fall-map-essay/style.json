@@ -1,0 +1,47 @@
+{
+  "id": "rise-fall-map-essay",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "order": 74,
+  "titleEn": "Bold Flat History Character & Map",
+  "taglineEn": "Two envoys agree on a price. A flag comes down and Alaska changes color.",
+  "palette": [
+    "#F57783",
+    "#067447",
+    "#F5CD4B",
+    "#010026",
+    "#3CD96C",
+    "#F3B351",
+    "#181419",
+    "#FFF6D9",
+    "#679FA4"
+  ],
+  "duration": 24,
+  "fps": 30,
+  "bgm": "docu_drone",
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "demoTitleEn": "The Alaska Purchase",
+  "tech": [
+    "Articulated Canvas 2D characters and cutout props",
+    "Axonometric harbor and Three.js sailing curve",
+    "Projected Natural Earth coastlines and a clipped territory wipe",
+    "Hard cuts and aspect-specific camera blocking"
+  ],
+  "bestForEn": [
+    "Diplomatic history",
+    "Territorial change",
+    "Trade and political geography"
+  ],
+  "benchmarkChannel": {
+    "name": "History Scope",
+    "handle": "@HistoryScope",
+    "url": "https://www.youtube.com/@HistoryScope",
+    "subscribers": 573000,
+    "subscribersDisplay": "573K",
+    "referenceVideo": "https://www.youtube.com/watch?v=hJrYfw5dLVI",
+    "referenceTitle": "Why Is Russia Like This?"
+  }
+}

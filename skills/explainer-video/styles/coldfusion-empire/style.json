@@ -1,0 +1,48 @@
+{
+  "id": "coldfusion-empire",
+  "station": "04-documentary",
+  "stationTitleEn": "Investigations, Scams & True Crime",
+  "order": 40,
+  "titleEn": "Dark Tech Empire Documentary",
+  "taglineEn": "Follow a graphics chip from a flight simulator to the racks of an AI data center.",
+  "palette": [
+    "#07111E",
+    "#343438",
+    "#CDCDCE",
+    "#FEFEFE",
+    "#83BDD1",
+    "#FFC728",
+    "#C50035",
+    "#62330D"
+  ],
+  "bgm": "docu_drone",
+  "bestForEn": [
+    "Technology histories",
+    "Semiconductor supply chains",
+    "Business documentaries"
+  ],
+  "demoTitleEn": "NVIDIA | From Games to AI",
+  "duration": 24,
+  "fps": 30,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js projection and Canvas 2D compositing",
+    "Layered macro focus and seeded grain",
+    "Animated CRT flight simulator",
+    "Chalk trusses and parallel signal paths",
+    "Illustrated photographic plate and frosted glass"
+  ],
+  "benchmarkChannel": {
+    "name": "ColdFusion",
+    "handle": "@ColdFusion",
+    "url": "https://www.youtube.com/@ColdFusion",
+    "subscribers": 4900000,
+    "subscribersDisplay": "4.9M",
+    "referenceVideo": "https://www.youtube.com/watch?v=PptRrzYY61w",
+    "referenceTitle": "The NVIDIA Scandal Goes Deeper than You Think"
+  },
+  "darkHorses": []
+}

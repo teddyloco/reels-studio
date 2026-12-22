@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { loadConfig } from './config.mjs';
 import { ReelsStudioError, ERROR_CODES } from './errors.mjs';
 
-export const VERSION = '4.2.0';
+export const VERSION = '4.3.0';
 export const ZERO_PAYWALL = true;
 export const ZERO_WATERMARK = true;
 
@@ -55,6 +55,7 @@ const BUILTIN_MODULE_FILES = [
   '../modules/delivery-tools.mjs',
   '../modules/viral-lab.mjs',
   '../modules/omni-assemble.mjs',
+  '../modules/explainer-video.mjs',
 ];
 
 const BOOLEAN_FLAGS = new Set([

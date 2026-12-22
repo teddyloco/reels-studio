@@ -1,0 +1,33 @@
+{
+  "id": "before-after-ux-slider",
+  "order": 8,
+  "station": "01-product-launch",
+  "stationTitleEn": "Product & App Showcases",
+  "titleEn": "Before & After Split Wipe",
+  "taglineEn": "One checkout stays in register as a laser handle strips away competing controls.",
+  "palette": [
+    "#FBF9F5",
+    "#EAE5DC",
+    "#2563EB",
+    "#94A3B8",
+    "#14161C"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Checkout redesign launches",
+    "UX case studies",
+    "Conversion experiment recaps"
+  ],
+  "demoTitleEn": "The last click",
+  "tech": [
+    "Optical glass transmission",
+    "Brushed brass end fittings",
+    "Position-driven block alignment",
+    "Daylight contact shadows"
+  ],
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ]
+}

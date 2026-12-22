@@ -1,0 +1,33 @@
+{
+  "id": "api-cost-showdown",
+  "station": "03-ai-tech",
+  "stationTitleEn": "AI Workflows & Tech Reviews",
+  "order": 36,
+  "titleEn": "SaaS vs. Open-Source Cost Breakdown",
+  "taglineEn": "Break a monthly software bill into four replaceable line items.",
+  "palette": [
+    "#FBF9F5",
+    "#EAE5DC",
+    "#18181B",
+    "#0284C7",
+    "#E11D48"
+  ],
+  "bgm": "cyber_grid",
+  "bestForEn": [
+    "Software budget audits",
+    "Self-hosted stack reviews",
+    "Creator tooling comparisons"
+  ],
+  "demoTitleEn": "Tear Here · The $5,040 receipt",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Parallel brass balance linkage",
+    "Damped impact response",
+    "Refractive crystal wafer",
+    "Die-stamped pricing"
+  ]
+}

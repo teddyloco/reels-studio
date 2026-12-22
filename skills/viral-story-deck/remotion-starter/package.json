@@ -1,0 +1,24 @@
+{
+  "name": "reels-studio-story-deck",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Original 3-world Remotion 4 starter (DeskJournal, SwissPoster, GlassDeck) with 4 animated vector mascots for Reels Studio.",
+  "scripts": {
+    "dev": "remotion studio",
+    "render:desk": "remotion render DeskJournalReel out/desk-journal.mp4",
+    "render:swiss": "remotion render SwissPosterReel out/swiss-poster.mp4",
+    "render:glass": "remotion render GlassDeckReel out/glass-deck.mp4",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "crash-physics-3d",
+  "station": "06-science-3d",
+  "stationTitleEn": "How Things Work & 3D Cutaways",
+  "order": 98,
+  "titleEn": "3D Vehicle Trajectory & Impact Physics",
+  "taglineEn": "Follow a yellow coupe into a tunnel and replay the instant a glancing blow turns its nose.",
+  "palette": [
+    "#D8E233",
+    "#A8D3EA",
+    "#C4BDB7",
+    "#24272B",
+    "#5A181F",
+    "#FBF3B7",
+    "#A0E9CF"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Vehicle dynamics",
+    "Collision replays",
+    "Chase choreography"
+  ],
+  "demoTitleEn": "Glancing Blow",
+  "duration": 24,
+  "fps": 30,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js lofted car bodies",
+    "Time-parametric collision replay",
+    "World-space trajectory ribbons and contact normal"
+  ],
+  "benchmarkChannel": {
+    "name": "Need1228",
+    "handle": "@need1228",
+    "url": "https://www.youtube.com/@need1228",
+    "subscribers": 20300,
+    "subscribersDisplay": "20K",
+    "referenceVideo": "https://www.youtube.com/watch?v=hNzQ1G3bZI0",
+    "referenceTitle": "Blender Short Police Chase Animation (4K)"
+  }
+}

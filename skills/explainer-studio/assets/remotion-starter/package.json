@@ -1,0 +1,27 @@
+{
+  "name": "reels-studio-explainer-starter",
+  "version": "2.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "render": "remotion render src/index.ts ExplainerVideo output/final.mp4 --codec=h264 --crf=18 --audio-bitrate=192k",
+    "render:vertical": "remotion render src/index.ts ExplainerVertical output/final_9x16.mp4 --codec=h264 --crf=18 --audio-bitrate=192k",
+    "thumbnails": "remotion still src/index.ts ThumbnailYouTube output/thumbnail_youtube_16x9.png && remotion still src/index.ts CoverTikTok output/cover_tiktok_9x16.png"
+  },
+  "dependencies": {
+    "@remotion/captions": "4.0.539",
+    "@remotion/cli": "4.0.539",
+    "@remotion/google-fonts": "4.0.539",
+    "@remotion/transitions": "4.0.539",
+    "katex": "0.19.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.539"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "typescript": "5.9.3"
+  }
+}

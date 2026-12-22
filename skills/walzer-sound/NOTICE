@@ -1,0 +1,5 @@
+Walzer Sound Skill for Reels Studio (AgentSea)
+Vendored from https://github.com/DominikScholz/walzer (docs/API.md, docs/SOUND-DESIGN.md, examples/*-neon.music.js, LICENSE)
+Copyright (c) 2026 Dominik Scholz. License: MIT (see LICENSE).
+Third-party sounds referenced by Walzer keep their own licenses: uzu-drumkit (Unlicense), VCSL (CC0), Sonic Pi/Freesound (CC0), f-r-a-g-i-l-e vocal chops (CC0), FluidR3/webaudiofontdata (MIT).
+Opt-in packs Dirt-Samples and tidal-drum-machines have NO verified license: never load them for songs or exports we ship.

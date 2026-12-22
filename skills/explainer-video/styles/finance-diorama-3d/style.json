@@ -1,0 +1,45 @@
+{
+  "id": "finance-diorama-3d",
+  "order": 78,
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "titleEn": "Stylized Finance History Diorama",
+  "taglineEn": "Follow a bank receipt from a moonlit deal to a boardroom reckoning in Bombay.",
+  "demoTitleEn": "Bombay, 1992 · The Bank Receipt",
+  "palette": [
+    "#19191F",
+    "#1C2335",
+    "#614136",
+    "#AB7954",
+    "#F9F2D9",
+    "#45635D",
+    "#C95356"
+  ],
+  "bestForEn": [
+    "Stock market history",
+    "Banking investigations",
+    "Financial biographies"
+  ],
+  "tech": [
+    "Multiplane cel animation",
+    "Three.js perspective projection",
+    "Engraved securities",
+    "Practical lighting"
+  ],
+  "duration": 24,
+  "fps": 30,
+  "bgm": "editorial_pulse",
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "benchmarkChannel": {
+    "name": "DOK.io",
+    "handle": "@DOK_io",
+    "url": "https://www.youtube.com/@DOK_io",
+    "subscribers": 9740,
+    "subscribersDisplay": "10K",
+    "referenceVideo": "https://www.youtube.com/watch?v=zay8CuiBUQ8",
+    "referenceTitle": "The Story Behind India's Biggest Stock Market Scam | Scam 1992 Explain | 2D Animation"
+  }
+}

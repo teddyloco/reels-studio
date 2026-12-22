@@ -1,0 +1,44 @@
+{
+  "id": "naval-convoy-chart",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "order": 68,
+  "titleEn": "Naval Convoy Chart",
+  "taglineEn": "Follow a convoy from a banked aerial view to the pencil line on a wartime chart.",
+  "palette": [
+    "#121725",
+    "#454F65",
+    "#B6B9C2",
+    "#F4EDDA",
+    "#AB3026",
+    "#EBA755"
+  ],
+  "bgm": "docu_drone",
+  "bestForEn": [
+    "Naval history documentaries",
+    "Merchant shipping and convoy routes",
+    "Maritime loss timelines"
+  ],
+  "demoTitleEn": "HI-71 in the Luzon Strait",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js airframe projection",
+    "Procedural ocean and storm clouds",
+    "Engraved route chart",
+    "Time-sampled wakes"
+  ],
+  "benchmarkChannel": {
+    "name": "House of History",
+    "handle": "@HoH",
+    "url": "https://www.youtube.com/@HoH",
+    "subscribers": 367000,
+    "subscribersDisplay": "367K",
+    "referenceVideo": "https://www.youtube.com/watch?v=YzrJS9RAVPM",
+    "referenceTitle": "Japan's Disastrous Convoy Hi-71: 1944"
+  },
+  "darkHorses": []
+}

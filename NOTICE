@@ -61,6 +61,14 @@ BUNDLED OPEN-SOURCE COMPONENTS (MIT / BSD-3-Clause / Apache-2.0)
     Copyright (c) 2026 Teddy100x / AgentSea Labs
     License: MIT (see skills/threejs-3d-director/LICENSE and MIT License Text below)
 
+12. Explainer Video Skill Pack (skills/explainer-video/)
+    Upstream: https://github.com/doorlessai/explainer-video
+    Copyright (c) 2026 Crazy Mei (@CrazyKaomei / github.com/kaomei)
+    License: MIT (see skills/explainer-video/LICENSE and MIT License Text below)
+    Cleaned vendored subset: 132 styles (STYLE.md, style.json, demo/index.html), core/runtime,
+    references, plus Three.js r170 ES module + examples/jsm vendored at
+    skills/explainer-video/vendor/three/ (Copyright 2010-2024 Three.js Authors, MIT).
+
 -------------------------------------------------------------------------------
 MIT License Text (Applies to Reels Studio, Three.js, Rough.js, Director 3D,
 Papercraft, Canvas Video Animate, Motion Skills Video Pack, Three.js 3D
@@ -200,3 +208,16 @@ limitations under the License.
 Full Apache-2.0 text: skills/nano-banana-parallax/LICENSE
 (Same Apache License 2.0 terms apply to bundled Google LLC skills:
  skills/gemini-omni-flash-api/, skills/genie-4-live-world/, and skills/remotion/.)
+
+-------------------------------------------------------------------------------
+Mali Font Software — SIL Open Font License, Version 1.1
+-------------------------------------------------------------------------------
+
+Copyright 2018 The Mali Project Authors (https://github.com/cadsondemak/Mali)
+
+The bundled handwriting font `Mali-Medium.ttf` and its derived stroke outline
+dataset `stroke-glyphs-vn.json` in
+`skills/explainer-studio/assets/remotion-starter/public/fonts/` are licensed
+under the SIL Open Font License, Version 1.1 (not the MIT License).
+Full SIL OFL-1.1 text:
+  skills/explainer-studio/assets/remotion-starter/public/fonts/OFL.txt

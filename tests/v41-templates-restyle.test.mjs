@@ -101,7 +101,7 @@ after(() => {
 
 describe('Reels Studio v4.1 — 25 Executable MIT Templates & Multi-Style Restyle Engine', () => {
   test('1. TEMPLATE_CATALOG exposes all 25 templates (13 core + 12 new) with zero CJK & backward compatibility', () => {
-    assert.equal(TEMPLATE_CATALOG.length, 25);
+    assert.equal(TEMPLATE_CATALOG.length, 28);
 
     const srcContent = fs.readFileSync(TEMPLATES_SRC_PATH, 'utf8');
     assert.equal(CJK_REGEX.test(srcContent), false, 'templates.mjs must contain zero CJK characters');
@@ -198,8 +198,8 @@ describe('Reels Studio v4.1 — 25 Executable MIT Templates & Multi-Style Restyl
     const allRes = runCli(['template', 'ls', '--json']);
     assert.equal(allRes.status, 0, allRes.stderr);
     assert.equal(allRes.json.ok, true);
-    assert.equal(allRes.json.count, 25);
-    assert.equal(allRes.json.total, 25);
+    assert.equal(allRes.json.count, 28);
+    assert.equal(allRes.json.total, 28);
 
     // Filter by category
     const adsRes = await SHARED_KERNEL.runCommand('template', ['ls'], { category: 'ads' });

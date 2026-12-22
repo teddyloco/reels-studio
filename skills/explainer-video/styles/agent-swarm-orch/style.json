@@ -1,0 +1,32 @@
+{
+  "id": "agent-swarm-orch",
+  "station": "03-ai-tech",
+  "stationTitleEn": "AI Workflows & Tech Reviews",
+  "order": 22,
+  "titleEn": "Multi-Agent Topology",
+  "taglineEn": "Central orchestrator fanning tasks across six live sandbox panes with self-healing QA feedback.",
+  "palette": [
+    "#0F1117",
+    "#1B1F2A",
+    "#F59E0B",
+    "#38BDF8",
+    "#F8FAFC"
+  ],
+  "bgm": "cyber_grid",
+  "bestForEn": [
+    "Multi-agent framework, SDK & orchestrator launches",
+    "Autonomous coding, shader & QA pipeline demos",
+    "AI architecture & parallel workflow explainers"
+  ],
+  "demoTitleEn": "Build Full SaaS Launch Video — 6-Agent Swarm Live",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "180 instanced polyhedra",
+    "Geodesic face centroids",
+    "Emissive conductor and physical rim light"
+  ]
+}

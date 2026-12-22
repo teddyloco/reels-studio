@@ -1437,6 +1437,62 @@
       .quick-cards-grid { grid-template-columns: 1fr; }
     }
 
+    .app-shell.quick-view { grid-template-columns:minmax(0,1fr); font-family:-apple-system,BlinkMacSystemFont,'Be Vietnam Pro',system-ui,sans-serif; }
+    .quick-view :is(.sidebar,.topbar-left,#gates,#btn-quick-review,#unified-status-bar,#env-fix-card),
+    .quick-view #screen-overview > :not(.creator), .app-shell:not(.quick-view) .creator,
+    .app-shell:not(.quick-view) .cr-brand, .app-shell:not(.quick-view) #cr-library { display:none !important; }
+    .quick-view .topbar { padding:0 max(24px,calc((100% - 960px)/2)); }
+    .quick-view .screen-host { max-width:1016px; padding-top:clamp(20px,5vh,56px); }
+    .quick-view .topbar-right { gap:6px; }
+    .quick-view .topbar .btn { font:500 13px -apple-system,BlinkMacSystemFont,system-ui,sans-serif; box-shadow:none; }
+    .cr-brand { display:flex; align-items:center; gap:9px; font-weight:650; font-size:16px; letter-spacing:-.03em; }
+    .cr-brand svg { background:#1f6f3d; border-radius:8px; }
+    .creator { display:grid; grid-template-columns:minmax(0,1fr) minmax(245px,35%); border:1px solid var(--border); border-radius:18px; background:var(--surface); overflow:hidden; box-shadow:0 6px 24px #112f2010; }
+    .creator .cr-setup { font-size:12px; color:var(--muted); line-height:1.55; overflow-wrap:anywhere; margin-top:5px; }
+    .creator summary { cursor:pointer; font-weight:600; }
+    @media(max-width:680px) {
+      .quick-view .topbar { padding:0 12px; }
+      .quick-view #btn-theme, .app-shell:not(.quick-view) .crumb, .app-shell:not(.quick-view) #btn-quick-review { display:none; }
+      .quick-view .topbar .btn { padding:0 8px; min-height:44px; }
+      .quick-view .cr-brand { font-size:14px; gap:5px; }
+    }
+    .creator [hidden] { display:none !important; }
+    .creator form { min-width:0; padding:clamp(16px,2.4vw,32px); }
+    .creator fieldset { margin:0; padding:0; border:none; min-width:0; }
+    .creator h2 { font-size:clamp(21px,2vw,27px); letter-spacing:-.035em; line-height:1.25; }
+    .creator .cr-row { display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0; }
+    .creator .cr-label { display:block; margin:17px 0 8px; font-size:14px; font-weight:600; }
+    .creator .cr-note { font-size:12px; line-height:1.55; color:var(--muted); overflow-wrap:anywhere; }
+    .creator .cr-mode { display:flex; margin:16px 0 8px; padding:4px; border-radius:10px; background:var(--muted-bg); }
+    .creator .cr-mode label { flex:1; min-width:0; text-align:center; }
+    .creator input[type=radio] { position:absolute; width:1px; height:1px; opacity:0; }
+    .creator .cr-mode span { display:grid; place-items:center; padding:6px; min-height:38px; color:var(--muted); font-size:13px; font-weight:600; border-radius:7px; cursor:pointer; }
+    .creator .cr-mode input:checked + span { color:var(--foreground); background:var(--surface); box-shadow:var(--shadow-sm); }
+    .creator input:focus-visible + span { outline:3px solid var(--primary); outline-offset:2px; }
+    .creator textarea, .creator select { width:100%; min-width:0; padding:11px 12px; border:1px solid var(--border-strong); border-radius:9px; font:inherit; font-size:14px; color:var(--foreground); background:var(--surface); }
+    .creator textarea { resize:vertical; min-height:95px; line-height:1.55; display:block; }
+    .creator select { height:44px; flex:1; text-overflow:ellipsis; }
+    .creator .cr-styles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .creator .cr-styles span { display:block; position:relative; cursor:pointer; border-radius:10px; border:2px solid var(--border); overflow:hidden; text-align:center; font-size:13px; font-weight:600; padding-bottom:8px; }
+    .creator .cr-styles img { width:100%; aspect-ratio:1.72; object-fit:cover; display:block; margin-bottom:7px; }
+    .creator .cr-styles input:checked + span { border-color:#23834b; background:var(--success-soft); color:var(--success-soft-fg); }
+    .creator .cr-styles input:checked + span:after { content:'✓'; position:absolute; top:6px; right:6px; border-radius:50%; background:#1f6f3d; color:white; width:22px; line-height:22px; }
+    .creator .btn { min-height:44px; font-family:inherit; }
+    .creator .cr-primary { background:#1f6f3d; border:0; color:white; border-radius:9px; font-size:15px; font-weight:600; width:100%; margin-top:18px; }
+    .creator .cr-primary:hover:not(:disabled) { background:#15532f; }
+    .creator .cr-stage { background:#101a15; color:#f4f4ef; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:22px; min-width:0; }
+    .creator .cr-frame { width:min(100%,245px); aspect-ratio:9/16; position:relative; overflow:hidden; border-radius:13px; background:#24382d; }
+    .creator .cr-frame > img, .creator video { display:block; width:100%; height:100%; object-fit:cover; }
+    .creator .cr-overlay { position:absolute; inset:0; display:grid; place-items:center; padding:20px; background:#0007; text-align:center; color:white; font-size:18px; font-weight:650; overflow-wrap:anywhere; }
+    .creator .cr-detail { font:12px var(--mono-font); color:#c0d3c6; }
+    .creator progress, .creator audio { width:100%; margin-top:12px; accent-color:#23834b; }
+    .creator progress { height:7px; display:block; }
+    #cr-status:not(:empty) { margin-top:9px; }
+    #cr-status[data-error=true] { color:var(--danger); }
+    #cr-save { width:min(100%,245px); text-decoration:none; color:#101a15; background:#a8ff3e; border:0; font-weight:650; }
+    @media(max-width:760px) { .creator { grid-template-columns:1fr; } .creator .cr-frame { width:min(100%,204px); } }
+    @media(max-width:520px) { .creator .cr-styles { gap:6px; } .creator .cr-styles span { font-size:11px; } .creator .cr-mode span { min-height:44px; } .creator textarea, .creator select { font-size:16px; } }
+
     .mobile-menu-btn { display: none; }
 
     /* Responsive Breakpoints */
@@ -1467,10 +1523,20 @@
       .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
       .track-row { grid-template-columns: 74px minmax(0, 1fr); }
     }
+    #studio-shortcuts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-bottom:18px; }
+    #studio-shortcuts button { min-height:42px; padding:5px; border:1px solid var(--border); border-radius:10px; font-weight:600; cursor:pointer; }
+    #studio-shortcuts button:is(:hover,[aria-current]) { background:#1f6f3d; color:white; }
+    #sound-form, #sound-form label { display:grid; gap:8px; min-width:0; }
+    #sound-form { margin:16px 0; gap:14px; grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)); align-items:end; }
+    #screen-sound :is(input,select,audio,iframe,video) { width:100%; min-width:0; }
+    #screen-sound iframe { height:70vh; border:1px solid var(--border); border-radius:12px; }
+    #screen-sound video { max-height:55vh; background:black; }
+    #screen-sound p { margin:10px 0; overflow-wrap:anywhere; }
+    @media(max-width:560px) { #studio-shortcuts { grid-template-columns:1fr 1fr; } }
   </style>
 </head>
 <body>
-  <div id="app-shell" class="app-shell">
+  <div id="app-shell" class="app-shell quick-view">
     <!-- ===== LEFT WORKSTATION SIDEBAR ===== -->
     <aside id="sidebar" class="sidebar" aria-label="Điều hướng xưởng">
       <div class="sidebar-head">
@@ -1605,6 +1671,7 @@
     <!-- ===== RIGHT WORKSPACE COLUMN ===== -->
     <div class="main-col">
       <header class="topbar" data-testid="studio-gate-bar">
+        <div class="cr-brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M10 8.5 20 14l-10 5.5Z" fill="#d1ff92"/><path d="M6 7v14" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>Reels Studio</div>
         <div class="topbar-left">
           <button id="btn-mobile-nav" type="button" class="btn btn-ghost btn-icon mobile-menu-btn" aria-label="Mở menu">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -1617,6 +1684,8 @@
         </div>
 
         <div class="topbar-right">
+          <button id="cr-library" type="button" class="btn btn-ghost btn-sm" data-jump="library">Thư viện</button>
+          <button id="cr-workspace" type="button" class="btn btn-sm">Nâng cao</button>
           <div id="gates" class="gates-strip">
             <span class="gate-pill"><span class="gate-dot"></span>Đang nạp</span>
           </div>
@@ -1628,6 +1697,12 @@
       </header>
 
       <main class="screen-host">
+        <nav id="studio-shortcuts" aria-label="Công cụ nhanh">
+          <button data-jump="review">Chỉnh sửa</button>
+          <button data-jump="concepts">Mẫu video</button>
+          <button id="quick-ai" aria-current="page">Video AI</button>
+          <button data-jump="sound">Âm thanh</button>
+        </nav>
         <div id="status-banner" class="state-banner">Đang kết nối cục bộ tới Reels Studio Engine...</div>
 
         <!-- ===== v4.0 Unified Status Bar (reels.db + Hardware + Cancel) ===== -->
@@ -1662,6 +1737,39 @@
 
         <!-- ==================== 1. TỔNG QUAN ==================== -->
         <section id="screen-overview" class="screen">
+          <section class="creator" aria-labelledby="cr-title">
+            <form id="cr-form">
+              <h2 id="cr-title">Tạo video dọc</h2>
+              <fieldset id="cr-fields" disabled>
+                <div class="cr-mode" role="radiogroup" aria-label="Cách dựng">
+                  <label><input type="radio" name="mode" value="ai" checked><span>AI viết và vẽ</span></label>
+                  <label><input type="radio" name="mode" value="local"><span>Đọc lời có sẵn</span></label>
+                </div>
+                <p class="cr-note" id="cr-hint"></p>
+                <details id="cr-setup" class="cr-setup" hidden><summary>Cách kết nối AI</summary><p id="cr-instructions"></p></details>
+                <div class="cr-row"><label class="cr-label" id="cr-label" for="cr-idea">Ý tưởng</label><span class="cr-note" id="cr-count">0 / 600</span></div>
+                <textarea required maxlength="600" id="cr-idea" rows="3" aria-describedby="cr-hint"></textarea>
+                <div class="cr-label" id="cr-style-label">Phong cách hình ảnh</div>
+                <div class="cr-styles" id="cr-styles" role="radiogroup" aria-labelledby="cr-style-label"></div>
+                <label class="cr-label" for="cr-voice">Giọng đọc</label>
+                <div class="cr-row"><select id="cr-voice"></select><button class="btn" id="cr-listen" type="button">Nghe thử</button></div>
+                <audio controls hidden id="cr-sample" aria-label="Đoạn đọc thử"></audio>
+                <button class="btn cr-primary" id="cr-create" type="submit">Tạo video</button>
+              </fieldset>
+              <progress id="cr-progress" hidden max="100" aria-label="Tiến độ dựng"></progress>
+              <div role="status" class="cr-note" id="cr-status">Đang tải mẫu và giọng đọc…</div>
+            </form>
+            <div class="cr-stage">
+              <span id="cr-preview-title" class="cr-detail">Hình mẫu · 9:16</span>
+              <div class="cr-frame">
+                <img id="cr-cover" alt="" hidden>
+                <div class="cr-overlay" id="cr-caption"></div>
+                <video hidden id="cr-video" playsinline controls preload="metadata" aria-label="Video đã dựng"></video>
+              </div>
+              <span class="cr-detail">720 × 1280 · 30 fps · MP4</span>
+              <a hidden class="btn" id="cr-save" download>Tải MP4</a>
+            </div>
+          </section>
           <div class="page-head">
             <div>
               <h1 id="greeting-title" class="page-title">Chào Đạo diễn</h1>
@@ -3140,6 +3248,26 @@
             </div>
           </div>
         </section>
+        <section class="screen" id="screen-sound" hidden>
+          <h2>Âm thanh · Walzer</h2>
+          <p>Chọn bản nhạc trong Walzer, bấm <strong>WAV</strong> để gửi về Studio. Nghe thử bên dưới rồi chọn video để ghép.</p>
+          <iframe id="walzer-frame" title="Soạn nhạc với Walzer" loading="lazy"></iframe>
+          <p id="sound-track" role="status">Chưa nhận bản WAV.</p>
+          <audio id="sound-preview" controls hidden></audio>
+          <form id="sound-form">
+            <label>Video trong dự án<select class="select" id="sound-video" required></select></label>
+            <label>Hoặc nhập MP4<input type="file" id="sound-import" accept="video/mp4,.mp4"></label>
+            <label>Loại âm thanh<select class="select" id="sound-mode"><option value="music">Nhạc nền</option><option value="fx">Hiệu ứng</option></select></label>
+            <label>Âm lượng (0–1)<input class="input" id="sound-gain" type="number" min="0" max="1" step="0.01" value="0.35" required></label>
+            <label>Hiệu ứng bắt đầu (giây)<input class="input" id="sound-at" type="number" min="0" step="0.01" value="0" disabled required></label>
+            <button class="btn btn-primary" id="sound-apply" disabled>Ghép vào MP4 mới</button>
+          </form>
+          <p id="sound-status" role="status"></p>
+          <div id="sound-result" hidden>
+            <video id="sound-output" controls playsinline></video>
+            <a class="btn btn-primary" id="sound-download" download>Tải MP4 mới</a>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -3174,6 +3302,7 @@
       shorts: { top: 160 / 1920, bottom: 400 / 1920, right: 150 / 1080 },
     };
     const SCREEN_TITLES = {
+      sound: 'Âm thanh',
       overview: 'Tổng quan',
       library: 'Thư viện tệp',
       review: 'Duyệt & Sửa NLE',
@@ -3296,8 +3425,26 @@
     });
 
     /* ===== Navigation & Sidebar ===== */
-    function switchScreen(id) {
+    function switchScreen(id, quick = false) {
       if (!SCREEN_TITLES[id]) return;
+      document.querySelectorAll('#studio-shortcuts button').forEach(button => {
+        if (quick ? button.id === 'quick-ai' : button.dataset.jump === id) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      });
+      const frame = document.getElementById('walzer-frame');
+      if (id === 'sound') {
+        player.pause();
+        if (!frame.hasAttribute('src')) frame.src = '/walzer/';
+      } else {
+        document.getElementById('sound-preview').pause();
+        document.getElementById('sound-output').pause();
+      }
+      document.getElementById('app-shell').classList.toggle('quick-view', quick);
+      document.getElementById('cr-workspace').textContent = quick ? 'Nâng cao' : 'Tạo video';
+      if (!quick) {
+        document.getElementById('cr-video').pause();
+        document.getElementById('cr-sample').pause();
+      } else player.pause();
       document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== 'screen-' + id; });
       document.querySelectorAll('[data-screen]').forEach((b) => {
         if (b.getAttribute('data-screen') === id) b.setAttribute('aria-current', 'page');
@@ -3314,6 +3461,7 @@
     document.querySelectorAll('[data-jump]').forEach((b) => {
       b.onclick = () => switchScreen(b.getAttribute('data-jump'));
     });
+    document.getElementById('cr-workspace').onclick = () => switchScreen('overview', !document.getElementById('app-shell').classList.contains('quick-view'));
     document.getElementById('btn-quick-review').onclick = () => switchScreen('review');
     document.getElementById('btn-collapse').onclick = () => {
       document.getElementById('app-shell').classList.toggle('is-collapsed');
@@ -3754,6 +3902,7 @@
       }
 
       // Fill file dropdowns for AutoClip VN, Podcast, Talking-Head, Livestream, Multi-Format, Zero-Token & Audio Lab
+      soundVideos(videos.map(item => item.name));
       for (const [selId, list, allowEmpty] of [
         ['v4-ac-file', videos, false],
         ['pod-file', videos, false],
@@ -5128,6 +5277,186 @@
       });
     })();
 
+    (async function setupCreator() {
+      const el = id => document.getElementById('cr-' + id);
+      const form = el('form'), fields = el('fields'), idea = el('idea'), voice = el('voice');
+      const sample = el('sample'), video = el('video'), save = el('save'), progress = el('progress');
+      const mode = () => form.elements.namedItem('mode').value;
+      const style = () => form.elements.namedItem('style').value;
+      const notify = (message, error = false) => {
+        el('status').textContent = message;
+        el('status').dataset.error = String(error);
+      };
+      const config = await fetch('/api/creator', { headers: authHeaders }).then(r => r.ok ? r.json() : null).catch(() => null);
+      if (!config) return notify('Không tải được mẫu. Mở lại Studio để kết nối.', true);
+      for (const [index, item] of config.styles.entries()) {
+        const label = document.createElement('label'), radio = document.createElement('input');
+        const span = document.createElement('span'), img = document.createElement('img');
+        radio.type = 'radio'; radio.name = 'style'; radio.value = item.id; radio.checked = index === 0;
+        img.alt = ''; img.src = '/api/creator/styles/' + encodeURIComponent(item.id);
+        span.append(img, item.name); label.append(radio, span); el('styles').append(label);
+      }
+      for (const v of config.voices) voice.add(new Option(`${v.id} · ${v.gender} ${v.region} · ${v.style}`, v.id));
+      function updateMode() {
+        const ai = mode() === 'ai';
+        el('hint').textContent = ai ? (config.ai_issue ? 'Chưa kết nối AI. Chọn “Đọc lời có sẵn” để dựng trên máy.' : 'AI viết lời và vẽ 3 cảnh từ ý tưởng của bạn. Dịch vụ có thể tính phí.') : 'Ảnh mẫu chuyển động · Mỗi dòng một cảnh, tối đa 3 dòng, 240 ký tự mỗi dòng.';
+        el('setup').hidden = !ai || !config.ai_issue;
+        el('instructions').textContent = config.ai_issue;
+        el('label').textContent = ai ? 'Ý tưởng' : 'Lời đọc';
+        idea.placeholder = ai ? 'Ví dụ: Một buổi sáng theo chân người bán cá ở bến Phú Quý.' : 'Ví dụ: Trời còn tối, chiếc thuyền đầu tiên đã cập bờ.\nTrên bến, cô bán cá bật đèn, mở chiếc cân nhỏ.';
+        el('create').disabled = ai && Boolean(config.ai_issue);
+      }
+      function updateCover() {
+        const item = config.styles.find(s => s.id === style());
+        el('cover').src = '/api/creator/styles/' + item.id;
+        el('caption').textContent = item.name;
+        el('cover').hidden = el('caption').hidden = false;
+        el('preview-title').textContent = 'Hình mẫu · 9:16';
+        video.pause(); video.hidden = save.hidden = true;
+      }
+      fields.disabled = false;
+      if (config.ai_issue) form.elements.namedItem('mode').value = 'local';
+      updateMode(); updateCover(); notify('');
+      idea.oninput = () => { idea.setCustomValidity(''); el('count').textContent = `${idea.value.length} / 600`; };
+      form.onchange = event => {
+        if (event.target.name === 'mode') updateMode();
+        if (event.target.name === 'style') updateCover();
+        if (event.target === voice) { sample.pause(); sample.hidden = true; }
+        if (event.target !== idea) notify('');
+      };
+      function track(url) {
+        return new Promise((resolve, reject) => {
+          const events = new EventSource(url);
+          events.addEventListener('job', event => {
+            const job = JSON.parse(event.data);
+            progress.value = job.progress_pct || 0;
+            notify(job.status === 'queued' ? 'Đang chờ đến lượt…' : job.summary);
+            if (['queued', 'running'].includes(job.status)) return;
+            events.close();
+            if (job.status === 'done' && job.output_file) resolve(job.output_file);
+            else reject(new Error(job.error || job.error_user || 'Không hoàn tất được tác vụ.'));
+          });
+          events.onerror = () => {
+            events.close();
+            reject(new Error('Mất kết nối tiến độ. Kiểm tra thư viện trước khi tạo lại để tránh dựng hai lần.'));
+          };
+        });
+      }
+      async function start(preview) {
+        if (fields.disabled) return;
+        if (!preview && !idea.value.trim()) {
+          idea.setCustomValidity('Nhập nội dung trước khi tạo video.'); idea.reportValidity(); return;
+        }
+        const body = preview ? { action: 'preview-voice', voice: voice.value } :
+          { action: 'create-reel', idea: idea.value, mode: mode(), style: style(), voice: voice.value };
+        fields.disabled = true; sample.pause(); video.pause();
+        progress.value = 0; progress.hidden = false; notify('Đang gửi yêu cầu…');
+        if (!preview) updateCover();
+        try {
+          const response = await fetch('/api/jobs', { method: 'POST', headers: { ...authHeaders, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.error?.message || 'Không gửi được yêu cầu.');
+          const file = await track(payload.stream_url);
+          const url = '/api/media/' + encodeURIComponent(file);
+          if (preview) {
+            sample.src = url; sample.hidden = false;
+            notify('Đã có giọng mẫu.');
+            await sample.play().catch(() => notify('Bấm phát để nghe giọng mẫu.'));
+          } else {
+            el('cover').hidden = el('caption').hidden = true;
+            el('preview-title').textContent = 'Video vừa dựng · 9:16';
+            video.src = save.href = url; save.download = file;
+            soundVideos([], file);
+            video.hidden = save.hidden = false;
+            notify('Đã lưu video vào thư viện.');
+            if (window.matchMedia('(max-width:760px)').matches) video.scrollIntoView({ block: 'center' });
+            loadState();
+          }
+        } catch (error) { notify(error.message, true); }
+        finally { fields.disabled = false; progress.hidden = true; }
+      }
+      el('listen').onclick = () => start(true);
+      form.onsubmit = event => { event.preventDefault(); start(false); };
+    })();
+
+    document.getElementById('quick-ai').onclick = () => switchScreen('overview', true);
+    const sound = key => document.getElementById('sound-' + key);
+    function soundVideos(names, chosen) {
+      const select = sound('video');
+      const selected = chosen || select.value;
+      const files = new Set([selected, ...names, ...Array.from(select.options, opt => opt.value)].filter(name => /\.mp4$/i.test(name)));
+      select.replaceChildren(...Array.from(files, name => new Option(name, name)));
+      if (!files.size) select.add(new Option('Nhập MP4 để bắt đầu', ''));
+    }
+    (() => {
+      const frame = document.getElementById('walzer-frame');
+      const preview = sound('preview'), status = sound('status');
+      let wav, busy = false;
+      function update() {
+        sound('apply').disabled = busy || !wav;
+        sound('import').disabled = busy;
+        sound('at').disabled = sound('mode').value === 'music';
+      }
+      sound('mode').onchange = update;
+      window.addEventListener('message', event => {
+        if (event.origin !== location.origin || event.source !== frame.contentWindow || event.data?.type !== 'walzer-wav') return;
+        const { bytes, name } = event.data;
+        if (!(bytes instanceof ArrayBuffer) || bytes.byteLength < 44) return;
+        const header = new DataView(bytes);
+        if (header.getUint32(0) !== 0x52494646 || header.getUint32(8) !== 0x57415645) return;
+        wav = new Blob([bytes], { type: 'audio/wav' });
+        if (preview.src) URL.revokeObjectURL(preview.src);
+        preview.src = URL.createObjectURL(wav);
+        preview.hidden = false;
+        sound('track').textContent = 'Nghe thử: ' + (typeof name === 'string' ? name : 'Walzer.wav');
+        update();
+        if (!sound('form').closest('.screen').hidden) preview.scrollIntoView({ block: 'center' });
+      });
+      async function send(path, body, importing) {
+        if (busy) return;
+        busy = true;
+        update();
+        status.textContent = importing ? 'Đang nhập MP4…' : 'Đang ghép âm thanh…';
+        sound('output').pause();
+        sound('result').hidden = true;
+        try {
+          const response = await fetch('/api/sound/' + path, {
+            method: 'POST', body, headers: { ...authHeaders, 'Content-Type': importing ? 'video/mp4' : 'audio/wav' }
+          });
+          const data = await response.json();
+          if (!response.ok || !data.ok || !data.file) throw new Error(data.error?.message || 'Không xử lý được tệp.');
+          if (importing) {
+            soundVideos([], data.file);
+            status.textContent = 'Đã chọn ' + data.file;
+          } else {
+            sound('output').src = sound('download').href = mediaUrl(data.file);
+            sound('download').download = data.file.split('/').pop();
+            sound('result').hidden = false;
+            status.textContent = 'Đã lưu bản mới: ' + data.file;
+            sound('result').scrollIntoView({ block: 'nearest' });
+          }
+          loadState();
+        } catch (error) {
+          status.textContent = 'Không thể hoàn tất: ' + error.message;
+        } finally {
+          busy = false;
+          update();
+        }
+      }
+      sound('import').onchange = event => {
+        const file = event.target.files[0];
+        event.target.value = '';
+        if (file) send('import', file, true);
+      };
+      sound('form').onsubmit = event => {
+        event.preventDefault();
+        if (!wav || busy) return;
+        preview.pause();
+        const mode = sound('mode').value;
+        const params = new URLSearchParams({ video: sound('video').value, mode, gain: sound('gain').value, at: mode === 'music' ? '0' : sound('at').value });
+        send('mix?' + params, wav, false);
+      };
+    })();
     /* ===== Boot ===== */
     loadState();
     loadInfo();

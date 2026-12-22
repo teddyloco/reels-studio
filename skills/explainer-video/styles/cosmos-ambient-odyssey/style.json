@@ -1,0 +1,43 @@
+{
+  "id": "cosmos-ambient-odyssey",
+  "station": "06-science-3d",
+  "stationTitleEn": "How Things Work & 3D Cutaways",
+  "order": 113,
+  "titleEn": "Ambient Cosmos Odyssey",
+  "taglineEn": "Drift through a spiral galaxy, follow filaments around a void and pull back to the horizon of visible space.",
+  "palette": [
+    "#02040C",
+    "#235796",
+    "#91DFFF",
+    "#856ACD",
+    "#FE948E",
+    "#FFF6E9"
+  ],
+  "bgm": "editorial_pulse",
+  "demoTitleEn": "Beyond the Observable Universe",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js perspective camera",
+    "Seeded 3D particle fields",
+    "Canvas 2D additive star sprites",
+    "Procedural nebulae"
+  ],
+  "bestForEn": [
+    "Narrated astronomy documentaries",
+    "Cosmic distance comparisons",
+    "Large-scale structure flythroughs"
+  ],
+  "benchmarkChannel": {
+    "name": "SEA",
+    "handle": "@SEA",
+    "url": "https://www.youtube.com/@SEA",
+    "subscribers": 783000,
+    "subscribersDisplay": "783K",
+    "referenceVideo": "https://www.youtube.com/watch?v=mty0srmLhTk",
+    "referenceTitle": "Beyond the Observable Universe"
+  }
+}

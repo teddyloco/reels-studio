@@ -1,0 +1,44 @@
+{
+  "id": "structural-load-sketch",
+  "station": "06-science-3d",
+  "stationTitleEn": "How Things Work & 3D Cutaways",
+  "order": 107,
+  "titleEn": "Structural Load Sketches",
+  "taglineEn": "Trace a load through a concrete section with force arrows, bending diagrams and a rotating cutaway.",
+  "palette": [
+    "#0B4067",
+    "#1C618D",
+    "#A6592E",
+    "#D3D6D8",
+    "#FF493C",
+    "#FFE451",
+    "#79F591"
+  ],
+  "bgm": "editorial_pulse",
+  "demoTitleEn": "What Keeps a Retaining Wall Upright?",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js orthographic projection",
+    "Canvas 2D section drafting",
+    "Seeded soil and aggregate",
+    "Shear and moment diagrams"
+  ],
+  "bestForEn": [
+    "Civil engineering lectures",
+    "Structural mechanics exam review",
+    "Foundation and retaining wall cutaways"
+  ],
+  "benchmarkChannel": {
+    "name": "Structures Explained",
+    "handle": "@StructuresExplained",
+    "url": "https://www.youtube.com/@StructuresExplained",
+    "subscribers": 45800,
+    "subscribersDisplay": "46K",
+    "referenceVideo": "https://www.youtube.com/watch?v=UummY_mo85Y",
+    "referenceTitle": "Retaining Walls Explained | Types, Forces, Failure and Reinforcement"
+  }
+}

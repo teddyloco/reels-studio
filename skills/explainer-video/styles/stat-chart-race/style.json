@@ -1,0 +1,44 @@
+{
+  "id": "stat-chart-race",
+  "station": "03-ai-tech",
+  "stationTitleEn": "AI Workflows & Tech Reviews",
+  "order": 30,
+  "titleEn": "Animated Bar Chart Race",
+  "taglineEn": "Follow ten colorful bars through a thousand years of changing ranks.",
+  "palette": [
+    "#FFFFFF",
+    "#131D32",
+    "#40B6B3",
+    "#F47358",
+    "#DA407C",
+    "#265AF1",
+    "#FFB734"
+  ],
+  "bgm": "cyber_grid",
+  "demoTitleEn": "How Do People Die? A Simulated Race, 1000–2026",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Canvas 2D bar race",
+    "Three.js orthographic projection",
+    "Procedural pictograms",
+    "Stacked area timeline"
+  ],
+  "bestForEn": [
+    "Long-run rankings",
+    "Technology adoption by category",
+    "Market share shifts"
+  ],
+  "benchmarkChannel": {
+    "name": "Data Is Beautiful",
+    "handle": "@DataIsBeautifulOfficial",
+    "url": "https://www.youtube.com/@DataIsBeautifulOfficial",
+    "subscribers": 1410000,
+    "subscribersDisplay": "1.41M",
+    "referenceVideo": "https://www.youtube.com/watch?v=RKbb-BnbRTI",
+    "referenceTitle": "What Kills Us? Data from 1000 AD to 2026"
+  }
+}

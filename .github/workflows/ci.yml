@@ -16,8 +16,29 @@ concurrency:
 jobs:
   # Portable GitHub-hosted runner (ubuntu-latest) keeps the MIT repository
   # fork-safe and free of private/self-hosted infrastructure coupling.
+  node-tests:
+    name: Node tests ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install media & browser tools
+        run: bash scripts/cloud-setup.sh
+      - name: Run test shard
+        run: node --test --test-concurrency=1 --test-shard=${{ matrix.shard }}/4 tests/*.test.mjs
+
   verify:
-    name: Full 19-Suite Node 22 + FFmpeg + Playwright + Python + Security
+    name: Doctor + Python + Security + Pack
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -34,32 +55,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install system media & browser dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            ffmpeg \
-            librsvg2-bin \
-            fonts-dejavu-core \
-            fonts-noto-core \
-            libgl1-mesa-dri \
-            libegl1 \
-            libgles2
-          ffmpeg -version | head -n 1
-          rsvg-convert --version
-
-      - name: Install Python test & headless Chromium runtime
-        run: |
-          python3 -m pip install --quiet pytest pillow numpy playwright
-          python3 -m playwright install chromium --with-deps
+      - name: Install media & browser tools
+        run: bash scripts/cloud-setup.sh
 
       - name: Doctor & Secret Scan
         run: |
           node bin/reels-studio.mjs doctor --json
           node bin/reels-studio.mjs secret-scan . --fail-on-hit --json
-
-      - name: Run Full 19-Suite Node.js Test Matrix (npm test)
-        run: npm test
 
       - name: Run Python Unit & BDD Acceptance Tests
         run: |

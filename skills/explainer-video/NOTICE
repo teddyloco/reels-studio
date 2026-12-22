@@ -1,0 +1,20 @@
+Explainer Video Skill Pack for Reels Studio (AgentSea)
+Vendored and cleaned from https://github.com/doorlessai/explainer-video (v4.0.0, MIT)
+Copyright (c) 2026 Crazy Mei (@CrazyKaomei / github.com/kaomei). License: MIT (see LICENSE).
+
+Bundled subset: skills/explainer-video/SKILL.md, references/, core/runtime/,
+styles/<id>/{STYLE.md,style.json,demo/index.html}, styles/INDEX.md.
+
+Bundled Three.js r170 (vendor/three/three.module.min.js) and three r170 examples/jsm
+(RoundedBoxGeometry, RoomEnvironment, MarchingCubes, BufferGeometryUtils):
+Copyright 2010-2024 Three.js Authors. License: MIT (see repo root NOTICE).
+
+Cleaning changes (2026-12-20):
+- Removed *Zh metadata fields and CJK text from styles and references.
+- Removed third-party promotional/affiliate links (OpenSpeaker, Renoise AI, UTM tracking) and the OpenSpeaker TTS adapter.
+- Dropped upstream CLI/MCP/render/audio helpers that require npm playwright-core or numpy/scipy; rendering uses Reels Studio `motion-render`.
+- Rewrote SKILL.md and adapted references to Reels Studio tools.
+- Patched core/runtime/stage.js to expose window.seek(t) for deterministic `reels motion-render` capture.
+- Rewrote demo import maps and runtime imports from the npm three path to /vendor/three/.
+
+Upstream MIT copyright and permission notice are preserved in LICENSE.

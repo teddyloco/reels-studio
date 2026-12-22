@@ -1,0 +1,46 @@
+{
+  "id": "realdata-3d-columns",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "order": 80,
+  "titleEn": "3D Monument Scale Comparison",
+  "taglineEn": "Travel along a waterfront line of statues, then read their heights on flag-topped towers above the clouds.",
+  "palette": [
+    "#DDF9FA",
+    "#899FB2",
+    "#384F77",
+    "#10151D",
+    "#FFFFFF",
+    "#F9D525",
+    "#DD8D32",
+    "#68A997"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Monument heights",
+    "International rankings",
+    "Comparisons of scale"
+  ],
+  "demoTitleEn": "World’s Tallest Statues",
+  "duration": 24,
+  "fps": 30,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js",
+    "Procedural sculpture",
+    "Perspective tracking shots",
+    "Projected metric placards"
+  ],
+  "benchmarkChannel": {
+    "name": "Real Data Comparison",
+    "handle": "@RealDatacomparison",
+    "url": "https://www.youtube.com/@RealDatacomparison",
+    "subscribers": 529000,
+    "subscribersDisplay": "529K",
+    "referenceVideo": "https://www.youtube.com/watch?v=YEPJDkZRdJU",
+    "referenceTitle": "◄ Tallest statue size comparison ► 3d animation"
+  }
+}

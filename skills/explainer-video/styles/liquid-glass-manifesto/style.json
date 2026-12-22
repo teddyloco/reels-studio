@@ -1,0 +1,35 @@
+{
+  "id": "liquid-glass-manifesto",
+  "station": "08-creative-brand",
+  "stationTitleEn": "Cinematic Essays & Visual Craft",
+  "order": 130,
+  "titleEn": "Liquid Glass & Serif Manifesto",
+  "taglineEn": "Three turning optics bring a suspended pair of crimson and cobalt spheres into and out of focus.",
+  "palette": [
+    "#FBF9F5",
+    "#14161C",
+    "#E11D48",
+    "#93C5FD",
+    "#5A5E6B"
+  ],
+  "bgm": "minimal_pad",
+  "bestForEn": [
+    "Design manifestos",
+    "Luxury object reveals",
+    "Material studies"
+  ],
+  "demoTitleEn": "Clarity · An Optical Mobile",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js ACESFilmic tone mapping",
+    "PCFSoftShadowMap soft shadows",
+    "Physical World · gallery-daylight",
+    "Lathed transmission optics"
+  ],
+  "featured": true,
+  "featuredRank": 11
+}

@@ -1,0 +1,42 @@
+{
+  "id": "billion-dark-cinema",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "order": 63,
+  "titleEn": "Dark Minimalist Wealth Essay",
+  "taglineEn": "A gold pawn advances, sand falls and a staircase climbs out of black marble.",
+  "palette": [
+    "#08090B",
+    "#222329",
+    "#895024",
+    "#E7B665",
+    "#FFF3D9"
+  ],
+  "bgm": "docu_drone",
+  "demoTitleEn": "Quiet Discipline: The Silent Wealth Curve",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js turned brass and fluted obsidian",
+    "Procedural studio reflections and grazing light",
+    "Animated glass and granular sand",
+    "Perspective camera shifts and registered serif titles"
+  ],
+  "bestForEn": [
+    "Short essays on saving and patience",
+    "Visual explanations of compound growth",
+    "Motivational stories about everyday habits"
+  ],
+  "benchmarkChannel": {
+    "name": "Billion Inspire",
+    "handle": "@billioninspire",
+    "url": "https://www.youtube.com/@billioninspire",
+    "subscribers": 150000,
+    "subscribersDisplay": "150K",
+    "referenceVideo": "https://www.youtube.com/@billioninspire",
+    "referenceTitle": "Dark Monolith Philosophy Essays"
+  }
+}

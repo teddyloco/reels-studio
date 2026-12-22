@@ -1,0 +1,6 @@
+// MIT License — Reels Studio Explainer Starter
+import { Config } from '@remotion/cli/config';
+
+Config.setVideoImageFormat('jpeg');
+Config.setOverwriteOutput(true);
+Config.setDelayRenderTimeoutInMilliseconds(60000);

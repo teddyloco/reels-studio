@@ -1,0 +1,35 @@
+{
+  "id": "macbook-3d-showcase",
+  "station": "01-product-launch",
+  "stationTitleEn": "Product & App Showcases",
+  "order": 1,
+  "titleEn": "Titanium Laptop Reveal",
+  "taglineEn": "A hinged notebook opens on a porcelain turntable. Its live blue display carries the camera into a personalized repository launch.",
+  "palette": [
+    "#FBF9F5",
+    "#D4D4D8",
+    "#18181B",
+    "#2563EB",
+    "#52525B"
+  ],
+  "bgm": "minimal_pad",
+  "bestForEn": [
+    "SaaS & developer tool launches",
+    "Product Hunt & X announcement videos",
+    "AI desktop app walkthroughs"
+  ],
+  "demoTitleEn": "Titanium Laptop · Daylight Studio",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js ACESFilmic tone mapping",
+    "PCFSoftShadowMap soft shadows",
+    "Physical World · gallery-daylight",
+    "Live 2304 × 1404 CanvasTexture"
+  ],
+  "featured": true,
+  "featuredRank": 12
+}

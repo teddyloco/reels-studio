@@ -1,0 +1,43 @@
+{
+  "id": "geo-puzzle-diagram",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "order": 72,
+  "titleEn": "Geography Puzzles",
+  "taglineEn": "Spot the difference between two maps, then follow a boat and a grain of silt to the answer.",
+  "palette": [
+    "#E4CBA9",
+    "#4866A4",
+    "#548479",
+    "#FFDA16",
+    "#151419",
+    "#DA4328"
+  ],
+  "bgm": "docu_drone",
+  "demoTitleEn": "How Did an Ancient Port End Up Inland?",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Canvas 2D relief shading",
+    "Matched coastline maps",
+    "Three.js orthographic cutaway",
+    "Animated trade routes"
+  ],
+  "bestForEn": [
+    "Ancient coastlines and lost ports",
+    "Landlocked countries and trade routes",
+    "Geography quizzes with before-and-after maps"
+  ],
+  "benchmarkChannel": {
+    "name": "KhAnubis",
+    "handle": "@KhAnubis",
+    "url": "https://www.youtube.com/@KhAnubis",
+    "subscribers": 312000,
+    "subscribersDisplay": "312K",
+    "referenceVideo": "https://www.youtube.com/watch?v=sQ0R-fcjM10",
+    "referenceTitle": "What Did the World Look Like 5,000 Years Ago?"
+  }
+}

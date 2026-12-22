@@ -1,0 +1,44 @@
+{
+  "id": "desktop-stickman-studio",
+  "station": "07-courses-books",
+  "stationTitleEn": "Mindset, Psychology & Books",
+  "order": 120,
+  "titleEn": "Desktop Stickman Animation",
+  "taglineEn": "A stick figure steals the marquee tool and turns the tables on a very pushy cursor.",
+  "palette": [
+    "#191732",
+    "#FF5724",
+    "#FFBD54",
+    "#10E6DC",
+    "#346CFA",
+    "#F8F5FF"
+  ],
+  "bgm": "editorial_pulse",
+  "demoTitleEn": "Cursor Rebellion: Animation vs Code",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Canvas 2D vector animation",
+    "Two-bone inverse kinematics",
+    "Three.js perspective debris",
+    "Seeded ballistic sparks",
+    "ExplainerStage camera"
+  ],
+  "bestForEn": [
+    "Wordless physical comedy",
+    "Creative software demos",
+    "Coding stories"
+  ],
+  "benchmarkChannel": {
+    "name": "Alan Becker",
+    "handle": "@alanbecker",
+    "url": "https://www.youtube.com/@alanbecker",
+    "subscribers": 30000000,
+    "subscribersDisplay": "30M",
+    "referenceVideo": "https://www.youtube.com/@alanbecker",
+    "referenceTitle": "Animator vs. Animation"
+  }
+}

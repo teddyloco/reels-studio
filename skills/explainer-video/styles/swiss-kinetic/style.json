@@ -1,0 +1,33 @@
+{
+  "id": "swiss-kinetic",
+  "station": "08-creative-brand",
+  "stationTitleEn": "Cinematic Essays & Visual Craft",
+  "order": 128,
+  "titleEn": "Swiss Grid Typography",
+  "taglineEn": "Exposed modular grid rules, International Orange slabs, and counter-sliding grotesk bands.",
+  "palette": [
+    "#F4F1EA",
+    "#0D0D0D",
+    "#FF3B00",
+    "#2563EB",
+    "#78716C"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Design system & typography manifestos",
+    "Architecture, brand identity & product principles",
+    "Cultural commentary & creative studio reels"
+  ],
+  "demoTitleEn": "The Grid Is Not a Cage. It Is Clarity.",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Modular Column Grid",
+    "Counter-Sliding Type",
+    "Signal-to-Ink Matrix",
+    "Diagonal Rhythm"
+  ]
+}

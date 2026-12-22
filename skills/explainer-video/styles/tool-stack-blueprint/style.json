@@ -1,0 +1,33 @@
+{
+  "id": "tool-stack-blueprint",
+  "station": "03-ai-tech",
+  "stationTitleEn": "AI Workflows & Tech Reviews",
+  "order": 38,
+  "titleEn": "Solo Creator Tech Stack Layers",
+  "taglineEn": "Explode a one-person production line into four glass plates and follow one idea through it.",
+  "palette": [
+    "#0B1832",
+    "#7DE7FF",
+    "#C8FF7A",
+    "#EFF7FC",
+    "#AC9FFF"
+  ],
+  "bgm": "cyber_grid",
+  "bestForEn": [
+    "Creator workflow tours",
+    "Production pipeline explainers",
+    "Solo studio tool reviews"
+  ],
+  "demoTitleEn": "Anatomy of a one-person studio",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Axonometric projection",
+    "Exploded glass assembly",
+    "Layer-local vector masks",
+    "Inter-layer light beams"
+  ]
+}

@@ -1,12 +1,21 @@
 // Reels Studio v2.0 — Environment Module: doctor, setup, keys, plugins
 
 import fs from 'node:fs';
+import path from 'node:path';
 import { getKeysPath, loadConfig, loadKeys, saveConfig, saveKeys } from '../core/config.mjs';
 import { ReelsStudioError, ERROR_CODES } from '../core/errors.mjs';
 import { runCmd, whichBin } from '../core/exec.mjs';
 import { ZERO_PAYWALL } from '../core/kernel.mjs';
-import { validateSshHost } from '../core/paths.mjs';
+import { validateSshHost, withSafeTempDir } from '../core/paths.mjs';
 import { detectLocalMlRuntimes } from '../core/python-runtime.mjs';
+
+export function compareNodeSemver(versionStr, [minMaj, minMin = 0, minPatch = 0]) {
+  const parts = String(versionStr || '').replace(/^v/i, '').split('.').map((n) => Number.parseInt(n, 10) || 0);
+  const [maj = 0, min = 0, pat = 0] = parts;
+  if (maj !== minMaj) return maj - minMaj;
+  if (min !== minMin) return min - minMin;
+  return pat - minPatch;
+}
 
 const KEY_NAME_RE = /^[A-Z][A-Z0-9_]{1,63}$/;
 
@@ -66,7 +75,7 @@ export function buildDoctorChecks(tools, platform = process.platform) {
       installed: Boolean(tools.node?.available),
       version: tools.node?.version ? `v${tools.node.version}` : null,
       path: tools.node?.path || null,
-      purpose_vi: 'Chạy toàn bộ nhân Reels Studio v4.2.0, 125 lệnh CLI, 109 công cụ MCP và cơ sở dữ liệu reels.db.',
+      purpose_vi: 'Chạy toàn bộ nhân Reels Studio v4.3.0, 126 lệnh CLI, 110 công cụ MCP và cơ sở dữ liệu reels.db.',
       estimated_size_vi: '~40 MB (miễn phí 100%)',
       install_commands: {
         macos: 'brew install node',
@@ -168,6 +177,164 @@ export function buildDoctorChecks(tools, platform = process.platform) {
   return { osKey, checks, missingRequired, missingOptional, summaryVi };
 }
 
+export function buildExtendedChecks(tools, platform = process.platform) {
+  const osKey = detectOsKey(platform);
+  const nodeVer = tools.node?.version || process.versions.node;
+  const nodeHfOk = compareNodeSemver(nodeVer, [22, 19, 0]) >= 0;
+  const items = [
+    {
+      id: 'node_hyperframes',
+      name: 'Node.js (>= 22.19 cho HyperFrames)',
+      installed: nodeHfOk,
+      version: `v${nodeVer}`,
+      license: 'MIT',
+      purpose_vi: 'HyperFrames yêu cầu Node.js từ 22.19 trở lên (cùng FFmpeg) để render đồ họa HTML/GSAP cục bộ.',
+      estimated_size_vi: '~40 MB (nếu cần nâng cấp Node)',
+      install_commands: {
+        macos: 'nvm install 22 && nvm use 22',
+        windows: 'winget upgrade OpenJS.NodeJS.LTS',
+        linux: 'nvm install 22 && nvm use 22',
+      },
+    },
+    {
+      id: 'yt-dlp',
+      name: 'yt-dlp (tải video tham khảo)',
+      installed: Boolean(tools['yt-dlp']?.available),
+      version: null,
+      path: tools['yt-dlp']?.path || null,
+      license: 'Unlicense',
+      purpose_vi: 'Chỉ dùng để tải video tham khảo vào thư mục Tham khảo để xem và học gu; tuyệt đối không tái sử dụng hình, tiếng hay nhạc và không vượt đăng nhập.',
+      estimated_size_vi: '~25 MB (miễn phí 100%)',
+      install_commands: {
+        macos: 'brew install yt-dlp',
+        windows: 'winget install yt-dlp.yt-dlp',
+        linux: 'python3 -m pip install -U yt-dlp',
+      },
+    },
+    {
+      id: 'hyperframes',
+      name: 'HyperFrames (HTML Motion Engine)',
+      installed: Boolean(whichBin(['hyperframes']) || (nodeHfOk && tools.ffmpeg?.available)),
+      via_npx: !whichBin(['hyperframes']),
+      license: 'Apache-2.0',
+      purpose_vi: 'Render thành phần HTML/CSS/GSAP định lượng thành video (chạy qua npx hoặc cài trong dự án).',
+      estimated_size_vi: '~80 MB khi gọi npx lần đầu (Apache-2.0)',
+      install_commands: {
+        macos: 'npx hyperframes --version',
+        windows: 'npx hyperframes --version',
+        linux: 'npx hyperframes --version',
+      },
+    },
+    {
+      id: 'remotion',
+      name: 'Remotion (React Video Engine)',
+      installed: Boolean(whichBin(['remotion']) || fs.existsSync(path.join(process.cwd(), 'node_modules', '.bin', 'remotion'))),
+      via_npx: !whichBin(['remotion']),
+      license: 'Remotion License (miễn phí cá nhân & đội <= 3 người)',
+      purpose_vi: 'Dựng video đồ họa lập trình bằng React/TSX (cá nhân và công ty tối đa 3 người miễn phí; lớn hơn cần mua giấy phép).',
+      estimated_size_vi: '~180 MB khi cài vào dự án',
+      install_commands: {
+        macos: 'npm install --save-dev remotion @remotion/cli',
+        windows: 'npm install --save-dev remotion @remotion/cli',
+        linux: 'npm install --save-dev remotion @remotion/cli',
+      },
+    },
+    {
+      id: 'chrome',
+      name: 'Chrome / Chromium (Motion Render)',
+      installed: Boolean(tools.chrome?.available),
+      path: tools.chrome?.path || null,
+      license: 'BSD / Freeware',
+      purpose_vi: 'Dùng cùng Playwright để chụp khung hình HTML 1080x1920 30fps sang MP4 sạch không watermark.',
+      estimated_size_vi: '~160 MB (Playwright Chromium)',
+      install_commands: {
+        macos: 'python3 -m playwright install chromium',
+        windows: 'python -m playwright install chromium',
+        linux: 'python3 -m playwright install chromium',
+      },
+    },
+  ];
+  return items.map((it) => ({
+    ...it,
+    status_vi: it.installed ? 'Sẵn sàng' : 'Chưa cài (Tùy chọn)',
+    recommended_install: it.installed ? null : it.install_commands[osKey],
+  }));
+}
+
+export async function runDoctorSmoke(tools) {
+  const results = [];
+  // 1. Node ESM + optional node:sqlite probe
+  let sqliteAvailable = false;
+  try {
+    await import('node:sqlite');
+    sqliteAvailable = true;
+  } catch {}
+  results.push({ id: 'node_runtime', status: 'pass', detail: `v${process.versions.node} (node:sqlite=${sqliteAvailable})` });
+
+  // 2. Real FFmpeg encode + FFprobe verify on a tiny synthetic 0.2s clip
+  if (tools.ffmpeg?.available && tools.ffprobe?.available) {
+    try {
+      await withSafeTempDir('reels-doctor-smoke-', async (tmpDir) => {
+        const sampleMp4 = path.join(tmpDir, 'smoke.mp4');
+        const enc = await runCmd(
+          'ffmpeg',
+          ['-y', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=#2563EB:s=160x160:r=15:d=0.2', '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000:duration=0.2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-shortest', sampleMp4],
+          { timeoutMs: 20_000, allowFail: true },
+        );
+        if (!enc.ok || !fs.existsSync(sampleMp4) || fs.statSync(sampleMp4).size <= 0) {
+          results.push({ id: 'ffmpeg_encode', status: 'fail', detail: (enc.stderr || 'Encode failed').slice(0, 200) });
+          return;
+        }
+        const bytes = fs.statSync(sampleMp4).size;
+        results.push({ id: 'ffmpeg_encode', status: 'pass', detail: `Encoded 160x160 0.2s MP4 (${bytes} bytes)` });
+
+        const prb = await runCmd(
+          'ffprobe',
+          ['-v', 'error', '-print_format', 'json', '-show_streams', '-show_format', sampleMp4],
+          { timeoutMs: 10_000, allowFail: true },
+        );
+        if (!prb.ok) {
+          results.push({ id: 'ffprobe_read', status: 'fail', detail: (prb.stderr || 'Probe failed').slice(0, 200) });
+          return;
+        }
+        const parsed = JSON.parse(prb.stdout || '{}');
+        const vs = (parsed.streams || []).find((s) => s.codec_type === 'video');
+        const dur = Number(parsed.format?.duration || 0);
+        results.push({
+          id: 'ffprobe_read',
+          status: vs && vs.width === 160 && dur > 0 ? 'pass' : 'fail',
+          detail: vs ? `${vs.width}x${vs.height}, dur=${dur.toFixed(2)}s` : 'No video stream found',
+        });
+      });
+    } catch (err) {
+      results.push({ id: 'ffmpeg_encode', status: 'fail', detail: String(err?.message || err).slice(0, 200) });
+    }
+  } else {
+    results.push({ id: 'ffmpeg_encode', status: 'skip', detail: 'FFmpeg or FFprobe missing' });
+  }
+
+  // 3. Optional yt-dlp version execution (non-blocking)
+  if (tools['yt-dlp']?.available) {
+    const yt = await runCmd('yt-dlp', ['--version'], { timeoutMs: 8_000, allowFail: true });
+    results.push({ id: 'yt_dlp_exec', status: yt.ok ? 'pass' : 'fail', detail: (yt.stdout || yt.stderr || '').trim().slice(0, 80) });
+  } else {
+    results.push({ id: 'yt_dlp_exec', status: 'skip', detail: 'Not installed (optional)' });
+  }
+
+  // 4. Optional Python Playwright import probe (non-blocking)
+  if (tools.python3?.available) {
+    const pw = await runCmd('python3', ['-c', 'import playwright; print("ok")'], { timeoutMs: 10_000, allowFail: true });
+    results.push({ id: 'playwright_py', status: pw.ok ? 'pass' : 'skip', detail: pw.ok ? 'playwright import ok' : 'Not installed in default python3' });
+  } else {
+    results.push({ id: 'playwright_py', status: 'skip', detail: 'python3 missing' });
+  }
+
+  const allCorePassed = results
+    .filter((r) => ['node_runtime', 'ffmpeg_encode', 'ffprobe_read'].includes(r.id))
+    .every((r) => r.status === 'pass');
+  return { all_core_passed: allCorePassed, probes: results };
+}
+
 function probeBin(names, extraPaths = []) {
   const found = whichBin(names, extraPaths);
   return { available: Boolean(found), path: found };
@@ -235,18 +402,26 @@ async function runDoctor({ flags }) {
     remote = { host, reachable: true };
   }
 
+  const extendedChecks = buildExtendedChecks(tools);
+  const hyperframesReady = Boolean(compareNodeSemver(tools.node?.version, [22, 19, 0]) >= 0 && tools.ffmpeg?.available);
+  const smoke = flags.smoke ? await runDoctorSmoke(tools) : null;
+
   return {
     zero_paywall: ZERO_PAYWALL,
     platform: process.platform,
     os_key: report.osKey,
     node: tools.node,
+    hyperframes_ready: hyperframesReady,
     tools,
     checks: report.checks,
+    extended_checks: extendedChecks,
     missing_required: report.missingRequired,
     missing_optional: report.missingOptional,
     summary_vi: report.summaryVi,
+    install_consent_policy_vi: 'Trước khi cài bất kỳ gói nào, liệt kê tên công cụ + dung lượng ước tính + nguồn chính thức rồi chờ người dùng đồng ý. Không bao giờ yêu cầu gõ mật khẩu hệ thống vào khung chat.',
+    ...(smoke ? { smoke } : {}),
     remote,
-    ready: true,
+    ready: smoke ? Boolean(smoke.all_core_passed) : true,
   };
 }
 
@@ -262,7 +437,7 @@ export default {
     api.registerCommand({
       name: 'doctor',
       summary: 'Check local media/agent toolchain and optional remote SSH host',
-      usage: 'reels-studio doctor [--remote <host>] [--json]',
+      usage: 'reels-studio doctor [--smoke] [--remote <host>] [--json]',
       run: runDoctor,
     });
 

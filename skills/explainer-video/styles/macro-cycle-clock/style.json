@@ -1,0 +1,58 @@
+{
+  "id": "macro-cycle-clock",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "order": 57,
+  "titleEn": "Macroeconomic Gear Train",
+  "taglineEn": "A brass gear train shows how a rate change travels through credit, spending, inflation and asset prices.",
+  "palette": [
+    "#030921",
+    "#FBF8EE",
+    "#D7BD83",
+    "#9D6230",
+    "#B35132",
+    "#274263"
+  ],
+  "bgm": "docu_drone",
+  "bestForEn": [
+    "Macroeconomic cycle & central bank explainers",
+    "Interest rate, inflation & liquidity breakdowns",
+    "Asset allocation & market regime deep dives"
+  ],
+  "demoTitleEn": "How the Credit Cycle Works",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Hand-lettered vector titles",
+    "Three.js orthographic camera and extruded brass gears",
+    "Analytical tooth phasing",
+    "Illustrated enamel dials"
+  ],
+  "fps": 30,
+  "benchmarkChannel": {
+    "name": "Principles by Ray Dalio",
+    "handle": "@principlesbyraydalio",
+    "url": "https://www.youtube.com/@principlesbyraydalio",
+    "subscribers": 3210000,
+    "subscribersDisplay": "3.21M",
+    "referenceVideo": "https://www.youtube.com/watch?v=PHe0bXAIuk0",
+    "referenceTitle": "How The Economic Machine Works by Ray Dalio"
+  },
+  "darkHorses": [
+    {
+      "name": "How Money Works Uncut",
+      "handle": "@HowMoneyWorksUncut",
+      "subscribers": 122000,
+      "subscriber_source": "yt-dlp channel_follower_count",
+      "recent_hit_title": "A Brief Guide To Destroying An Economy",
+      "recent_hit_url": "https://www.youtube.com/watch?v=wH8e6q-j5NY",
+      "views": 166862,
+      "why_code_can_replicate": "Faceless macro cause-effect animation; brass-gear metaphors replace generic stock charts in code.",
+      "faceless": true,
+      "checked_at": "2026-12-12T13:20:00+08:00"
+    }
+  ]
+}

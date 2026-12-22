@@ -54,10 +54,10 @@ after(() => {
 describe('Reels Studio v3.2.0 — Arsenal (Map-Route, 13 Templates, Pin-on-Frame, BiRefNet Fallback, Manim/Demucs & Tools Hub)', () => {
   test('1. Kernel loads 35 active plugins including map-route, templates, tools-hub, director3d, papercraft & exposes >= 82 MCP tools', async () => {
     const kernel = await createKernel();
-    assert.equal(kernel.version, '4.2.0');
+    assert.equal(kernel.version, '4.3.0');
     assert.equal(kernel.zeroPaywall, true);
     assert.equal(kernel.zeroWatermark, true);
-    assert.equal(kernel.plugins.length, 42);
+    assert.equal(kernel.plugins.length, 43);
     assert.ok(kernel.plugins.every((p) => p.status === 'active'));
 
     for (const cmd of ['map-route', 'template', 'tools', 'manim-render']) {
@@ -107,8 +107,8 @@ describe('Reels Studio v3.2.0 — Arsenal (Map-Route, 13 Templates, Pin-on-Frame
   test('3. templates module exposes all 13 executable MIT templates & renders deterministic HTML + GLB vendor bundle', () => {
     const ls = runCli(['template', 'ls', '--json']);
     assert.equal(ls.status, 0);
-    assert.equal(ls.json.count, 25);
-    assert.equal(TEMPLATE_CATALOG.length, 25);
+    assert.equal(ls.json.count, 28);
+    assert.equal(TEMPLATE_CATALOG.length, 28);
 
     const ids = ls.json.templates.map((t) => t.id);
     for (const expected of [

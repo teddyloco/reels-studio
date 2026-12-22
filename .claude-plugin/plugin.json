@@ -1,13 +1,13 @@
 {
   "name": "reels-studio",
-  "version": "4.2.0",
-  "description": "Open-source MIT AI-agent video studio v4.2.0 (Node.js ESM, zero runtime deps): 42 plugins, 125 CLI, 109 MCP tools, hard-gated edit-flow, 19 Craft Guides, free Style Profile, 6 Builder Kits, Filmstrip/Audio-Levels/Keep-Windows/Speed-Ramp, 18-Platform Compressor, Paid-Social Ad Variants, Viral Lab, Omni-Assemble & VieNeu 48kHz TTS.",
+  "version": "4.3.0",
+  "description": "Open-source MIT AI-agent video studio v4.3.0 (Node.js ESM, zero runtime deps): 43 plugins, 126 CLI, 110 MCP tools, hard-gated edit-flow, 21 Craft Guides, free Style Profile, 6 Builder Kits, Filmstrip/Audio-Levels/Keep-Windows/Speed-Ramp, 18-Platform Compressor, Paid-Social Ad Variants, Viral Lab, Omni-Assemble, 132 Explainer Video styles & VieNeu 48kHz TTS.",
   "license": "MIT",
   "author": {
     "name": "AgentSea",
-    "url": "https://github.com/teddiesloco/reels-studio"
+    "url": "https://github.com/teddyloco/reels-studio"
   },
-  "repository": "https://github.com/teddiesloco/reels-studio",
+  "repository": "https://github.com/teddyloco/reels-studio",
   "keywords": [
     "video-editing",
     "reels",
@@ -25,7 +25,8 @@
     "./skills/nano-banana-parallax",
     "./skills/gemini-omni-flash-api",
     "./skills/genie-4-live-world",
-    "./skills/remotion"
+    "./skills/remotion",
+    "./skills/explainer-video"
   ],
   "mcpServers": "./.mcp.json"
 }

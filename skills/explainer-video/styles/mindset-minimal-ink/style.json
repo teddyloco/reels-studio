@@ -1,0 +1,42 @@
+{
+  "id": "mindset-minimal-ink",
+  "station": "07-courses-books",
+  "stationTitleEn": "Mindset, Psychology & Books",
+  "order": 121,
+  "titleEn": "Minimal Ink Mindset Essays",
+  "taglineEn": "A reader loses their place. A little red bell shows how to get it back.",
+  "palette": [
+    "#30302F",
+    "#FAF7EF",
+    "#FF6461",
+    "#B6B5AD",
+    "#454542"
+  ],
+  "bgm": "minimal_pad",
+  "demoTitleEn": "The Noise Subtraction Principle",
+  "duration": 24,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Canvas 2D ink contours and hand lettering",
+    "Three.js spatial thought orbits",
+    "Damped balance and pendulum motion",
+    "Seeded maze generation and route tracing"
+  ],
+  "bestForEn": [
+    "Attention and habit explainers",
+    "Everyday psychology stories",
+    "Illustrated book lessons"
+  ],
+  "benchmarkChannel": {
+    "name": "A Better Mind",
+    "handle": "@abettermind",
+    "url": "https://www.youtube.com/@abettermind",
+    "subscribers": 250000,
+    "subscribersDisplay": "250K",
+    "referenceVideo": "https://www.youtube.com/@abettermind",
+    "referenceTitle": "Minimalist Psychology & Mindset Visuals"
+  }
+}

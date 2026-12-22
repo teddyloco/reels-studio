@@ -77,7 +77,7 @@ after(() => {
 
 describe('Reels Studio v4.0.0 — Suite 1: reels.db (5 Tables, WAL, Crash Recovery, Soft Delete & Atomic JSON Fallback)', () => {
   test('1. SQLite backend creates all 5 normalized tables with WAL + busy_timeout=5000, soft delete & crash recovery', () => {
-    assert.equal(VERSION, '4.2.0');
+    assert.equal(VERSION, '4.3.0');
     const dbFile = path.join(TMP_ROOT, 's1-reels.db');
     const db = openReelsDb({ dbPath: dbFile });
     try {
@@ -408,8 +408,8 @@ describe('Reels Studio v4.0.0 — Suite 2: ProcessorContract v1, Hardware Profil
 describe('Reels Studio v4.0.0 — Suite 3: AutoClip VN + CapCut Draft, Workbench REST & 3-Mode UI', () => {
   test('6. autoclip-vn slices real video with sidecar Vietnamese subtitles, renders 9:16 clips, exports CapCut Draft & persists in reels.db', async () => {
     const kernel = await createKernel();
-    assert.equal(kernel.version, '4.2.0');
-    assert.equal(kernel.plugins.length, 42);
+    assert.equal(kernel.version, '4.3.0');
+    assert.equal(kernel.plugins.length, 43);
     assert.ok(kernel.commands.has('autoclip-vn'));
     assert.ok(kernel.mcpTools.some((t) => t.name === 'reels_autoclip_vn'));
 
@@ -596,7 +596,7 @@ describe('Reels Studio v4.0.0 — Suite 3: AutoClip VN + CapCut Draft, Workbench
 describe('Reels Studio v4.0.0 — Suite 4: Community Packaging, Launchers, .gitignore & Zero-CJK Audit', () => {
   test('8. package.json, launchers, .claude-plugin, .mcp.json, .gitignore & Zero-CJK compliance', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-    assert.equal(pkg.version, '4.2.0');
+    assert.equal(pkg.version, '4.3.0');
     assert.equal(pkg.license, 'MIT');
     assert.equal(pkg.dependencies, undefined, 'Must remain zero runtime npm dependencies');
 
@@ -614,26 +614,26 @@ describe('Reels Studio v4.0.0 — Suite 4: Community Packaging, Launchers, .giti
     const pluginJson = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, '.claude-plugin', 'plugin.json'), 'utf8'));
     const marketJson = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, '.claude-plugin', 'marketplace.json'), 'utf8'));
     const mcpJson = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, '.mcp.json'), 'utf8'));
-    assert.equal(pluginJson.version, '4.2.0');
+    assert.equal(pluginJson.version, '4.3.0');
     assert.equal(pluginJson.license, 'MIT');
-    assert.equal(marketJson.plugins[0].version, '4.2.0');
+    assert.equal(marketJson.plugins[0].version, '4.3.0');
     assert.equal(mcpJson.mcpServers['reels-studio'].command, 'node');
     assert.deepEqual(mcpJson.mcpServers['reels-studio'].args, ['./bin/reels-studio.mjs', 'mcp', 'serve']);
 
     // 6-Host Manifests (Codex, Antigravity, Cursor, OpenCode, VS Code)
     const codexPlugin = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, '.codex-plugin', 'plugin.json'), 'utf8'));
     assert.equal(codexPlugin.name, 'reels-studio');
-    assert.equal(codexPlugin.version, '4.2.0');
+    assert.equal(codexPlugin.version, '4.3.0');
     assert.equal(codexPlugin.license, 'MIT');
     assert.equal(codexPlugin.skills, './skills/reels-studio/SKILL.md');
     assert.equal(codexPlugin.mcpServers, './.mcp.json');
 
     const openaiYaml = fs.readFileSync(path.join(REPO_ROOT, 'agents', 'openai.yaml'), 'utf8');
-    assert.ok(openaiYaml.includes('name: reels-studio') && openaiYaml.includes('version: "4.2.0"') && openaiYaml.includes('license: MIT'));
+    assert.ok(openaiYaml.includes('name: reels-studio') && openaiYaml.includes('version: "4.3.0"') && openaiYaml.includes('license: MIT'));
 
     const geminiExt = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'gemini-extension.json'), 'utf8'));
     assert.equal(geminiExt.name, 'reels-studio');
-    assert.equal(geminiExt.version, '4.2.0');
+    assert.equal(geminiExt.version, '4.3.0');
     assert.equal(geminiExt.contextFileName, 'skills/reels-studio/SKILL.md');
     assert.equal(geminiExt.mcpServers['reels-studio'].command, 'node');
     assert.deepEqual(geminiExt.mcpServers['reels-studio'].args, ['./bin/reels-studio.mjs', 'mcp', 'serve']);
