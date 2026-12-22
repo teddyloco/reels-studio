@@ -35,12 +35,33 @@ const child = spawn(
   [path.join(root, 'engine-root', 'bin', 'reels-studio.mjs'), 'studio', '--project', library, '--port', '7717'],
   { env, stdio: ['ignore', 'pipe', 'inherit'] },
 );
-child.stdout.once('data', () => {
+// Engine in đúng một dòng JSON khi bật: chỉ mở trình duyệt khi ok === true (cổng bận thì ok:false).
+let output = '';
+let answered = false;
+let failed = false;
+child.stdout.on('data', (chunk) => {
+  if (answered) return;
+  output += chunk;
+  const end = output.indexOf('\n');
+  if (end < 0) return;
+  answered = true;
+  let boot = null;
+  try {
+    boot = JSON.parse(output.slice(0, end));
+  } catch {}
+  if (boot?.ok !== true) {
+    failed = true;
+    console.error(`Không bật được engine. ${boot?.error?.message ?? 'Có thể cổng 7717 đang bận.'}`);
+    child.kill();
+    return;
+  }
   const url = `http://127.0.0.1:7717/?token=${token}`;
   console.log(`Reels Studio đang chạy: ${url}\nĐóng cửa sổ này để tắt.`);
   if (!process.argv.includes('--no-browser')) spawn('cmd', ['/c', 'start', '', url], { stdio: 'ignore' });
 });
-child.on('exit', (code) => {
-  if (code) console.error('Không bật được engine. Có thể cổng 7717 đang bận.');
-  process.exit(code ?? 0);
+child.stdout.setEncoding('utf8');
+// 'close' chứ không phải 'exit': chờ đọc hết stdout rồi mới quyết mã thoát.
+child.on('close', (code) => {
+  if (code && !failed) console.error('Không bật được engine. Có thể cổng 7717 đang bận.');
+  process.exit(failed ? 1 : (code ?? 0));
 });
