@@ -133,3 +133,36 @@ test('studio UI: tiến độ và thông báo khi tạo video nằm cùng khối
   assert.match(html, /fields\.disabled = el\('submit'\)\.disabled = on/);
   assert.equal(html.match(/fields\.disabled = /g).length, 1);
 });
+
+test('studio UI: mở lại màn Âm thanh khi đang chờ không nạp trình soạn nhạc hai lần, lỗi mạng không bị báo là chưa cài', async () => {
+  const start = html.indexOf('    async function openWalzer(frame) {');
+  const code = html.slice(start, html.indexOf("    document.addEventListener('click'", start));
+  const nodes = { 'sound-skel': {}, 'sound-empty': {} };
+  let calls = 0;
+  let reply;
+  const ctx = vm.createContext({
+    document: { getElementById: (id) => nodes[id] },
+    authHeaders: {},
+    emptyState: (icon, title) => title,
+    fetch: () => { calls += 1; return new Promise((resolve, reject) => { reply = { resolve, reject }; }); },
+  });
+  vm.runInContext(code, ctx);
+  const frame = { attrs: 0, hasAttribute() { return this.attrs > 0; }, set src(_) { this.attrs += 1; } };
+
+  let first = ctx.openWalzer(frame);
+  await ctx.openWalzer(frame);
+  assert.equal(calls, 1);
+  reply.reject(new Error('mất mạng'));
+  await first;
+  assert.match(nodes['sound-empty'].innerHTML, /Chưa mở được/);
+
+  first = ctx.openWalzer(frame);
+  reply.resolve({ status: 404 });
+  await first;
+  assert.match(nodes['sound-empty'].innerHTML, /Chưa cài/);
+
+  first = ctx.openWalzer(frame);
+  reply.resolve({ status: 200 });
+  await first;
+  assert.equal(frame.attrs, 1);
+});

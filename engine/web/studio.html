@@ -3505,13 +3505,17 @@
     }
     // Trình soạn nhạc là phần tùy chọn: hỏi máy chủ trước, chưa cài thì hiện hướng dẫn thay vì khung lỗi.
     async function openWalzer(frame) {
-      if (frame.hasAttribute('src')) return;
+      if (frame.hasAttribute('src') || openWalzer.busy) return;
+      openWalzer.busy = true;
       const skel = document.getElementById('sound-skel'), empty = document.getElementById('sound-empty');
       skel.hidden = false; empty.hidden = true;
-      const ready = await fetch('/walzer/', { headers: authHeaders }).then((r) => r.ok).catch(() => false);
+      const status = await fetch('/walzer/', { headers: authHeaders }).then((r) => r.status).catch(() => 0);
+      openWalzer.busy = false;
       skel.hidden = true;
-      if (ready) { frame.hidden = false; frame.src = '/walzer/'; return; }
-      empty.innerHTML = emptyState('music', 'Chưa cài trình soạn nhạc', 'Walzer là phần tùy chọn. Đặt biến <code>REELS_WALZER_DIR</code> trỏ tới thư mục Walzer rồi mở lại Studio.', '<button type="button" class="btn" data-nav="audiolab">Tạo nhạc bằng công cụ có sẵn</button>');
+      if (status === 200) { frame.hidden = false; frame.src = '/walzer/'; return; }
+      empty.innerHTML = status !== 404
+        ? emptyState('alert', 'Chưa mở được trình soạn nhạc', 'Kiểm tra cửa sổ Studio còn mở không rồi thử lại.', '<button type="button" class="btn" data-nav="sound">Thử lại</button>')
+        : emptyState('music', 'Chưa cài trình soạn nhạc', 'Walzer là phần tùy chọn. Đặt biến <code>REELS_WALZER_DIR</code> trỏ tới thư mục Walzer rồi mở lại Studio.', '<button type="button" class="btn" data-nav="audiolab">Tạo nhạc bằng công cụ có sẵn</button>');
       empty.hidden = false;
     }
 
