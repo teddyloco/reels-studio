@@ -227,12 +227,14 @@
       color: var(--subtle);
       font-family: var(--mono-font);
     }
-    .app-shell.is-collapsed .brand-text,
-    .app-shell.is-collapsed .nav-label,
-    .app-shell.is-collapsed .nav-group-title,
-    .app-shell.is-collapsed .nav-badge,
-    .app-shell.is-collapsed .sidebar-meta {
-      display: none;
+    @media (min-width: 900px) {
+      .app-shell.is-collapsed .brand-text,
+      .app-shell.is-collapsed .nav-label,
+      .app-shell.is-collapsed .nav-group-title,
+      .app-shell.is-collapsed .nav-badge,
+      .app-shell.is-collapsed .sidebar-meta {
+        display: none;
+      }
     }
 
     .sidebar-nav {
@@ -1851,7 +1853,7 @@
               </div>
               <div class="quick-step-item">
                 <span class="quick-step-num">3</span>
-                <div class="quick-step-text"><strong>Bước 3: Xem thử &amp; Ghim sửa trực tiếp trên khung hình</strong><br />Mở Duyệt NLE kiểm Safe-Zone 9:16 và bấm ghim tọa độ (x,y,t).</div>
+                <div class="quick-step-text"><strong>Bước 3: Xem thử &amp; Ghim sửa trực tiếp trên khung hình</strong><br />Mở Duyệt &amp; sửa kiểm Safe-Zone 9:16 và bấm ghim tọa độ (x,y,t).</div>
               </div>
             </div>
 
@@ -2086,7 +2088,7 @@
               <span class="badge badge-primary">v4.2 · 0 Paywall · MIT</span>
             </div>
             <div class="row" style="gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-              <input id="v42-goal-input" class="input" type="text" style="flex:1; min-width:220px;" placeholder="Mục tiêu video / lời đề nghị (vd: Demo sản phẩm 15 giây)" />
+              <input id="v42-goal-input" aria-label="Mục tiêu video" class="input" type="text" style="flex:1; min-width:220px;" placeholder="Mục tiêu video / lời đề nghị (vd: Demo sản phẩm 15 giây)" />
               <select id="v42-platform-select" class="input" style="max-width:190px;" aria-label="Nền tảng xuất bản v4.2">
                 <option value="github">GitHub (10 MB)</option>
                 <option value="discord">Discord (20 MB)</option>
@@ -2116,7 +2118,7 @@
               <span class="badge badge-primary">0 API Key · Chạy tại chỗ</span>
             </div>
             <div class="composer-box">
-              <textarea id="home-idea" class="composer-input" placeholder="Ví dụ: 3 sai lầm khiến video bán hàng dưới 100 view và cách sửa trong 30 giây..."></textarea>
+              <textarea id="home-idea" aria-label="Ý tưởng video" class="composer-input" placeholder="Ví dụ: 3 sai lầm khiến video bán hàng dưới 100 view và cách sửa trong 30 giây..."></textarea>
               <div class="composer-foot">
                 <div class="row">
                   <div class="seg" id="home-aspect-seg" role="group" aria-label="Tỉ lệ khung hình">
@@ -2173,7 +2175,7 @@
             <div class="grid-3">
               <button type="button" class="studio-tile" data-jump="review">
                 <span class="tile-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span>
-                <span class="tile-title">Duyệt &amp; Sửa NLE</span>
+                <span class="tile-title">Duyệt &amp; sửa</span>
                 <span class="tile-desc">Xem video 9:16 kèm lưới Safe-Zone TikTok/Reels/Shorts, Timeline đa lớp, lưới 12 khung và ghim lệnh /fix.</span>
               </button>
               <button type="button" class="studio-tile" data-jump="concepts">
@@ -2225,7 +2227,7 @@
               <div class="card-head">
                 <div>
                   <h3 class="card-title">Thành phẩm trong dự án</h3>
-                  <div class="card-sub">Bấm Mở duyệt để vào ngay khung NLE</div>
+                  <div class="card-sub">Bấm Xem và sửa để mở video</div>
                 </div>
                 <button type="button" class="btn btn-ghost btn-sm" data-jump="library">Xem tất cả</button>
               </div>
@@ -2289,7 +2291,7 @@
               <div id="stage-video-view" class="stack no-video" style="gap:12px;">
                 <div class="stage-box">
                   <div id="stage-frame" class="stage-frame">
-                    <video id="player" controls playsinline preload="metadata" hidden></video>
+                    <video id="player" aria-label="Video đang duyệt" controls playsinline preload="metadata" hidden></video>
                     <div id="frame-pin-layer" class="frame-pin-layer" data-testid="studio-frame-pin-layer" aria-label="Lớp ghim tọa độ khung hình"></div>
                     <div id="safe-overlay" class="safe-overlay" aria-hidden="true">
                       <div id="sz-top" class="sz-zone sz-top">Thanh trên</div>
@@ -2510,7 +2512,7 @@
                 <span class="badge badge-success">Không che mắt &amp; miệng</span>
               </div>
               <div style="width:236px; aspect-ratio:9/16; border-radius:22px; border:6px solid var(--border-strong); background:#0d1018; padding:12px; display:flex; flex-direction:column; gap:6px; color:#f1f5f9;">
-                <div id="pod-preview-hook" style="text-align:center; font-size:11px; font-weight:700; padding:6px; border-radius:8px; background:rgba(79,70,229,0.28); border:1px solid rgba(129,140,248,0.6);">BÍ MẬT GIỮ CHÂN NGƯỜI XEM</div>
+                <div id="pod-preview-hook" style="text-align:center; font-size:11px; font-weight:700; padding:6px; border-radius:8px; background:rgba(168,255,62,0.16); border:1px solid rgba(168,255,62,0.55);">BÍ MẬT GIỮ CHÂN NGƯỜI XEM</div>
                 <div style="flex:1; border-radius:10px; background:#181e2c; border:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center; font-size:11.5px; color:#cbd5e1;">Người nói 1 · 1080×960</div>
                 <div style="text-align:center; font-size:12px; font-weight:700; padding:4px 6px; border-radius:6px; background:#090b10; color:#fbbf24;">PHỤ ĐỀ KHE GIỮA (Y = 960)</div>
                 <div style="flex:1; border-radius:10px; background:#181e2c; border:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center; font-size:11.5px; color:#cbd5e1;">Người nói 2 · 1080×960</div>
@@ -3065,8 +3067,8 @@
           <div class="card stack" style="margin-bottom:16px;">
             <div class="row" style="justify-content:space-between; flex-wrap:wrap; gap:10px;">
               <div class="row" style="flex:1; min-width:240px;">
-                <input id="fx-search" class="input" type="text" placeholder="Tìm trong 132 hiệu ứng (ví dụ: counter, chart, terminal, cta)..." />
-                <select id="fx-cat" class="select" style="max-width:220px;">
+                <input id="fx-search" aria-label="Tìm hiệu ứng" class="input" type="text" placeholder="Tìm trong 132 hiệu ứng (ví dụ: counter, chart, terminal, cta)..." />
+                <select id="fx-cat" aria-label="Nhóm hiệu ứng" class="select" style="max-width:220px;">
                   <option value="all">Tất cả 7 nhóm (132)</option>
                   <option value="typography">typography (24)</option>
                   <option value="data_charts">data_charts (22)</option>
@@ -3140,7 +3142,7 @@
               <h2 class="card-title">Kho khóa AES-256-GCM, Ngân sách &amp; Secret-Guard</h2>
               <div id="vault-summary-box" class="state-banner">Đang nạp trạng thái Vault &amp; BudgetGuard...</div>
               <div class="row" style="flex-wrap:wrap; gap:8px;">
-                <input id="bg-est" class="input" type="number" min="0" step="0.5" value="1.5" style="max-width:130px;" />
+                <input id="bg-est" aria-label="Chi phí ước tính" class="input" type="number" min="0" step="0.5" value="1.5" style="max-width:130px;" />
                 <button id="btn-budget-check" type="button" class="btn">Kiểm tra hạn mức ($)</button>
                 <button id="btn-secret-scan" type="button" class="btn btn-primary">Quét Secret-Guard dự án</button>
               </div>
@@ -3216,7 +3218,7 @@
           <span id="sound-skel" data-skel class="tw:block tw:rounded-lg tw:bg-ink/8 tw:animate-pulse tw:motion-reduce:animate-none" style="height:220px"></span>
           <iframe id="walzer-frame" title="Soạn nhạc với Walzer" hidden></iframe>
           <p id="sound-track" role="status">Chưa nhận bản WAV.</p>
-          <audio id="sound-preview" controls hidden></audio>
+          <audio id="sound-preview" aria-label="Bản nhạc nghe thử" controls hidden></audio>
           <form id="sound-form">
             <label>Video trong dự án<select class="select" id="sound-video" required></select></label>
             <label>Hoặc nhập MP4<input type="file" id="sound-import" accept="video/mp4,.mp4"></label>
@@ -3227,7 +3229,7 @@
           </form>
           <p id="sound-status" role="status"></p>
           <div id="sound-result" hidden>
-            <video id="sound-output" controls playsinline></video>
+            <video id="sound-output" aria-label="Video đã ghép nhạc" controls playsinline></video>
             <a class="btn btn-primary" id="sound-download" download>Tải MP4 mới</a>
           </div>
         </section>
@@ -3262,7 +3264,7 @@
   <!-- ===== ⌘K COMMAND PALETTE ===== -->
   <div id="palette-backdrop" class="palette-backdrop" role="dialog" aria-modal="true" aria-label="Tìm nhanh">
     <div class="palette-panel">
-      <input id="palette-input" class="palette-input" type="text" placeholder="Gõ tên xưởng, lệnh hoặc giao diện (ví dụ: podcast, tối, kịch bản)..." />
+      <input id="palette-input" aria-label="Tìm màn hình hoặc lệnh" class="palette-input" type="text" placeholder="Gõ tên xưởng, lệnh hoặc giao diện (ví dụ: podcast, tối, kịch bản)..." />
       <div id="palette-list" class="palette-list"></div>
     </div>
   </div>
@@ -3434,7 +3436,7 @@
 
     /* ===== Navigation & Sidebar ===== */
     function switchScreen(id, quick = false, fromHistory = false) {
-      if (!SCREEN_TITLES[id]) return;
+      if (!Object.hasOwn(SCREEN_TITLES, id)) return;
       const key = quick ? 'create' : id;
       if (!fromHistory && key !== document.body.dataset.screen) window.history.pushState(null, '', '#' + key);
       document.body.dataset.screen = key;
@@ -3472,6 +3474,10 @@
       sheetEl.classList.toggle('mobile-open', open);
       const opener = document.getElementById('btn-mobile-nav');
       opener.setAttribute('aria-expanded', String(open));
+      if (open) { sheetEl.setAttribute('role', 'dialog'); sheetEl.setAttribute('aria-modal', 'true'); }
+      else { sheetEl.removeAttribute('role'); sheetEl.removeAttribute('aria-modal'); }
+      document.querySelector('.main-col').inert = open;
+      document.getElementById('tabbar').inert = open;
       if (open) document.getElementById('btn-sheet-close').focus({ preventScroll: true });
       else if (sheetEl.contains(document.activeElement)) opener.focus({ preventScroll: true });
     }
@@ -3479,6 +3485,7 @@
       document.getElementById('nav-adv').hidden = !open;
       document.getElementById('nav-adv-toggle').setAttribute('aria-expanded', String(open));
     }
+    const screenFromHash = () => (Object.hasOwn(SCREEN_TITLES, location.hash.slice(1)) ? location.hash.slice(1) : 'create');
     function goTo(key, fromHistory = false) {
       if (key === 'create') switchScreen('overview', true, fromHistory);
       else switchScreen(key, false, fromHistory);
@@ -3500,7 +3507,7 @@
       if (nav) return goTo(nav.dataset.nav);
       if (event.target.closest('[data-retry]')) { loadState(); loadInfo(); }
     });
-    window.addEventListener('popstate', () => goTo(SCREEN_TITLES[location.hash.slice(1)] ? location.hash.slice(1) : 'create', true));
+    window.addEventListener('popstate', () => goTo(screenFromHash(), true));
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setSheet(false); });
     document.querySelectorAll('[data-jump]').forEach((b) => {
       b.onclick = () => switchScreen(b.getAttribute('data-jump'));
@@ -3509,6 +3516,11 @@
       document.getElementById('app-shell').classList.toggle('is-collapsed');
     };
     document.getElementById('btn-mobile-nav').onclick = () => setSheet(!sheetEl.classList.contains('mobile-open'));
+    // Ngăn kéo chỉ có dưới 900px, nơi nhóm nâng cao luôn mở nên nút gập không có tác dụng.
+    const wide = window.matchMedia('(min-width:900px)');
+    const syncWide = () => { document.getElementById('nav-adv-toggle').disabled = !wide.matches; if (wide.matches) setSheet(false); };
+    wide.addEventListener('change', syncWide);
+    syncWide();
     document.getElementById('btn-sheet-close').onclick = () => setSheet(false);
     document.getElementById('nav-backdrop').onclick = () => setSheet(false);
     // Khi thu gọn thanh bên chỉ còn biểu tượng, nên cần tên hiện khi rê chuột.
@@ -3793,14 +3805,24 @@
       navigator.clipboard?.writeText(prompt).then(() => showToast('Đã copy lệnh /fix cho Agent')).catch(() => showToast('Không truy cập được clipboard'));
     };
 
+    // Giữ kết quả theo từng video, để nạp lại danh sách không xóa mất kết quả vừa đo.
+    const qcResults = new Map();
+    function renderQcSummary() {
+      document.getElementById('qc-summary').textContent = qcResults.get(activeVideoName) || 'Chưa kiểm tra. Bấm “Kiểm tra chất lượng” để đo trên tệp thật.';
+    }
+
     document.getElementById('btn-run-qc').onclick = async () => {
       if (!activeVideoName) { showToast('Chưa có video để kiểm định'); return; }
+      const checkedName = activeVideoName;
       try {
-        showToast('Đang chạy kiểm định QC...');
-        const { result } = await callAction('check', { file: activeVideoName, lufs: -14 });
-        document.getElementById('qc-summary').textContent =
-          'Verdict: ' + String(result.verdict || 'ready').toUpperCase() + ' · ' + (result.findings?.length || 0) + ' cảnh báo · ' + (result.metrics?.integrated_lufs ?? '-14') + ' LUFS';
-        showToast('QC hoàn tất: ' + String(result.verdict || 'ready').toUpperCase());
+        showToast('Đang kiểm tra chất lượng...');
+        const { result } = await callAction('check', { file: checkedName, lufs: -14 });
+        const verdict = String(result.verdict || '').toUpperCase();
+        const verdictVi = { READY: 'Đạt', LOOK: 'Nên xem lại', NOT_READY: 'Chưa đạt' }[verdict] || verdict || 'Không rõ kết quả';
+        const lufs = Number.parseFloat(result.metrics?.loudness?.input_i);
+        qcResults.set(checkedName, verdictVi + ' · ' + (result.findings?.length || 0) + ' điểm cần xem · Âm lượng ' + (Number.isFinite(lufs) ? lufs + ' LUFS' : 'chưa đo được'));
+        renderQcSummary();
+        showToast('Kiểm tra xong: ' + verdictVi);
       } catch (e) {
         showToast('Lỗi QC: ' + e.message);
       }
@@ -3845,6 +3867,7 @@
       player.hidden = false;
       document.getElementById('empty-video').hidden = true;
       document.getElementById('track-v1-name').textContent = name;
+      renderQcSummary();
       document.querySelectorAll('.media-pick').forEach((b) => {
         b.classList.toggle('btn-soft', b.getAttribute('data-name') === name);
       });
@@ -4146,7 +4169,7 @@
         renderComments(data.comments || []);
         renderJobs(data.jobs || []);
         renderUnifiedStatusBar(data.tasks || data.jobs || [], data.hardware_profile, data.db_backend);
-        document.getElementById('qc-summary').textContent = 'Chưa kiểm tra. Bấm “Kiểm tra chất lượng” để đo trên tệp thật.';
+        renderQcSummary();
       } catch {
         banner.className = 'state-banner is-err';
         banner.hidden = false;
@@ -4154,11 +4177,17 @@
       }
     }
 
+    function showInfoError() {
+      const grid = document.getElementById('concepts-grid'), plugins = document.getElementById('plugins-table-body');
+      if (grid.querySelector('[data-skel]')) grid.innerHTML = '<div class="card tw:col-span-full">' + emptyState('alert', 'Chưa tải được mẫu video', 'Kiểm tra cửa sổ Studio còn mở không rồi thử lại.', RETRY_BTN) + '</div>';
+      if (plugins.querySelector('[data-skel]')) plugins.innerHTML = '<tr><td colspan="3">' + emptyState('alert', 'Chưa tải được danh sách mô-đun', 'Kiểm tra cửa sổ Studio còn mở không rồi thử lại.', RETRY_BTN) + '</td></tr>';
+    }
+
     async function loadInfo() {
       try {
         const res = await fetch('/api/info', { headers: authHeaders });
         const data = await res.json();
-        if (!res.ok || !data.ok) return;
+        if (!res.ok || !data.ok) return showInfoError();
 
         // Plugins
         const plugins = data.plugins || [];
@@ -4246,14 +4275,14 @@
         renderExplainerStyles(data.explainer_styles || []);
         renderAgentStatus(data.agent_status);
         renderVaultSummary(data.vault_status, data.budget);
-      } catch {}
+      } catch { showInfoError(); }
     }
 
     function renderDoctor(doc) {
       const box = document.getElementById('doctor-badges');
       box.innerHTML = '';
       if (!doc || !doc.tools) {
-        box.innerHTML = '<span class="card-sub">Bấm Chạy reels doctor lại để kiểm tra công cụ.</span>';
+        box.innerHTML = '<span class="card-sub">Bấm Kiểm tra lại máy để kiểm tra công cụ.</span>';
         return;
       }
       for (const [k, v] of Object.entries(doc.tools)) {
@@ -4341,7 +4370,7 @@
         });
         const box = document.getElementById('podcast-result');
         box.hidden = false;
-        box.textContent = 'Xuất xong: ' + job.output_file + ' · Mở ngay ở Duyệt & Sửa NLE!';
+        box.textContent = 'Xuất xong: ' + job.output_file + ' · Mở ngay ở Duyệt & sửa!';
         showToast('Đã cắt xong ' + job.output_file);
         if (job.output_file) selectVideo(job.output_file);
       } catch (err) {
@@ -4485,7 +4514,7 @@
           lufs: Number(document.getElementById('th-lufs').value || -14),
           hook: document.getElementById('th-hook').value,
         });
-        box.textContent = 'Hoàn tất: ' + job.output_file + ' (' + job.summary + ') · Bấm Duyệt & Sửa NLE để xem!';
+        box.textContent = 'Hoàn tất: ' + job.output_file + ' (' + job.summary + ') · Bấm Duyệt & sửa để xem!';
         showToast('Xong: ' + job.output_file);
         if (job.output_file) selectVideo(job.output_file);
       } catch (err) {
@@ -4543,7 +4572,7 @@
           end: document.getElementById('gta-end').value,
           title: document.getElementById('gta-title').value,
         });
-        box.textContent = 'Hoàn tất: ' + job.output_file + ' · Mở ngay ở Duyệt & Sửa NLE!';
+        box.textContent = 'Hoàn tất: ' + job.output_file + ' · Mở ngay ở Duyệt & sửa!';
         showToast('Xuất xong ' + job.output_file);
         if (job.output_file) selectVideo(job.output_file);
       } catch (err) {
@@ -4934,6 +4963,20 @@
     let activeTaskIdForCancel = null;
     let lastDoctorSnapshot = null;
 
+    // Chỉ báo lỗi ở mọi màn với việc chạy trong lần mở này; lỗi cũ vẫn nằm ở "Tất cả công cụ".
+    const watchedTasks = new Set();
+    let taskTimer = null;
+    function watchTasks() {
+      if (taskTimer) return;
+      taskTimer = setTimeout(async () => {
+        taskTimer = null;
+        const data = await fetch('/api/tasks', { headers: authHeaders }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+        if (!data) return loadState();
+        renderUnifiedStatusBar(data.tasks || []);
+        if (!taskTimer) loadState();
+      }, 2000);
+    }
+
     function renderUnifiedStatusBar(tasks, hw, dbBackend) {
       const dbBadge = document.getElementById('usb-db-badge');
       const hwBadge = document.getElementById('usb-hw-badge');
@@ -4966,9 +5009,11 @@
       }
 
       const st = active.state || active.status || 'queued';
+      const busy = st === 'running' || st === 'queued';
       const known = Number.isFinite(active.progress_pct) || st !== 'running';
       const pct = Math.max(0, Math.min(100, Number(active.progress_pct ?? (st === 'done' ? 100 : 0))));
-      document.getElementById('unified-status-bar').dataset.busy = st === 'running' || st === 'queued' ? '1' : st === 'done' || st === 'canceled' ? '' : 'alert';
+      document.getElementById('unified-status-bar').dataset.busy = busy ? '1' : watchedTasks.has(active.id) && st !== 'done' && st !== 'canceled' ? 'alert' : '';
+      if (busy) { watchedTasks.add(active.id); watchTasks(); }
       const badgeCls = st === 'done'
         ? 'badge-success'
         : (st === 'failed' || st === 'error' || st === 'interrupted')
@@ -5542,7 +5587,7 @@
       };
     })();
     /* ===== Boot ===== */
-    goTo(SCREEN_TITLES[location.hash.slice(1)] ? location.hash.slice(1) : 'create', true);
+    goTo(screenFromHash(), true);
     loadState();
     loadInfo();
   </script>

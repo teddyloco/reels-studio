@@ -19,7 +19,7 @@ test('studio UI: mọi nút điều hướng trỏ tới một màn có thật',
 
 test('studio UI: giữ thương hiệu, không màu tím, không phông Inter, không gọi phông từ mạng', () => {
   for (const source of [html, css]) {
-    assert.doesNotMatch(source, /#4f46e5|#6d6af8|#7c3aed|#a78bfa/i);
+    assert.doesNotMatch(source, /#4f46e5|#6d6af8|#7c3aed|#a78bfa|rgba?\(\s*(79,\s*70,\s*229|129,\s*140,\s*248|99,\s*102,\s*241|109,\s*106,\s*248|124,\s*58,\s*237)/i);
     assert.doesNotMatch(source, /["']Inter["']/);
     assert.doesNotMatch(source, /fonts\.(googleapis|gstatic)\.com/);
   }

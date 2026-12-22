@@ -37,7 +37,7 @@ h1, h2, h3, h4, .page-title, .card-title, .brand-name, .tile-title, .quick-card-
 .card-title { font-size: 17px; }
 .card-sub, .field-hint { font-size: 13.5px; }
 code, kbd { font-size: 12.5px; overflow-wrap: anywhere; }
-:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 ::selection { background: var(--spark); color: var(--spark-foreground); }
 
 /* --- Nút, ô nhập: vùng chạm tối thiểu 44px trên điện thoại --- */
@@ -334,3 +334,18 @@ a.btn { text-decoration: none; }
 }
 /* Nền gần đặc để chữ cuộn phía sau không lẫn vào nhãn tab. */
 .tabbar { background: color-mix(in srgb, var(--background) 97%, transparent); }
+.nav-group-toggle:disabled { opacity: 1; }
+.v4-mode-card.is-active .card-sub, .v4-mode-card.is-active .v4-mode-head { color: var(--foreground); }
+.track-tag, .cr-mode span { min-width: 0; }
+@media (max-width: 899px) {
+  /* Tên việc đang chạy nằm riêng một dòng để đọc được trước khi bấm Hủy. */
+  .unified-status-bar { flex-wrap: wrap; padding: 10px 12px; }
+  .usb-left { flex: 1 1 100%; flex-wrap: wrap; }
+  #usb-task-label { flex: 1 1 60%; white-space: normal; overflow-wrap: anywhere; }
+  .unified-status-bar[data-busy="1"] .usb-right { width: 100%; }
+  .unified-status-bar[data-busy="1"] .usb-track { flex: 1; width: auto; }
+}
+@media (min-width: 900px) and (max-width: 1099px) {
+  .creator { grid-template-columns: minmax(0, 1fr) minmax(220px, 30%); }
+  .creator form { padding: 24px; }
+}
