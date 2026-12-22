@@ -140,7 +140,7 @@ final class ReelsStudioUITests: XCTestCase {
 
     /// Mở dự án và dựng một video để các bài kiểm phím tắt có dữ liệu.
     private func makeVideo(_ project: String) {
-        launch()
+        launch(["REELS_FOCUS_LOG": library.appendingPathComponent("focus.log").path])
         createProject(project)
         fillVideoForm()
         element("create.submit").click()
@@ -167,7 +167,9 @@ final class ReelsStudioUITests: XCTestCase {
                 .write(to: URL(fileURLWithPath: out).appendingPathComponent("debug-typed.png"))
         }
         let typed = text.value as? String ?? ""
-        XCTAssertTrue(typed.contains("mới"), "chữ không vào ô cảnh, giá trị: \(typed)")
+        let focus = (try? String(contentsOf: library.appendingPathComponent("focus.log"), encoding: .utf8)) ?? ""
+        let owners = focus.split(separator: "\n").suffix(8).joined(separator: " > ")
+        XCTAssertTrue(typed.contains("mới"), "chữ không vào ô cảnh, giá trị: \(typed); con trỏ lần lượt ở: \(owners)")
         XCTAssertTrue(element("workbench.render").isEnabled, "đã sửa chữ mà nút Dựng lại vẫn tắt")
         app.typeKey("r", modifierFlags: .command)
         let deadline = Date().addingTimeInterval(420)

@@ -5,11 +5,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var onQuit: (() -> Void)?
     private var keyMonitor: Any?
     var onSpace: (() -> Bool)?
+    private var focusWatch: NSKeyValueObservation?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let env = ProcessInfo.processInfo.environment
         if let appearance = env["REELS_APPEARANCE"] {
             NSApp.appearance = NSAppearance(named: appearance == "dark" ? .darkAqua : .aqua)
+        }
+        // Chỉ bật khi test cần biết thành phần nào đang giữ con trỏ bàn phím.
+        if let path = env["REELS_FOCUS_LOG"] {
+            DispatchQueue.main.async { [weak self] in
+                self?.focusWatch = NSApp.windows.first?.observe(\.firstResponder) { window, _ in
+                    let line = window.firstResponder.map { String(describing: type(of: $0)) } ?? "nil"
+                    let old = (try? String(contentsOfFile: path, encoding: .utf8)) ?? ""
+                    try? (old + line + "\n").write(toFile: path, atomically: true, encoding: .utf8)
+                }
+            }
         }
         // Space phát/dừng, trừ khi đang gõ chữ hoặc đang đứng trên một nút.
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in

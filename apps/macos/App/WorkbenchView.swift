@@ -1,18 +1,26 @@
 import SwiftUI
 import AVKit
 
+/// Trình phát không nhận con trỏ bàn phím, để không giành nó của ô sửa chữ bên cạnh.
+/// Space vẫn phát/dừng nhờ bộ bắt phím ở AppDelegate.
+final class PassivePlayerView: AVPlayerView {
+    override var acceptsFirstResponder: Bool { false }
+}
+
 /// AVPlayerView chuẩn của AVKit.
 struct PlayerView: NSViewRepresentable {
     let player: AVPlayer
     func makeNSView(context: Context) -> AVPlayerView {
-        let view = AVPlayerView()
+        let view = PassivePlayerView()
         view.controlsStyle = .inline
         view.videoGravity = .resizeAspect
         view.player = player
         view.setAccessibilityIdentifier("workbench.player")
         return view
     }
-    func updateNSView(_ view: AVPlayerView, context: Context) { view.player = player }
+    func updateNSView(_ view: AVPlayerView, context: Context) {
+        if view.player !== player { view.player = player }
+    }
 }
 
 /// Khung 9:16 kèm dòng cho VoiceOver và test biết video có phát được không.
