@@ -184,6 +184,67 @@ describe('Reels Studio v4.1 — Suite 1: Quickstart Wizard (reels quick + MCP re
     );
   });
 
+  test('2c. reels quick --data never overwrites the user data file (direct, relative, symlinked out-dir)', async () => {
+    const kernel = await loadKernelWithQuickstart();
+    const body = JSON.stringify({ points: ['Ý riêng của tôi'] });
+    const cases = [
+      ['index.html', 'ecommerce-flash-sale'],
+      ['template-data.json', 'ecommerce-flash-sale'],
+      ['script.txt', 'ecommerce-flash-sale'],
+      ['quick-guide.json', 'ecommerce-flash-sale'],
+      ['sfx-cues.json', 'desk-journal'],
+      ['desk-journal.mp4', 'desk-journal'],
+      ['desk-journal.mp4.provenance.json', 'desk-journal'],
+    ];
+    for (const [i, [name, template]] of cases.entries()) {
+      const dir = path.join(TMP_ROOT, `quick-overlap-${i}`);
+      fs.mkdirSync(dir);
+      const link = `${dir}-link`;
+      fs.symlinkSync(dir, link);
+      const dataFile = path.join(dir, name);
+      fs.writeFileSync(dataFile, body);
+      for (const [data, outDir] of [[dataFile, dir], [path.relative(process.cwd(), dataFile), link]]) {
+        await assert.rejects(
+          () => kernel.runCommand('quick', ['Balo du lịch'], { template, data, 'out-dir': outDir, render: true }),
+          (err) => err instanceof ReelsStudioError && err.code === ERROR_CODES.PATH_FORBIDDEN,
+          `${name}: phải từ chối ghi đè`,
+        );
+        assert.equal(fs.readFileSync(dataFile, 'utf8'), body);
+        assert.deepEqual(fs.readdirSync(dir), [name], `${name}: không được ghi gì`);
+      }
+    }
+
+    const wrapped = path.join(TMP_ROOT, 'quick-wrapped.json');
+    fs.writeFileSync(wrapped, JSON.stringify({ id: 'vox-collage', version: '4.1.0', data: { title: 'Cũ' } }));
+    const outDir = path.join(TMP_ROOT, 'quick-wrapped-out');
+    await assert.rejects(
+      () => kernel.runCommand('quick', ['Balo du lịch'], { data: wrapped, 'out-dir': outDir }),
+      (err) => err instanceof ReelsStudioError && err.code === ERROR_CODES.INPUT_INVALID && /template-data\.json/.test(err.message),
+    );
+    assert.ok(!fs.existsSync(outDir));
+  });
+
+  test('2d. reels quick keeps every point, the cta and the prices on every template', async () => {
+    const kernel = await loadKernelWithQuickstart();
+    const points = Array.from({ length: 6 }, (_, i) => `Ý riêng thứ ${'ABCDEF'[i]}`);
+    const extra = { cta: 'Nhắn shop để đặt', price: '450.000đ', 'old-price': '600.000đ', discount: 'Tặng kèm túi' };
+    const { templates } = await kernel.runCommand('template', ['ls'], {});
+
+    const dataFile = path.join(TMP_ROOT, 'quick-all-data.json');
+    fs.writeFileSync(dataFile, JSON.stringify({ subtitle: 'Phụ đề của tôi' }));
+
+    for (const { id } of templates) {
+      const outDir = path.join(TMP_ROOT, `quick-all-${id}`);
+      await kernel.runCommand('quick', ['Balo du lịch'], { template: id, points: points.join(';'), data: dataFile, ...extra, 'out-dir': outDir });
+      const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
+      const missing = [...points, ...Object.values(extra)].filter((t) => !html.includes(t));
+      assert.deepEqual(missing, [], `${id}: mất nội dung người dùng`);
+      const { data } = JSON.parse(fs.readFileSync(path.join(outDir, 'template-data.json'), 'utf8'));
+      // Story deck chỉ vẽ 4 thẻ mỗi cảnh: dư phải sang cảnh mới.
+      for (const scene of data.scenes || []) assert.ok((scene.steps || []).length <= 4, `${id}: cảnh quá 4 ý`);
+    }
+  });
+
   test('3. reels quick --out-dir scaffolds real index.html, script.txt & quick-guide.json (3-step guide) + works via MCP tool', async () => {
     const kernel = await loadKernelWithQuickstart();
     const outDir = path.join(TMP_ROOT, 'quick-bds-demo');
