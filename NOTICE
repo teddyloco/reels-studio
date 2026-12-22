@@ -69,6 +69,16 @@ BUNDLED OPEN-SOURCE COMPONENTS (MIT / BSD-3-Clause / Apache-2.0)
     references, plus Three.js r170 ES module + examples/jsm vendored at
     skills/explainer-video/vendor/three/ (Copyright 2010-2024 Three.js Authors, MIT).
 
+13. Studio web fonts (engine/web/fonts/): Bricolage Grotesque, Be Vietnam Pro, JetBrains Mono
+    Copyright 2022 The Bricolage Grotesque Project Authors
+    Copyright 2021 The Be Vietnam Pro Project Authors
+    Copyright 2020 The JetBrains Mono Project Authors
+    License: SIL Open Font License 1.1 (see engine/web/fonts/OFL-*.txt)
+
+14. Tailwind CSS v4 (utility classes compiled into engine/web/studio.css; not a runtime dependency)
+    Copyright (c) Tailwind Labs, Inc.
+    License: MIT (see MIT License Text below)
+
 -------------------------------------------------------------------------------
 MIT License Text (Applies to Reels Studio, Three.js, Rough.js, Director 3D,
 Papercraft, Canvas Video Animate, Motion Skills Video Pack, Three.js 3D
