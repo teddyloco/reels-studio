@@ -35,6 +35,7 @@ export function creatorOptions() {
     voices: VIENEU_PRESET_VOICES,
     styles: Array.from(styles, ([id, [name]]) => ({ id, name })),
     ai_issue: aiIssue(),
+    tts_available: Boolean(resolveVieneuPython() || whichBin(['vieneu-tts', 'vieneu'])),
   };
 }
 

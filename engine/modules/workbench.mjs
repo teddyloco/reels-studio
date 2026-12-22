@@ -13,6 +13,9 @@ import { ensureContainedNonSymlink, ensureDirSafe, safeWriteText } from '../core
 import { getReviewStatus } from './quality.mjs';
 import { creatorIssue, creatorOptions, runCreator, samplePath } from '../core/studio-creator.mjs';
 import { handleSound, serveWalzer } from '../core/studio-sound.mjs';
+import { readUserSettings, settingsEnabled, writeUserSettings } from '../core/user-settings.mjs';
+import { appTemplates, parseRenderRequest, projectFolder, runTemplateRender } from '../core/studio-app.mjs';
+import { cancelJobScope, createJobScope, jobContext, killTree, listDescendants } from '../core/job-runtime.mjs';
 
 const STUDIO_HTML_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../web/studio.html');
 
@@ -135,7 +138,10 @@ function listProjectMedia(projectDir) {
 }
 
 function renderStudioHtml(port) {
-  return fs.readFileSync(STUDIO_HTML_PATH, 'utf8').replaceAll('__STUDIO_PORT__', String(port));
+  const html = fs.readFileSync(STUDIO_HTML_PATH, 'utf8').replaceAll('__STUDIO_PORT__', String(port));
+  if (!settingsEnabled()) return html;
+  // Bản cài Windows: lối vào màn tạo video từ mẫu và Cài đặt.
+  return html.replace(/<body[^>]*>/, (tag) => `${tag}<p style="margin:0;padding:8px 16px;background:#a8ff3e"><a style="color:#0e1116;font-weight:600" href="/make">Tạo video từ mẫu · Cài đặt</a></p>`);
 }
 
 function sanitizeSlug(raw, fallback = 'job') {
@@ -251,6 +257,7 @@ export async function createStudioServer({
   const jobStore = new Map();
   const asyncQueue = [];
   const sseClients = new Map();
+  const jobScopes = new Map();
   let activeAsyncWorkers = 0;
   const MAX_ASYNC_CONCURRENCY = 1;
   let cachedDoctor = null;
@@ -423,13 +430,35 @@ export async function createStudioServer({
         return;
       }
 
+      if (req.method === 'GET' && urlObj.pathname === '/make') {
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
+          'X-Frame-Options': 'DENY',
+          'Content-Security-Policy': "default-src 'self'; media-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'",
+        });
+        res.end(fs.readFileSync(path.resolve(path.dirname(STUDIO_HTML_PATH), 'make.html'), 'utf8'));
+        return;
+      }
+      if (urlObj.pathname === '/api/settings' && settingsEnabled()) {
+        if (req.method === 'GET') return sendJson(res, 200, { ok: true, settings: readUserSettings({ mask: true }) });
+        if (req.method === 'POST') {
+          writeUserSettings(await readJsonBody(req));
+          return sendJson(res, 200, { ok: true, settings: readUserSettings({ mask: true }) });
+        }
+      }
+
       if (req.method === 'GET' && urlObj.pathname.startsWith('/walzer/')) {
         return serveWalzer(res, urlObj.pathname, sendJson);
       }
       if (req.method === 'POST' && ['/api/sound/mix', '/api/sound/import'].includes(urlObj.pathname)) {
-        return await handleSound(req, res, urlObj, absProj, sendJson);
+        return await handleSound(req, res, urlObj, projectFolder(absProj, urlObj.searchParams.get('folder')), sendJson);
       }
 
+      if (req.method === 'GET' && urlObj.pathname === '/api/templates') {
+        return sendJson(res, 200, { ok: true, templates: appTemplates() });
+      }
       if (req.method === 'GET' && urlObj.pathname === '/api/creator') {
         return sendJson(res, 200, creatorOptions());
       }
@@ -550,6 +579,8 @@ export async function createStudioServer({
         if (qIdx >= 0) {
           asyncQueue.splice(qIdx, 1);
         }
+
+        cancelJobScope(jobScopes.get(taskId));
 
         const existingJob = jobStore.get(taskId);
         const existingTask = db.getRenderTask(taskId);
@@ -1156,8 +1187,18 @@ export async function createStudioServer({
           job.progress_pct = 20;
           job.started_at = new Date().toISOString();
           emitJobEvent(job);
+          const scope = createJobScope({
+            onStdout: (chunk) => {
+              const frame = [...chunk.matchAll(/frame (\d+)\/(\d+)/g)].pop();
+              if (!frame || scope.canceled) return;
+              job.progress_pct = Math.min(95, 20 + Math.floor((75 * Number(frame[1])) / Number(frame[2])));
+              job.summary = `Đang dựng khung hình ${frame[1]}/${frame[2]}`;
+              emitJobEvent(job);
+            },
+          });
+          jobScopes.set(job.id, scope);
           Promise.resolve()
-            .then(fn)
+            .then(() => jobContext.run(scope, fn))
             .then((result) => {
               if (job.status === 'canceled' || job.state === 'canceled') return;
               job.status = 'done';
@@ -1181,6 +1222,7 @@ export async function createStudioServer({
               emitJobEvent(job);
             })
             .finally(() => {
+              jobScopes.delete(job.id);
               activeAsyncWorkers--;
               pumpAsyncQueue();
             });
@@ -1218,6 +1260,14 @@ export async function createStudioServer({
           const message = creatorIssue(action, p);
           if (message) return sendJson(res, 400, { ok: false, error: { code: ERROR_CODES.INPUT_INVALID, message } });
         }
+        if (action === 'template-render') {
+          try {
+            parseRenderRequest(p);
+            projectFolder(absProj, p.folder);
+          } catch (err) {
+            return sendJson(res, 400, { ok: false, error: { code: ERROR_CODES.INPUT_INVALID, message: err.message } });
+          }
+        }
         const jobId = `job-${Date.now().toString(36)}-${crypto.randomBytes(2).toString('hex')}`;
         const job = {
           id: jobId,
@@ -1236,6 +1286,7 @@ export async function createStudioServer({
           job,
           fn: async () => {
             if (isCreator) return runCreator({ kernel, projectDir: absProj, job, params: p, emit: emitJobEvent });
+            if (action === 'template-render') return runTemplateRender({ kernel, projectDir: absProj, job, params: p });
             const d3Res = await runStudioAction(action, p, job);
             if (d3Res !== null) return d3Res;
             if (action === 'doctor') {
@@ -1878,6 +1929,8 @@ export async function createStudioServer({
     defaultProjectId,
     startupRecovery,
     close: async () => {
+      asyncQueue.length = 0;
+      for (const scope of jobScopes.values()) cancelJobScope(scope);
       await reaper.reapAllActive({
         reason: 'Workbench đã đóng trước khi tác vụ hoàn tất.',
         markState: 'interrupted',
@@ -1891,7 +1944,10 @@ export async function createStudioServer({
         }
       }
       sseClients.clear();
-      await new Promise((resolve) => server.close(() => resolve()));
+      await new Promise((resolve) => {
+        server.close(() => resolve());
+        server.closeAllConnections();
+      });
       db.close();
     },
   };
@@ -1947,9 +2003,25 @@ export default {
         );
 
         await new Promise((resolve) => {
-          const stop = () => studio.close().then(resolve);
+          let watch = null;
+          let stopping = false;
+          const stop = () => {
+            if (stopping) return;
+            stopping = true;
+            clearInterval(watch);
+            // Gồm cả tiến trình chạy ngoài hàng đợi (trộn âm thanh, /api/action).
+            for (const pid of listDescendants(process.pid)) killTree(pid);
+            studio.close().then(resolve);
+          };
           process.once('SIGINT', stop);
           process.once('SIGTERM', stop);
+          // App bị ép tắt thì không gửi được SIGTERM: tự thoát khi tiến trình cha mất.
+          const parent = Number(process.env.REELS_STUDIO_PARENT_PID);
+          if (Number.isInteger(parent) && parent > 1) {
+            watch = setInterval(() => {
+              if (process.ppid !== parent) stop();
+            }, 500);
+          }
         });
         return { __streamed: true };
       },
