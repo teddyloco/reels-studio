@@ -441,7 +441,9 @@ export function mapStoryDeckBrief(worldId, brief = {}, points = []) {
 
 export function buildStoryDeckHtml(worldId, data = {}, options = {}) {
   const world = STORY_DECK_WORLDS[worldId] || STORY_DECK_WORLDS['desk-journal'];
-  const merged = { ...(DEFAULT_STORIES[world.id] || DEFAULT_STORIES['desk-journal']), ...(data || {}) };
+  const merged = data?.contentOnly
+    ? { ...data }
+    : { ...(DEFAULT_STORIES[world.id] || DEFAULT_STORIES['desk-journal']), ...(data || {}) };
   const cast = STORY_DECK_CAST.some((c) => c.id === merged.cast) ? merged.cast : world.defaultCast;
   const customAccent = /^#[0-9a-f]{6}$/i.test(String(merged.accent || '').trim()) ? String(merged.accent).trim() : null;
   const palette = {
@@ -459,7 +461,7 @@ export function buildStoryDeckHtml(worldId, data = {}, options = {}) {
     const bits = [
       s.tab, s.kicker, s.headline, s.title, s.sub, s.mythText, s.factText,
       s.note, s.quote, s.body, s.captionText,
-      ...(Array.isArray(s.steps) ? s.steps.map((x) => `${x.title} ${x.desc}`) : []),
+      ...(Array.isArray(s.steps) ? s.steps.map((x) => `${x.title} ${x.desc || ''}`) : []),
       ...(Array.isArray(s.items) ? s.items : []),
     ].filter(Boolean).join(' · ');
     return `<li>${esc(bits)}</li>`;

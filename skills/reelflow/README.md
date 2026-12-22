@@ -32,7 +32,7 @@ node scripts/check.mjs
 
 ## Kiến trúc thư mục
 
-- `manifest.json` — khai báo Chrome MV3, quyền tối thiểu (`storage`, `tabs`, `scripting`, `sidePanel`) và đúng 5 host provider.
+- `manifest.json` — khai báo Chrome MV3, quyền tối thiểu (`storage`, `tabs`, `sidePanel`) và đúng 5 host provider.
 - `background.js` — service worker ESM điều phối hàng đợi tuần tự, retry, timeout tab và lưu trạng thái.
 - `sidepanel/` — giao diện Side Panel (`index.html`, `sidepanel.css`, `sidepanel.js`, `op-page.js`) và bộ máy workflow thuần ESM (`workflow-engine.js`).
 - `motion/motion-model.js` — mô hình tách khung và kiểm tra tính hợp lệ cho Motion Studio (pure ESM).

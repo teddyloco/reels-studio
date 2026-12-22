@@ -5,12 +5,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ReelsStudioError, ERROR_CODES } from './errors.mjs';
 import { redactText } from './paths.mjs';
+import { jobContext } from './job-runtime.mjs';
 
 const DEFAULT_TIMEOUT_MS = 120_000;
 const DEFAULT_MAX_BYTES = 16 * 1024 * 1024;
 
 export function whichBin(candidates, extraPaths = []) {
-  const names = Array.isArray(candidates) ? candidates : [candidates];
+  const bare = Array.isArray(candidates) ? candidates : [candidates];
+  // Windows: tệp thực thi mang đuôi .exe.
+  const names = process.platform === 'win32'
+    ? bare.flatMap((n) => (n && !path.extname(n) ? [`${n}.exe`, n] : [n]))
+    : bare;
   const pathDirs = (process.env.PATH || '').split(path.delimiter).filter(Boolean);
 
   for (const candidate of names) {
@@ -68,6 +73,11 @@ export function runCmd(bin, args = [], opts = {}) {
     return Promise.reject(new ReelsStudioError(ERROR_CODES.INPUT_INVALID, 'Command arguments must be an array'));
   }
 
+  const scope = jobContext.getStore();
+  if (scope?.canceled) {
+    return Promise.reject(new ReelsStudioError(errorCode, 'Job canceled'));
+  }
+
   return new Promise((resolve, reject) => {
     const child = spawn(bin, args.map(String), {
       shell: false,
@@ -75,6 +85,11 @@ export function runCmd(bin, args = [], opts = {}) {
       env: env ? { ...process.env, ...env } : process.env,
       stdio: ['pipe', 'pipe', 'pipe'],
     });
+
+    if (scope && child.pid) {
+      scope.pids.add(child.pid);
+      child.once('exit', () => scope.pids.delete(child.pid));
+    }
 
     const outChunks = [];
     const errChunks = [];
@@ -106,6 +121,7 @@ export function runCmd(bin, args = [], opts = {}) {
     };
 
     child.stdout.on('data', (chunk) => {
+      scope?.onStdout?.(String(chunk));
       if (outLen < maxOutputBytes) {
         outChunks.push(chunk);
         outLen += chunk.length;

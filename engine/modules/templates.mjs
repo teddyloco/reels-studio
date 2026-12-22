@@ -7,6 +7,7 @@ import path from 'node:path';
 import { ERROR_CODES, ReelsStudioError } from '../core/errors.mjs';
 import { REPO_ROOT, VERSION, ZERO_PAYWALL, ZERO_WATERMARK } from '../core/kernel.mjs';
 import { ensureDirSafe, guardNotOverwriteSource, publishStagedFile, withSafeTempDir } from '../core/paths.mjs';
+import { buildContentOnlyData } from '../core/content-only.mjs';
 import {
   buildStoryDeckHtml,
   buildStoryDeckSfxCues,
@@ -25,6 +26,34 @@ function esc(s) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
+
+// Chế độ contentOnly (reels quick): không bao giờ chèn chữ/số mẫu vào chỗ người dùng để trống.
+const demo = (data, value) => (data.contentOnly ? '' : value);
+const demoList = (data, list) => (data.contentOnly ? [] : list);
+// contentOnly: nhịp hiện từng mục co theo số mục, để mục cuối vẫn hiện trước khi hết video.
+const stagger = (data, fixed, count, dur) => (data.contentOnly ? Math.min(fixed, Number(((dur * 0.6) / Math.max(1, count)).toFixed(3))) : fixed);
+
+// contentOnly: nhiều nội dung quá khung thì thu nhỏ cả cột (zoom) cho vừa, không để rơi ra ngoài.
+const CONTENT_ONLY_FIT = `<script>
+(function(){
+  const stage=document.getElementById('stage');
+  if(!stage||getComputedStyle(stage).display!=='flex')return;
+  const flow=[...stage.children].filter((el)=>{const s=getComputedStyle(el);return s.position!=='absolute'&&s.display!=='none';});
+  const still=document.createElement('style');still.textContent='#stage *{transform:none!important}';document.head.appendChild(still);
+  const over=()=>{const limit=stage.getBoundingClientRect().bottom-parseFloat(getComputedStyle(stage).paddingBottom);return flow.some((el)=>el.getBoundingClientRect().bottom>limit+1);};
+  for(let k=0.96;k>=0.4&&over();k-=0.04)flow.forEach((el)=>{el.style.zoom=k.toFixed(2);});
+  still.remove();
+})();
+</script></body>`;
+
+const CONTENT_ONLY_CSS = `<style>
+.kicker:empty,.sub:empty,.foot:empty,.tag:empty,.stat:empty,.sec-metric:empty,.sec-d:empty,.c-stat:empty,.c-desc:empty,
+.dish-price:empty,.dish-desc:empty,.dish-badge:empty,.st-dur:empty,.st-detail:empty,.act-yr:empty,.act-s:empty,.tk-sym:empty,
+.tk-price:empty,.sp-role:empty,.b-tag:empty,.pid:empty,.p-sum:empty,.b-pill:empty,#boom:empty,#c-body:empty,#b-body:empty,
+#cta:empty,#cta-box:empty,.q-body:empty,h1:empty{display:none!important}
+.clip:has(.stat:empty){grid-template-columns:1fr}
+.mini-strip,.pills:empty{display:none!important}
+</style></head>`;
 
 function safeJsonEmbed(val) {
   return JSON.stringify(val)
@@ -941,7 +970,7 @@ export function mapBriefToTemplateData(templateId, brief = {}) {
 // ============================================================================
 
 function renderPapercutHtml(data) {
-  const slides = Array.isArray(data.slides) && data.slides.length ? data.slides : CATALOG_BY_ID.get('papercut-reel').defaultData.slides;
+  const slides = Array.isArray(data.slides) && data.slides.length ? data.slides : demoList(data, CATALOG_BY_ID.get('papercut-reel').defaultData.slides);
   const dur = Number(data.duration) || 12;
   const payload = safeJsonEmbed({ slides, dur, accent: data.accent || '#E11D48' });
   const hiddenStepsMarkup = slides
@@ -970,8 +999,9 @@ h1{font-family:Georgia,serif;font-style:italic;font-size:60px;line-height:1.08;c
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 </style></head><body><div id="stage">
 <div id="sun"></div><div class="paper-layer" id="l1"></div><div class="paper-layer" id="l2"></div><div class="paper-layer" id="l3"></div>
-<div id="hud"><div class="kicker">${esc(data.kicker)}</div><h1>${esc(data.title)}</h1><div class="pills" id="pills">${slides.map((s, i) => `<span class="pill" data-idx="${i}">0${i + 1}</span>`).join('')}</div></div>
+<div id="hud"><div class="kicker">${esc(data.kicker)}</div><h1>${esc(data.title)}</h1>${data.contentOnly && data.subtitle ? `<div style="margin-top:12px;font-size:28px;font-weight:700">${esc(data.subtitle)}</div>` : ''}<div class="pills" id="pills">${slides.map((s, i) => `<span class="pill" data-idx="${i}">0${i + 1}</span>`).join('')}</div></div>
 <div id="card"><div class="c-badge" id="c-badge"></div><div id="c-head"></div><div id="c-body"></div></div>
+${data.contentOnly && data.cta ? `<div id="cta" style="position:absolute;left:64px;right:150px;bottom:310px;z-index:25;text-align:center;padding:20px 28px;border-radius:999px;background:#1E1B18;color:#FDE047;font-size:30px;font-weight:900">${esc(data.cta)}</div>` : ''}
 <ul class="sr-only">${hiddenStepsMarkup}</ul>
 </div><script>
 const D=${payload};window.ready=false;
@@ -987,7 +1017,7 @@ function __render(t){
   l3.style.transform='translateY('+(22*Math.cos(p*Math.PI)).toFixed(1)+'px)';
   const idx=Math.min(D.slides.length-1,Math.floor(p*D.slides.length));
   const localP=(p*D.slides.length)-idx;
-  const s=D.slides[idx];
+  const s=D.slides[idx]||{};
   cb.textContent=s.badge||('BƯỚC 0'+(idx+1));ch.textContent=s.heading||'';cd.textContent=s.detail||'';
   pills.forEach((el,i)=>el.classList.toggle('on',i===idx));
   const pop=clamp(localP/0.18,0,1);const ease=1-Math.pow(1-pop,3);
@@ -998,7 +1028,7 @@ ${buildTimelineBootstrapJs('__render', 'D.dur')}
 }
 
 function renderVoxCollageHtml(data) {
-  const cards = Array.isArray(data.cards) && data.cards.length ? data.cards : CATALOG_BY_ID.get('vox-collage').defaultData.cards;
+  const cards = Array.isArray(data.cards) && data.cards.length ? data.cards : demoList(data, CATALOG_BY_ID.get('vox-collage').defaultData.cards);
   const dur = Number(data.duration) || 12;
   const payload = safeJsonEmbed({ cards, dur, accent: data.accent || '#FACC15' });
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"/><meta name="viewport" content="width=1080,height=1920,initial-scale=1"/>
@@ -1029,7 +1059,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function __render(t){
   const time=clamp(Number(t)||0,0,D.dur);
   els.forEach((el,i)=>{
-    const st=0.35+i*(D.dur*0.24);const p=clamp((time-st)/0.72,0,1);const e=1-Math.pow(1-p,3);
+    const st=0.35+i*(D.dur*${data.contentOnly ? Math.min(0.24, 0.6 / Math.max(1, cards.length)) : 0.24});const p=clamp((time-st)/0.72,0,1);const e=1-Math.pow(1-p,3);
     const rot=(i%2===0?-1.8:1.6)*(0.35+0.65*(1-e));
     el.style.opacity=e.toFixed(3);
     el.style.transform='translateX('+((i%2===0?-1:1)*(1-e)*120).toFixed(1)+'px) rotate('+rot.toFixed(2)+'deg)';
@@ -1040,7 +1070,7 @@ ${buildTimelineBootstrapJs('__render', 'D.dur')}
 }
 
 function renderComicHypeHtml(data) {
-  const panels = Array.isArray(data.panels) && data.panels.length ? data.panels : CATALOG_BY_ID.get('comic-hype').defaultData.panels;
+  const panels = Array.isArray(data.panels) && data.panels.length ? data.panels : demoList(data, CATALOG_BY_ID.get('comic-hype').defaultData.panels);
   const dur = Number(data.duration) || 10;
   const payload = safeJsonEmbed({ panels, dur, accent: data.accent || '#F97316' });
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"/><meta name="viewport" content="width=1080,height=1920,initial-scale=1"/>
@@ -1072,7 +1102,7 @@ function __render(t){
   const time=Math.max(0,Math.min(D.dur,Number(t)||0)),p=time/D.dur;
   const idx=Math.min(D.panels.length-1,Math.floor(p*D.panels.length));
   const lp=(p*D.panels.length)-idx;
-  const it=D.panels[idx];
+  const it=D.panels[idx]||{boom:'',line:''};
   boom.textContent=it.boom;line.textContent=it.line;
   chips.forEach((c,i)=>c.classList.toggle('active',i===idx));
   const bounce=lp<0.2?0.75+0.32*(lp/0.2):1.07-0.07*Math.min(1,(lp-0.2)/0.25);
@@ -1082,8 +1112,56 @@ ${buildTimelineBootstrapJs('__render', 'D.dur')}
 </script></body></html>`;
 }
 
+// contentOnly: xuống dòng và co chữ cho vừa canvas, không cắt chữ người dùng.
+const WHITEBOARD_FULL_TEXT_JS = `  const cols=['#1D4ED8','#059669','#D97706','#7C3AED'];
+  const n=Math.max(1,D.steps.length);
+  const font=(weight,px)=>weight+' '+px+'px -apple-system,sans-serif';
+  const wrap=(text,f)=>{
+    ctx.font=f;const lines=[];let line='';
+    String(text||'').split(/\\s+/).filter(Boolean).forEach((word)=>{
+      if(line&&ctx.measureText(line+' '+word).width<=840){line+=' '+word;return;}
+      if(line)lines.push(line);
+      line='';
+      for(const ch of word){
+        if(line&&ctx.measureText(line+ch).width>840){lines.push(line);line='';}
+        line+=ch;
+      }
+    });
+    if(line)lines.push(line);
+    return lines;
+  };
+  let boxes,gap,k=1;
+  for(;;){
+    gap=Math.max(8,44*k);
+    boxes=D.steps.map((st)=>{
+      const lf=34*k,nf=25*k,label=wrap(st.label,font(900,lf)),note=wrap(st.note,font(600,nf));
+      return{label,note,lf,nf,h:36*k+label.length*lf*1.25+note.length*nf*1.3};
+    });
+    if(k<=0.2||boxes.reduce((a,b)=>a+b.h+gap,0)-gap<=826)break;
+    k-=0.04;
+  }
+  let y=24;
+  boxes.forEach((b,i)=>{
+    const top=y;y+=b.h+gap;
+    const pr=Math.max(0,Math.min(1,(p-i*(0.72/n))/0.22));
+    if(pr<=0)return;
+    ctx.save();ctx.globalAlpha=pr;
+    if(rc){
+      rc.rectangle(24,top,904,b.h,{stroke:cols[i%cols.length],strokeWidth:4,fill:'#FFFFFF',fillStyle:'solid',roughness:1.8,seed:10+i});
+      if(i<n-1&&pr>0.6)rc.line(476,top+b.h+4,476,top+b.h+gap-6,{stroke:'#0F172A',strokeWidth:4,roughness:1.4,seed:40+i});
+    }else{
+      ctx.fillStyle='#FFFFFF';ctx.strokeStyle=cols[i%cols.length];ctx.lineWidth=4;ctx.fillRect(24,top,904,b.h);ctx.strokeRect(24,top,904,b.h);
+    }
+    let base=top+18*k;
+    ctx.fillStyle=cols[i%cols.length];ctx.font=font(900,b.lf);
+    b.label.forEach((line)=>{base+=b.lf*1.25;ctx.fillText(line,56,base-b.lf*0.25);});
+    ctx.fillStyle='#334155';ctx.font=font(600,b.nf);
+    b.note.forEach((line)=>{base+=b.nf*1.3;ctx.fillText(line,56,base-b.nf*0.3);});
+    ctx.restore();
+  });`;
+
 function renderRoughWhiteboardHtml(data) {
-  const steps = Array.isArray(data.steps) && data.steps.length ? data.steps : CATALOG_BY_ID.get('rough-whiteboard').defaultData.steps;
+  const steps = Array.isArray(data.steps) && data.steps.length ? data.steps : demoList(data, CATALOG_BY_ID.get('rough-whiteboard').defaultData.steps);
   const dur = Number(data.duration) || 12;
   const payload = safeJsonEmbed({ steps, dur, accent: data.accent || '#1D4ED8' });
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"/><meta name="viewport" content="width=1080,height=1920,initial-scale=1"/>
@@ -1108,7 +1186,7 @@ const rc=typeof rough!=='undefined'?rough.canvas(canvas):null;
 function __render(t){
   const time=Math.max(0,Math.min(D.dur,Number(t)||0)),p=time/D.dur;
   ctx.clearRect(0,0,952,860);
-  const cols=['#1D4ED8','#059669','#D97706','#7C3AED'];
+${data.contentOnly ? WHITEBOARD_FULL_TEXT_JS : `  const cols=['#1D4ED8','#059669','#D97706','#7C3AED'];
   const n=Math.max(1,D.steps.length);
   const slotH=Math.min(260,Math.floor(820/n));
   const boxH=Math.max(135,slotH-48);
@@ -1129,14 +1207,14 @@ function __render(t){
     ctx.fillStyle=cols[i%cols.length];ctx.font='900 34px -apple-system,sans-serif';ctx.fillText(String(st.label||'').slice(0,46),56,y+Math.round(boxH*0.46));
     ctx.fillStyle='#334155';ctx.font='600 25px -apple-system,sans-serif';ctx.fillText(String(st.note||'').slice(0,58),56,y+Math.round(boxH*0.78));
     ctx.restore();
-  });
+  });`}
 }
 ${buildTimelineBootstrapJs('__render', 'D.dur')}
 </script></body></html>`;
 }
 
 function renderElevatedEditorialHtml(data) {
-  const beats = Array.isArray(data.beats) && data.beats.length ? data.beats : CATALOG_BY_ID.get('elevated-editorial').defaultData.beats;
+  const beats = Array.isArray(data.beats) && data.beats.length ? data.beats : demoList(data, CATALOG_BY_ID.get('elevated-editorial').defaultData.beats);
   const dur = Number(data.duration) || 12;
   const accent = data.accent || '#2563EB';
   const payload = safeJsonEmbed({ beats, dur, accent });
@@ -1180,7 +1258,7 @@ h1{font-family:Georgia,serif;font-style:italic;font-size:58px;line-height:1.08}
       (b, i) => `<div class="beat-row" data-i="${i}"><div class="beat-idx">0${i + 1}</div><div class="beat-txt">${esc(b.heading)}</div></div>`,
     )
     .join('')}</div>
-<div class="foot">${esc(data.subtitle || 'Editorial Motion · Sáng ↔ Tối tương phản cao')}</div>
+<div class="foot">${esc(data.subtitle || demo(data, 'Editorial Motion · Sáng ↔ Tối tương phản cao'))}</div>
 </div><script>
 const D=${payload};window.ready=false;
 const stage=document.getElementById('stage'),bar=document.getElementById('prog-bar');
@@ -1191,7 +1269,7 @@ function __render(t){
   bar.style.width=(p*100).toFixed(1)+'%';
   const idx=Math.min(D.beats.length-1,Math.floor(p*D.beats.length));
   const lp=(p*D.beats.length)-idx;
-  const beat=D.beats[idx];
+  const beat=D.beats[idx]||{};
   stage.className=beat.theme==='dark'?'dark':'light';
   bTag.textContent=beat.tag||('PHẦN 0'+(idx+1));
   bHead.textContent=beat.heading||'';
@@ -1208,15 +1286,16 @@ function renderIsometricKeynoteHtml(data) {
   const dur = Number(data.duration) || 12;
   const bullets = Array.isArray(data.deviceBullets) && data.deviceBullets.length
     ? data.deviceBullets
-    : ['VieNeu 48kHz', 'MapLibre 3D', '25 MIT Templates', 'Master 0 Rè'];
+    : demoList(data, ['VieNeu 48kHz', 'MapLibre 3D', '25 MIT Templates', 'Master 0 Rè']);
   const payload = safeJsonEmbed({
     dur,
-    title: data.title || 'Ra Mắt Sản Phẩm Chuẩn Keynote',
-    subtitle: data.subtitle || 'Three.js WebGL 30fps',
-    metricLabel: data.metricLabel || 'TĂNG TRƯỞNG LƯỢT XEM',
-    metricTarget: Number(data.metricTarget) || 100000,
-    metricUnit: data.metricUnit || 'LƯỢT XEM',
-    deviceTitle: data.deviceTitle || 'REELS STUDIO V4',
+    title: data.title || demo(data, 'Ra Mắt Sản Phẩm Chuẩn Keynote'),
+    subtitle: data.subtitle || demo(data, 'Three.js WebGL 30fps'),
+    metricLabel: data.metricLabel || demo(data, 'TĂNG TRƯỞNG LƯỢT XEM'),
+    metricTarget: Number(data.metricTarget) || demo(data, 100000),
+    metricUnit: data.metricUnit || demo(data, 'LƯỢT XEM'),
+    deviceTitle: data.deviceTitle || demo(data, 'REELS STUDIO V4'),
+    fixed: Boolean(data.contentOnly),
     deviceBullets: bullets,
   });
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"/><meta name="viewport" content="width=1080,height=1920,initial-scale=1"/>
@@ -1237,7 +1316,7 @@ h1{font-family:Georgia,serif;font-style:italic;font-size:60px;line-height:1.08;c
 </style></head><body><div id="stage">
 <canvas id="gl" width="1080" height="1920"></canvas>
 <div id="hud"><div class="kicker">${esc(data.kicker)}</div><h1>${esc(data.title)}</h1><div class="sub">${esc(data.subtitle)}</div></div>
-<div id="panel"><div class="ml">${esc(data.metricLabel || 'TĂNG TRƯỞNG')}</div><div class="mv" id="mv">0<span>${esc(data.metricUnit || 'LƯỢT XEM')}</span></div><div class="b-grid">${bullets.map((b) => `<span class="b-chip">${esc(b)}</span>`).join('')}</div></div>
+<div id="panel">${data.contentOnly && !Number(data.metricTarget) ? '' : `<div class="ml">${esc(data.metricLabel || demo(data, 'TĂNG TRƯỞNG'))}</div><div class="mv" id="mv">0<span>${esc(data.metricUnit || demo(data, 'LƯỢT XEM'))}</span></div>`}<div class="b-grid">${bullets.map((b) => `<span class="b-chip">${esc(b)}</span>`).join('')}</div></div>
 </div><script type="module">
 import * as THREE from './three.module.min.js';
 const D=${payload};window.ready=false;
@@ -1262,9 +1341,11 @@ function __render(t){
   const time=Math.max(0,Math.min(D.dur,Number(t)||0)),p=time/D.dur;
   const a=0.7+p*Math.PI*1.1;cam.position.set(Math.cos(a)*13.5,8.4,Math.sin(a)*13.5);cam.lookAt(0,1.6,0);
   phone.rotation.y=time*0.8;ring.rotation.z=time*1.4;
-  const val=Math.round(D.metricTarget*Math.pow(p,1.4));
-  mv.textContent=(val>=1000?(val/1000).toFixed(1).replace('.',',')+'K':String(val));
-  const sp=document.createElement('span');sp.textContent=D.metricUnit;mv.appendChild(sp);
+  if(mv){
+    const val=D.fixed?D.metricTarget:Math.round(D.metricTarget*Math.pow(p,1.4));
+    mv.textContent=D.fixed?val.toLocaleString('vi-VN'):(val>=1000?(val/1000).toFixed(1).replace('.',',')+'K':String(val));
+    const sp=document.createElement('span');sp.textContent=D.metricUnit;mv.appendChild(sp);
+  }
   renderer.render(scene,cam);
 }
 ${buildTimelineBootstrapJs('__render', 'D.dur')}
@@ -1304,9 +1385,9 @@ h1{font-family:Georgia,serif;font-style:italic;font-size:56px;line-height:1.08}
 .it-s{font-size:24px;opacity:0.86;font-weight:600;line-height:1.35}
 .foot{background:${dark ? 'rgba(30,41,59,0.9)' : '#0F172A'};color:#F8FAFC;border-radius:20px;padding:18px 28px;font-size:24px;font-weight:800;text-align:center}
 </style></head><body><div id="stage">
-<div><div class="kicker">${esc(data.kicker || templateId.toUpperCase())}</div><h1>${esc(data.title || templateId)}</h1></div>
+<div><div class="kicker">${esc(data.kicker || demo(data, templateId.toUpperCase()))}</div><h1>${esc(data.title || templateId)}</h1></div>
 <div id="list">${staticItemsHtml}</div>
-<div class="foot">${esc(data.footer || data.caption || data.subtitle || `Reels Studio v${VERSION} · MIT Template`)}</div>
+<div class="foot">${esc(data.footer || data.caption || data.subtitle || demo(data, `Reels Studio v${VERSION} · MIT Template`))}</div>
 </div><script>
 const D=${payload};window.ready=false;
 const els=[...document.querySelectorAll('#list .item')];
@@ -1330,8 +1411,8 @@ function renderGlbShowcaseHtml(data) {
     dur,
     glbFile: data.glbFile || null,
     accent: data.accent || '#38BDF8',
-    badgeLeft: data.badgeLeft || 'BLENDER 5.3.0 GLB',
-    badgeRight: data.badgeRight || '30 FPS · 0 RÈ',
+    badgeLeft: data.badgeLeft || demo(data, 'BLENDER 5.3.0 GLB'),
+    badgeRight: data.badgeRight || demo(data, '30 FPS · 0 RÈ'),
   });
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"/><meta name="viewport" content="width=1080,height=1920,initial-scale=1"/>
 <style>
@@ -1353,7 +1434,7 @@ h1{font-family:Georgia,serif;font-style:italic;font-size:60px;line-height:1.08;c
 </style></head><body><div id="stage">
 <canvas id="gl" width="1080" height="1920"></canvas>
 <div id="hud"><div class="kicker">${esc(data.kicker)}</div><h1>${esc(data.title)}</h1><div class="sub">${esc(data.subtitle)}</div>${bullets.length ? `<div class="b-tags">${bullets.map((b) => `<span class="b-tag">${esc(b)}</span>`).join('')}</div>` : ''}</div>
-<div id="panel"><div class="b-pill b-left">${esc(data.badgeLeft || 'BLENDER 5.3.0 GLB')}</div><div id="stat">0° ORBIT</div><div class="b-pill b-right">${esc(data.badgeRight || '30 FPS · 0 RÈ')}</div></div>
+${data.contentOnly && !data.badgeLeft && !data.badgeRight ? '' : `<div id="panel"><div class="b-pill b-left">${esc(data.badgeLeft || demo(data, 'BLENDER 5.3.0 GLB'))}</div>${data.contentOnly ? '' : '<div id="stat">0° ORBIT</div>'}<div class="b-pill b-right">${esc(data.badgeRight || demo(data, '30 FPS · 0 RÈ'))}</div></div>`}
 </div><script type="module">
 import * as THREE from './three.module.min.js';
 import { GLTFLoader } from './GLTFLoader.js';
@@ -1406,7 +1487,7 @@ function __render(t){
   heroRoot.rotation.y=p*Math.PI*0.8;
   heroRoot.position.y=Math.sin(p*Math.PI*2)*0.12;
   neonRing.scale.setScalar(1+Math.sin(p*Math.PI*4)*0.025);
-  statEl.textContent=Math.round(p*360)+'° ORBIT';
+  if(statEl)statEl.textContent=Math.round(p*360)+'° ORBIT';
   renderer.render(scene,cam);
 }
 window.seek = function(t){__stopAuto();__render(t);};
@@ -1454,7 +1535,7 @@ init();
 
 function renderFnbMenuPromoHtml(data) {
   const def = CATALOG_BY_ID.get('fnb-menu-promo').defaultData;
-  const items = Array.isArray(data.items) && data.items.length ? data.items : def.items;
+  const items = Array.isArray(data.items) && data.items.length ? data.items : demoList(data, def.items);
   const dur = Number(data.duration) || 12;
   const accent = data.accent || '#EA580C';
   const payload = safeJsonEmbed({ dur, count: items.length });
@@ -1490,9 +1571,9 @@ h1{font-family:Georgia,serif;font-size:56px;line-height:1.08;color:#FFF8EE}
   <div class="kicker">${esc(data.kicker)}</div>
   <h1>${esc(data.title)}</h1>
   <div class="sub">${esc(data.subtitle)}</div>
-  <div id="seal">${esc(data.badgeText || 'BEST-SELLER')}</div>
+  <div id="seal"${data.contentOnly && !data.badgeText ? ' style="display:none"' : ''}>${esc(data.badgeText || demo(data, 'BEST-SELLER'))}</div>
 </div>
-<div class="hero-combo" id="combo">
+<div class="hero-combo" id="combo"${data.contentOnly && !data.comboPrice && !data.oldPrice ? ' style="display:none"' : ''}>
   <svg class="cup-svg" viewBox="0 0 120 120" fill="none">
     <path id="st1" d="M42 30 C38 18, 48 14, 44 4" stroke="${esc(accent)}" stroke-width="4" stroke-linecap="round"/>
     <path id="st2" d="M60 28 C56 16, 66 12, 62 2" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
@@ -1501,17 +1582,17 @@ h1{font-family:Georgia,serif;font-size:56px;line-height:1.08;color:#FFF8EE}
     <path d="M90 50 H99 C106 50 110 56 110 63 C110 70 105 76 98 76 H86" stroke="#1C100B" stroke-width="5" stroke-linecap="round"/>
     <rect x="20" y="108" width="76" height="7" rx="3.5" fill="#D97706"/>
   </svg>
-  <div class="price-box">
-    <div class="c-lbl">${esc(data.comboLabel || 'GIÁ COMBO ƯU ĐÃI')}</div>
-    <div class="c-prices"><span class="c-now">${esc(data.comboPrice || '59.000đ')}</span><span class="c-old">${esc(data.oldPrice || '89.000đ')}</span></div>
-  </div>
+  ${data.contentOnly && !data.comboPrice && !data.oldPrice ? '' : `<div class="price-box">
+    <div class="c-lbl">${esc(data.comboLabel || demo(data, 'GIÁ COMBO ƯU ĐÃI'))}</div>
+    <div class="c-prices"><span class="c-now">${esc(data.comboPrice || demo(data, '59.000đ'))}</span><span class="c-old">${esc(data.oldPrice || demo(data, '89.000đ'))}</span></div>
+  </div>`}
 </div>
 <div class="menu-card" id="menu">${items
     .map(
-      (it) => `<div class="dish"><div class="dish-head"><span class="dish-name">${esc(it.name)}</span><span class="dish-dots"></span><span class="dish-price">${esc(it.price || '')}</span></div><div class="dish-meta"><span class="dish-desc">${esc(it.desc || '')}</span><span class="dish-badge">${esc(it.badge || 'MÓN NGON')}</span></div></div>`,
+      (it) => `<div class="dish"><div class="dish-head"><span class="dish-name">${esc(it.name)}</span><span class="dish-dots"></span><span class="dish-price">${esc(it.price || '')}</span></div><div class="dish-meta"><span class="dish-desc">${esc(it.desc || '')}</span><span class="dish-badge">${esc(it.badge || demo(data, 'MÓN NGON'))}</span></div></div>`,
     )
     .join('')}</div>
-<div id="cta">${esc(data.cta || 'ĐẶT MÓN NGAY HÔM NAY')}</div>
+<div id="cta">${esc(data.cta || demo(data, 'ĐẶT MÓN NGAY HÔM NAY'))}</div>
 </div><script>
 const D=${payload};window.ready=false;
 const seal=document.getElementById('seal'),cta=document.getElementById('cta'),combo=document.getElementById('combo');
@@ -1544,14 +1625,15 @@ ${buildTimelineBootstrapJs('__render', 'D.dur')}
 
 function renderSaasFeatureBentoHtml(data) {
   const def = CATALOG_BY_ID.get('saas-feature-bento').defaultData;
-  const cards = Array.isArray(data.cards) && data.cards.length ? data.cards : def.cards;
+  const cards = Array.isArray(data.cards) && data.cards.length ? data.cards : demoList(data, def.cards);
   const dur = Number(data.duration) || 12;
   const accent = data.accent || '#38BDF8';
   const payload = safeJsonEmbed({
     dur,
-    target: Number(data.metricTarget) || 340,
-    prefix: data.metricPrefix ?? '+',
-    suffix: data.metricSuffix ?? '%',
+    target: Number(data.metricTarget) || demo(data, 340),
+    prefix: data.metricPrefix ?? demo(data, '+'),
+    suffix: data.metricSuffix ?? demo(data, '%'),
+    fixed: Boolean(data.contentOnly),
     count: cards.length,
   });
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"/><meta name="viewport" content="width=1080,height=1920,initial-scale=1"/>
@@ -1583,13 +1665,13 @@ h1{font-size:56px;font-weight:900;line-height:1.08;letter-spacing:-.02em;color:#
   <h1>${esc(data.title)}</h1>
   <div class="sub">${esc(data.subtitle)}</div>
 </div>
-<div class="metric-banner">
-  <div><div class="m-lbl">${esc(data.metricLabel || 'TỐC ĐỘ TĂNG TRƯỞNG')}</div><div id="m-val">+0%</div></div>
-  <div class="spark" id="spark">${[24, 34, 30, 46, 54, 62, 70, 76].map((h) => `<span class="sp-bar" data-h="${h}" style="height:${h}px"></span>`).join('')}</div>
-</div>
+${data.contentOnly && !Number(data.metricTarget) ? '' : `<div class="metric-banner">
+  <div><div class="m-lbl">${esc(data.metricLabel || demo(data, 'TỐC ĐỘ TĂNG TRƯỞNG'))}</div><div id="m-val">${data.contentOnly ? '' : '+0%'}</div></div>
+  <div class="spark" id="spark">${demoList(data, [24, 34, 30, 46, 54, 62, 70, 76]).map((h) => `<span class="sp-bar" data-h="${h}" style="height:${h}px"></span>`).join('')}</div>
+</div>`}
 <div class="bento" id="bento">${cards
     .map(
-      (c) => `<div class="cell"><div><div class="c-top"><span class="c-tag">${esc(c.tag || 'TÍNH NĂNG')}</span><span class="c-stat">${esc(c.stat || '')}</span></div><div class="c-title">${esc(c.title)}</div></div><div class="c-desc">${esc(c.desc || '')}</div></div>`,
+      (c) => `<div class="cell"><div><div class="c-top"><span class="c-tag">${esc(c.tag || demo(data, 'TÍNH NĂNG'))}</span><span class="c-stat">${esc(c.stat || '')}</span></div><div class="c-title">${esc(c.title)}</div></div><div class="c-desc">${esc(c.desc || '')}</div></div>`,
     )
     .join('')}</div>
 </div><script>
@@ -1601,7 +1683,7 @@ function __render(t){
   const time=Math.max(0,Math.min(D.dur,Number(t)||0)),p=time/D.dur;
   glow.style.transform='translate('+(Math.sin(p*Math.PI*2)*80).toFixed(1)+'px,'+(Math.cos(p*Math.PI*2)*60).toFixed(1)+'px)';
   const countP=1-Math.pow(1-Math.min(1,p/0.7),3);
-  mVal.textContent=D.prefix+Math.round(D.target*countP)+D.suffix;
+  if(mVal)mVal.textContent=D.fixed?D.prefix+D.target.toLocaleString('vi-VN')+D.suffix:D.prefix+Math.round(D.target*countP)+D.suffix;
   bars.forEach((b,i)=>{
     const bh=Number(b.getAttribute('data-h'))||40;
     const bp=Math.max(0.18,Math.min(1,(p*1.4)-i*0.08));
@@ -1609,7 +1691,7 @@ function __render(t){
   });
   const activeIdx=p>0.86?-1:Math.min(cells.length-1,Math.floor(p*cells.length/0.86));
   cells.forEach((el,i)=>{
-    const st=0.2+i*0.35;const ep=Math.max(0,Math.min(1,(time-st)/0.55));const e=1-Math.pow(1-ep,3);
+    const st=0.2+i*${stagger(data, 0.35, cards.length, dur)};const ep=Math.max(0,Math.min(1,(time-st)/0.55));const e=1-Math.pow(1-ep,3);
     el.style.opacity=e.toFixed(3);
     const isAct=activeIdx===-1||activeIdx===i;
     el.classList.toggle('active',isAct);
@@ -1622,8 +1704,8 @@ ${buildTimelineBootstrapJs('__render', 'D.dur')}
 
 function renderFinanceTickerChartHtml(data) {
   const def = CATALOG_BY_ID.get('finance-ticker-chart').defaultData;
-  const tickers = Array.isArray(data.tickers) && data.tickers.length ? data.tickers : def.tickers;
-  const series = Array.isArray(data.series) && data.series.length >= 2 ? data.series.map(Number) : def.series;
+  const tickers = Array.isArray(data.tickers) && data.tickers.length ? data.tickers : demoList(data, def.tickers);
+  const series = Array.isArray(data.series) && data.series.length >= 2 ? data.series.map(Number) : demoList(data, def.series);
   const dur = Number(data.duration) || 12;
   const accent = data.accent || '#10B981';
   const payload = safeJsonEmbed({ dur, series, count: tickers.length });
@@ -1651,8 +1733,8 @@ svg#chart-svg{width:100%;height:340px;display:block;overflow:visible}
 .foot{font-size:22px;color:#94A3B8;font-weight:700;text-align:center}
 </style></head><body><div id="stage">
 <div><div class="kicker">${esc(data.kicker)}</div><h1>${esc(data.title)}</h1></div>
-<div class="chart-box">
-  <div class="chart-top"><span class="chart-lbl">${esc(data.chartLabel || 'BIỂU ĐỒ XU HƯỚNG')}</span><span id="chart-live">0</span></div>
+${series.length < 2 ? '' : `<div class="chart-box">
+  <div class="chart-top"><span class="chart-lbl">${esc(data.chartLabel || demo(data, 'BIỂU ĐỒ XU HƯỚNG'))}</span>${data.contentOnly ? '' : '<span id="chart-live">0</span>'}</div>
   <svg id="chart-svg" viewBox="0 0 880 320">
     <defs>
       <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
@@ -1667,11 +1749,11 @@ svg#chart-svg{width:100%;height:340px;display:block;overflow:visible}
     <polyline id="line-poly" fill="none" stroke="${esc(accent)}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" points=""/>
     <circle id="dot" cx="0" cy="160" r="11" fill="#FACC15" stroke="#050E1A" stroke-width="4"/>
   </svg>
-</div>
+</div>`}
 <div class="tickers" id="tickers">${tickers
     .map((tk) => {
       const isUp = tk.up !== false && !String(tk.change || '').trim().startsWith('-');
-      return `<div class="tk"><div><div class="tk-sym">${esc(tk.symbol)}</div><div class="tk-name">${esc(tk.name)}</div></div><div class="tk-right"><div class="tk-price">${esc(tk.price)}</div><span class="tk-chg ${isUp ? 'up' : 'down'}">${isUp ? '▲ ' : '▼ '}${esc(tk.change)}</span></div></div>`;
+      return `<div class="tk"><div><div class="tk-sym">${esc(tk.symbol)}</div><div class="tk-name">${esc(tk.name)}</div></div><div class="tk-right"><div class="tk-price">${esc(tk.price)}</div>${tk.change ? `<span class="tk-chg ${isUp ? 'up' : 'down'}">${isUp ? '▲ ' : '▼ '}${esc(tk.change)}</span>` : ''}</div></div>`;
     })
     .join('')}</div>
 <div class="foot">${esc(data.subtitle)}</div>
@@ -1687,6 +1769,12 @@ const coords=D.series.map((v,i)=>({
 }));
 function __render(t){
   const time=Math.max(0,Math.min(D.dur,Number(t)||0)),p=time/D.dur;
+  tks.forEach((el,i)=>{
+    const st=0.35+i*${stagger(data, 0.42, tickers.length, dur)};const lp=Math.max(0,Math.min(1,(time-st)/0.55));const e=1-Math.pow(1-lp,3);
+    el.style.opacity=e.toFixed(3);
+    el.style.transform='translateY('+((1-e)*26).toFixed(1)+'px)';
+  });
+  if(!linePoly)return;
   const drawP=Math.max(0.05,Math.min(1,p/0.78));
   const pos=drawP*(coords.length-1);
   const fullIdx=Math.floor(pos);
@@ -1704,12 +1792,7 @@ function __render(t){
   areaPoly.setAttribute('points',pts[0].x.toFixed(1)+',305 '+str+' '+cur.x.toFixed(1)+',305');
   dot.setAttribute('cx',cur.x.toFixed(1));
   dot.setAttribute('cy',cur.y.toFixed(1));
-  live.textContent=cur.v.toFixed(1).replace('.',',');
-  tks.forEach((el,i)=>{
-    const st=0.35+i*0.42;const lp=Math.max(0,Math.min(1,(time-st)/0.55));const e=1-Math.pow(1-lp,3);
-    el.style.opacity=e.toFixed(3);
-    el.style.transform='translateY('+((1-e)*26).toFixed(1)+'px)';
-  });
+  if(live)live.textContent=cur.v.toFixed(1).replace('.',',');
 }
 ${buildTimelineBootstrapJs('__render', 'D.dur')}
 </script></body></html>`;
@@ -1717,7 +1800,7 @@ ${buildTimelineBootstrapJs('__render', 'D.dur')}
 
 function renderPaperArxivWalkthroughHtml(data) {
   const def = CATALOG_BY_ID.get('paper-arxiv-walkthrough').defaultData;
-  const sections = Array.isArray(data.sections) && data.sections.length ? data.sections : def.sections;
+  const sections = Array.isArray(data.sections) && data.sections.length ? data.sections : demoList(data, def.sections);
   const dur = Number(data.duration) || 12;
   const accent = data.accent || '#1D4ED8';
   const payload = safeJsonEmbed({ dur, count: sections.length });
@@ -1744,7 +1827,7 @@ h1{font-family:Georgia,serif;font-size:54px;line-height:1.1;color:#111827}
 .foot{border-top:2px solid #111827;padding-top:14px;font-size:22px;font-weight:800;text-align:center;color:#1F2937}
 </style></head><body><div id="stage">
 <div>
-  <div class="meta-bar"><span class="kicker">${esc(data.kicker)}</span><span class="pid">${esc(data.paperId || 'ARXIV WALKTHROUGH')}</span></div>
+  <div class="meta-bar"><span class="kicker">${esc(data.kicker)}</span><span class="pid">${esc(data.paperId || demo(data, 'ARXIV WALKTHROUGH'))}</span></div>
   <h1>${esc(data.title)}</h1>
   <div class="sub">${esc(data.subtitle)}</div>
 </div>
@@ -1756,7 +1839,7 @@ h1{font-family:Georgia,serif;font-size:54px;line-height:1.1;color:#111827}
     )
     .join('')}
 </div>
-<div class="foot">Tóm tắt học thuật trực quan · Kiểm chứng phương pháp &amp; số liệu thực nghiệm</div>
+<div class="foot">${data.contentOnly ? esc(data.subtitle) : 'Tóm tắt học thuật trực quan · Kiểm chứng phương pháp &amp; số liệu thực nghiệm'}</div>
 </div><script>
 const D=${payload};window.ready=false;
 const railFill=document.getElementById('rail-fill');
@@ -1779,11 +1862,14 @@ ${buildTimelineBootstrapJs('__render', 'D.dur')}
 
 function renderEcommerceFlashSaleHtml(data) {
   const def = CATALOG_BY_ID.get('ecommerce-flash-sale').defaultData;
-  const perks = Array.isArray(data.perks) && data.perks.length ? data.perks : def.perks;
+  const perks = Array.isArray(data.perks) && data.perks.length ? data.perks : demoList(data, def.perks);
   const dur = Number(data.duration) || 12;
   const accent = data.accent || '#FF2E4C';
-  const soldTarget = Math.min(99, Math.max(20, Number(data.soldPercent) || 86));
-  const payload = safeJsonEmbed({ dur, soldTarget, count: perks.length });
+  const soldTarget = data.contentOnly
+    ? Math.min(100, Math.max(0, Number(data.soldPercent) || 0))
+    : Math.min(99, Math.max(20, Number(data.soldPercent) || 86));
+  const payload = safeJsonEmbed({ dur, soldTarget, count: perks.length, fixed: Boolean(data.contentOnly) });
+  const hasPrice = data.salePrice || data.oldPrice || data.discountBadge || (data.contentOnly && soldTarget);
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"/><meta name="viewport" content="width=1080,height=1920,initial-scale=1"/>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1807,19 +1893,19 @@ h1{font-size:56px;font-weight:900;line-height:1.08}
 #cta-box{background:#FACC15;color:#14060A;border-radius:24px;padding:24px 28px;text-align:center;font-size:26px;font-weight:900;letter-spacing:.04em;box-shadow:0 16px 40px rgba(250,204,21,0.35)}
 </style></head><body><div id="stage">
 <div>
-  <div class="top-row"><span class="kicker">${esc(data.kicker)}</span><span id="timer">00:14:59</span></div>
-  <h1>${esc(data.title)}</h1>
+  <div class="top-row"><span class="kicker">${esc(data.kicker)}</span>${data.contentOnly ? '' : '<span id="timer">00:14:59</span>'}</div>
+  <h1>${esc(data.title)}</h1>${data.contentOnly && data.subtitle ? `\n  <div style="margin-top:12px;font-size:28px;font-weight:700">${esc(data.subtitle)}</div>` : ''}
 </div>
-<div class="price-card">
-  <div id="disc">${esc(data.discountBadge || 'GIẢM SÂU')}</div>
-  <div class="old-p">Giá niêm yết: ${esc(data.oldPrice || '1.290.000đ')}</div>
-  <div class="new-p">${esc(data.salePrice || '619.000đ')}</div>
-  <div class="sold-track"><div id="sold-fill"></div><div id="sold-lbl">ĐÃ BÁN 0% SUẤT ƯU ĐÃI</div></div>
-</div>
+${data.contentOnly && !hasPrice ? '' : `<div class="price-card">
+  ${data.contentOnly && !data.discountBadge ? '' : `<div id="disc">${esc(data.discountBadge || 'GIẢM SÂU')}</div>`}
+  ${data.contentOnly && !data.oldPrice ? '' : `<div class="old-p">Giá niêm yết: ${esc(data.oldPrice || '1.290.000đ')}</div>`}
+  <div class="new-p">${esc(data.salePrice || demo(data, '619.000đ'))}</div>
+  ${data.contentOnly && !soldTarget ? '' : '<div class="sold-track"><div id="sold-fill"></div><div id="sold-lbl">ĐÃ BÁN 0% SUẤT ƯU ĐÃI</div></div>'}
+</div>`}
 <div class="perks" id="perks">${perks
     .map((pk, i) => `<div class="perk"><div class="bolt">0${i + 1}</div><div class="perk-txt">${esc(pk)}</div></div>`)
     .join('')}</div>
-<div id="cta-box">${esc(data.cta || 'CHỐT ĐƠN NGAY TRONG KHUNG GIỜ VÀNG')}</div>
+<div id="cta-box">${esc(data.cta || demo(data, 'CHỐT ĐƠN NGAY TRONG KHUNG GIỜ VÀNG'))}</div>
 </div><script>
 const D=${payload};window.ready=false;
 const timer=document.getElementById('timer'),disc=document.getElementById('disc'),fill=document.getElementById('sold-fill'),lbl=document.getElementById('sold-lbl'),cta=document.getElementById('cta-box');
@@ -1828,13 +1914,15 @@ function __render(t){
   const time=Math.max(0,Math.min(D.dur,Number(t)||0)),p=time/D.dur;
   const rem=Math.max(0,899-Math.floor(time*17));
   const mm=String(Math.floor(rem/60)).padStart(2,'0'),ss=String(rem%60).padStart(2,'0');
-  timer.textContent='00:'+mm+':'+ss;
-  disc.style.transform='rotate('+(-3+Math.sin(time*4)*3.5).toFixed(2)+'deg) scale('+(1+0.04*Math.sin(time*5)).toFixed(3)+')';
-  const curSold=Math.round(45+(D.soldTarget-45)*Math.min(1,p*1.25));
-  fill.style.width=curSold+'%';
-  lbl.textContent='ĐÃ BÁN '+curSold+'% SUẤT ƯU ĐÃI';
+  if(timer)timer.textContent='00:'+mm+':'+ss;
+  if(disc)disc.style.transform='rotate('+(-3+Math.sin(time*4)*3.5).toFixed(2)+'deg) scale('+(1+0.04*Math.sin(time*5)).toFixed(3)+')';
+  const curSold=D.fixed?D.soldTarget:Math.round(45+(D.soldTarget-45)*Math.min(1,p*1.25));
+  if(fill){
+    fill.style.width=curSold+'%';
+    lbl.textContent='ĐÃ BÁN '+curSold+'% SUẤT ƯU ĐÃI';
+  }
   perkEls.forEach((el,i)=>{
-    const st=0.3+i*0.42;const lp=Math.max(0,Math.min(1,(time-st)/0.5));const e=1-Math.pow(1-lp,3);
+    const st=0.3+i*${stagger(data, 0.42, perks.length, dur)};const lp=Math.max(0,Math.min(1,(time-st)/0.5));const e=1-Math.pow(1-lp,3);
     el.style.opacity=e.toFixed(3);
     el.style.transform='translateX('+((1-e)*44).toFixed(1)+'px)';
   });
@@ -1846,11 +1934,11 @@ ${buildTimelineBootstrapJs('__render', 'D.dur')}
 
 function renderPodcastQuoteAudiogramHtml(data) {
   const def = CATALOG_BY_ID.get('podcast-quote-audiogram').defaultData;
-  const highlights = Array.isArray(data.highlights) && data.highlights.length ? data.highlights : def.highlights;
+  const highlights = Array.isArray(data.highlights) && data.highlights.length ? data.highlights : demoList(data, def.highlights);
   const dur = Number(data.duration) || 12;
   const accent = data.accent || '#F59E0B';
-  const speaker = data.speaker || def.speaker;
-  const initials = data.avatar || speaker.split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase() || 'VN';
+  const speaker = data.speaker || demo(data, def.speaker);
+  const initials = data.avatar || speaker.split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase() || demo(data, 'VN');
   const barCount = 28;
   const payload = safeJsonEmbed({ dur, barCount });
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"/><meta name="viewport" content="width=1080,height=1920,initial-scale=1"/>
@@ -1875,14 +1963,14 @@ h1{font-family:Georgia,serif;font-size:42px;line-height:1.2;color:#FFFFFF;margin
 svg#wave{width:100%;height:96px;display:block}
 .wave-meta{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:20px;color:#94A3B8;font-weight:700;font-variant-numeric:tabular-nums}
 </style></head><body><div id="stage">
-<div class="speaker-row">
+<div class="speaker-row"${data.contentOnly && !speaker ? ' style="display:none"' : ''}>
   <div class="av-wrap"><div id="av-ring"></div><div class="avatar">${esc(initials)}</div></div>
-  <div><div class="kicker">${esc(data.kicker)}</div><div class="sp-name">${esc(speaker)}</div><div class="sp-role">${esc(data.role || def.role)}</div></div>
+  <div><div class="kicker">${esc(data.kicker)}</div><div class="sp-name">${esc(speaker)}</div><div class="sp-role">${esc(data.role || demo(data, def.role))}</div></div>
 </div>
 <div class="quote-card" id="qcard">
   <div class="q-mark">&ldquo;</div>
   <h1>${esc(data.title)}</h1>
-  <div class="q-body">${esc(data.quote || def.quote)}</div>
+  <div class="q-body">${esc(data.quote || demo(data, def.quote))}</div>
   <div class="hl-list" id="hls">${highlights.map((h) => `<div class="hl-item">${esc(h)}</div>`).join('')}</div>
 </div>
 <div class="wave-box">
@@ -1890,7 +1978,7 @@ svg#wave{width:100%;height:96px;display:block}
     const x = 10 + i * 30;
     return `<rect class="wb" x="${x}" y="28" width="16" height="40" rx="8" fill="${i % 3 === 0 ? esc(accent) : '#FDE68A'}"/>`;
   }).join('')}</svg>
-  <div class="wave-meta"><span>${esc(data.subtitle)}</span><span id="tc">00:00 / 00:${String(Math.round(dur)).padStart(2, '0')}</span></div>
+  <div class="wave-meta"><span>${esc(data.subtitle)}</span>${data.contentOnly ? '' : `<span id="tc">00:00 / 00:${String(Math.round(dur)).padStart(2, '0')}</span>`}</div>
 </div>
 </div><script>
 const D=${payload};window.ready=false;
@@ -1911,11 +1999,11 @@ function __render(t){
     b.setAttribute('opacity',(i/bars.length<=p+0.15)?'1':'0.38');
   });
   hls.forEach((el,i)=>{
-    const st=0.35+i*0.45;const lp=Math.max(0,Math.min(1,(time-st)/0.5));
+    const st=0.35+i*${stagger(data, 0.45, highlights.length, dur)};const lp=Math.max(0,Math.min(1,(time-st)/0.5));
     el.style.opacity=lp.toFixed(3);
   });
   const curS=String(Math.floor(time)).padStart(2,'0'),totS=String(Math.round(D.dur)).padStart(2,'0');
-  tc.textContent='00:'+curS+' / 00:'+totS;
+  if(tc)tc.textContent='00:'+curS+' / 00:'+totS;
 }
 ${buildTimelineBootstrapJs('__render', 'D.dur')}
 </script></body></html>`;
@@ -1923,7 +2011,7 @@ ${buildTimelineBootstrapJs('__render', 'D.dur')}
 
 function renderBeforeAfterCaseHtml(data) {
   const def = CATALOG_BY_ID.get('before-after-case').defaultData;
-  const comparisons = Array.isArray(data.comparisons) && data.comparisons.length ? data.comparisons : def.comparisons;
+  const comparisons = Array.isArray(data.comparisons) && data.comparisons.length ? data.comparisons : demoList(data, def.comparisons);
   const dur = Number(data.duration) || 12;
   const accent = data.accent || '#10B981';
   const payload = safeJsonEmbed({ dur, count: comparisons.length });
@@ -1954,20 +2042,20 @@ h1{font-size:54px;font-weight:900;line-height:1.08}
 .foot{font-size:22px;color:#94A3B8;font-weight:700;text-align:center}
 </style></head><body><div id="stage">
 <div><div class="kicker">${esc(data.kicker)}</div><h1>${esc(data.title)}</h1></div>
-<div class="wipe-stage">
+${data.contentOnly && !data.beforeSummary && !data.afterSummary ? '' : `<div class="wipe-stage">
   <div class="pane pane-before">
     <span class="p-tag">${esc(data.beforeLabel || 'TRƯỚC')}</span>
-    <div class="p-sum">${esc(data.beforeSummary || def.beforeSummary)}</div>
+    <div class="p-sum">${esc(data.beforeSummary || demo(data, def.beforeSummary))}</div>
   </div>
   <div class="pane pane-after" id="after-pane">
     <span class="p-tag">${esc(data.afterLabel || 'SAU')}</span>
-    <div class="p-sum">${esc(data.afterSummary || def.afterSummary)}</div>
+    <div class="p-sum">${esc(data.afterSummary || demo(data, def.afterSummary))}</div>
   </div>
   <div id="handle"><div class="knob">&#8644;</div></div>
-</div>
+</div>`}
 <div class="cmp-table" id="cmps">${comparisons
     .map(
-      (c) => `<div class="cmp-row"><div class="cmp-lbl">${esc(c.label)}</div><div class="cmp-vals"><span class="v-bef">${esc(c.before)}</span><span class="v-arr">&rarr;</span><span class="v-aft">${esc(c.after)}</span></div></div>`,
+      (c) => `<div class="cmp-row"><div class="cmp-lbl">${esc(c.label)}</div>${c.before || c.after ? `<div class="cmp-vals"><span class="v-bef">${esc(c.before)}</span><span class="v-arr">&rarr;</span><span class="v-aft">${esc(c.after)}</span></div>` : ''}</div>`,
     )
     .join('')}</div>
 <div class="foot">${esc(data.subtitle)}</div>
@@ -1978,10 +2066,12 @@ const rows=[...document.querySelectorAll('#cmps .cmp-row')];
 function __render(t){
   const time=Math.max(0,Math.min(D.dur,Number(t)||0)),p=time/D.dur;
   const pct=p<0.75?(14+78*(1-Math.pow(1-p/0.75,2.4))):(92-20*((p-0.75)/0.25));
-  afterPane.style.clipPath='inset(0 '+(100-pct).toFixed(2)+'% 0 0)';
-  handle.style.left=pct.toFixed(2)+'%';
+  if(afterPane){
+    afterPane.style.clipPath='inset(0 '+(100-pct).toFixed(2)+'% 0 0)';
+    handle.style.left=pct.toFixed(2)+'%';
+  }
   rows.forEach((el,i)=>{
-    const st=0.3+i*0.4;const lp=Math.max(0,Math.min(1,(time-st)/0.55));const e=1-Math.pow(1-lp,3);
+    const st=0.3+i*${stagger(data, 0.4, comparisons.length, dur)};const lp=Math.max(0,Math.min(1,(time-st)/0.55));const e=1-Math.pow(1-lp,3);
     el.style.opacity=e.toFixed(3);
     el.style.transform='translateY('+((1-e)*24).toFixed(1)+'px)';
   });
@@ -1992,7 +2082,7 @@ ${buildTimelineBootstrapJs('__render', 'D.dur')}
 
 function renderStepByStepRecipeHtml(data) {
   const def = CATALOG_BY_ID.get('step-by-step-recipe').defaultData;
-  const steps = Array.isArray(data.steps) && data.steps.length ? data.steps : def.steps;
+  const steps = Array.isArray(data.steps) && data.steps.length ? data.steps : demoList(data, def.steps);
   const dur = Number(data.duration) || 12;
   const accent = data.accent || '#2563EB';
   const payload = safeJsonEmbed({ dur, count: steps.length });
@@ -2022,7 +2112,7 @@ h1{font-size:54px;font-weight:900;line-height:1.08;color:#0F172A}
 .foot{background:#0F172A;color:#F8FAFC;border-radius:20px;padding:18px 26px;font-size:23px;font-weight:800;text-align:center}
 </style></head><body><div id="stage">
 <div>
-  <div class="top-meta"><span class="kicker">${esc(data.kicker)}</span><span id="pct-pill">TIẾN ĐỘ 0%</span></div>
+  <div class="top-meta"><span class="kicker">${esc(data.kicker)}</span>${data.contentOnly ? '' : '<span id="pct-pill">TIẾN ĐỘ 0%</span>'}</div>
   <div class="segs" id="segs">${steps.map(() => '<div class="seg"><div class="seg-fill"></div></div>').join('')}</div>
   <h1>${esc(data.title)}</h1>
 </div>
@@ -2039,7 +2129,7 @@ const cards=[...document.querySelectorAll('#steps .st-card')];
 const pctPill=document.getElementById('pct-pill');
 function __render(t){
   const time=Math.max(0,Math.min(D.dur,Number(t)||0)),p=time/D.dur;
-  pctPill.textContent='TIẾN ĐỘ '+Math.round(p*100)+'%';
+  if(pctPill)pctPill.textContent='TIẾN ĐỘ '+Math.round(p*100)+'%';
   const n=Math.max(1,cards.length);
   const active=Math.min(n-1,Math.floor(p*n));
   fills.forEach((f,i)=>{
@@ -2060,10 +2150,10 @@ ${buildTimelineBootstrapJs('__render', 'D.dur')}
 
 function renderNewsBreakingDigestHtml(data) {
   const def = CATALOG_BY_ID.get('news-breaking-digest').defaultData;
-  const bullets = Array.isArray(data.bullets) && data.bullets.length ? data.bullets : def.bullets;
+  const bullets = Array.isArray(data.bullets) && data.bullets.length ? data.bullets : demoList(data, def.bullets);
   const dur = Number(data.duration) || 12;
   const accent = data.accent || '#DC2626';
-  const tickerText = data.ticker || def.ticker;
+  const tickerText = data.ticker || demo(data, def.ticker);
   const payload = safeJsonEmbed({ dur, count: bullets.length });
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"/><meta name="viewport" content="width=1080,height=1920,initial-scale=1"/>
 <style>
@@ -2087,17 +2177,17 @@ h1{font-family:Georgia,serif;font-size:48px;font-weight:900;line-height:1.12;mar
 #tk-track{display:inline-block;font-size:24px;font-weight:900;padding-left:28px}
 </style></head><body><div id="stage">
 <div class="mast">
-  <div class="live-badge"><span id="live-dot"></span><span>${esc(data.kicker)}</span></div>
-  <div class="date-txt">${esc(data.dateline || def.dateline)}</div>
+  <div class="live-badge"${data.contentOnly && !data.kicker ? ' style="display:none"' : ''}><span id="live-dot"></span><span>${esc(data.kicker)}</span></div>
+  <div class="date-txt">${esc(data.dateline || demo(data, def.dateline))}</div>
 </div>
 <div class="hero-news">
   <h1>${esc(data.title)}</h1>
-  <div class="lead">${esc(data.lead || data.subtitle || def.lead)}</div>
+  <div class="lead">${esc(data.lead || data.subtitle || demo(data, def.lead))}</div>
 </div>
 <div class="digest-list" id="dlist">${bullets
-    .map((b) => `<div class="dg-item"><span class="dg-time">${esc(b.time || 'TIN MỚI')}</span><div class="dg-txt">${esc(b.text)}</div></div>`)
+    .map((b) => `<div class="dg-item"><span class="dg-time">${esc(b.time || demo(data, 'TIN MỚI'))}</span><div class="dg-txt">${esc(b.text)}</div></div>`)
     .join('')}</div>
-<div class="ticker-bar">
+<div class="ticker-bar"${tickerText ? '' : ' style="display:none"'}>
   <div class="tk-label">TIN CHẠY</div>
   <div class="tk-viewport"><div id="tk-track">${esc(tickerText)} &nbsp;&bull;&nbsp; ${esc(tickerText)}</div></div>
 </div>
@@ -2109,11 +2199,11 @@ function __render(t){
   const time=Math.max(0,Math.min(D.dur,Number(t)||0));
   dot.style.opacity=(0.35+0.65*Math.abs(Math.sin(time*4.5))).toFixed(2);
   items.forEach((el,i)=>{
-    const st=0.25+i*0.45;const lp=Math.max(0,Math.min(1,(time-st)/0.55));const e=1-Math.pow(1-lp,3);
+    const st=0.25+i*${stagger(data, 0.45, bullets.length, dur)};const lp=Math.max(0,Math.min(1,(time-st)/0.55));const e=1-Math.pow(1-lp,3);
     el.style.opacity=e.toFixed(3);
     el.style.transform='translateX('+((1-e)*42).toFixed(1)+'px)';
   });
-  const shift=(time*110)%900;
+  const shift=${data.contentOnly ? 'Math.max(0,track.scrollWidth/2-track.parentElement.clientWidth)*Math.min(1,time/(D.dur*0.9))' : '(time*110)%900'};
   track.style.transform='translateX('+(-shift).toFixed(1)+'px)';
 }
 ${buildTimelineBootstrapJs('__render', 'D.dur')}
@@ -2122,7 +2212,7 @@ ${buildTimelineBootstrapJs('__render', 'D.dur')}
 
 function renderPersonalBrandStoryHtml(data) {
   const def = CATALOG_BY_ID.get('personal-brand-story').defaultData;
-  const acts = Array.isArray(data.acts) && data.acts.length ? data.acts : def.acts;
+  const acts = Array.isArray(data.acts) && data.acts.length ? data.acts : demoList(data, def.acts);
   const dur = Number(data.duration) || 12;
   const accent = data.accent || '#D97706';
   const payload = safeJsonEmbed({ dur, count: acts.length });
@@ -2151,7 +2241,7 @@ h1{font-family:Georgia,serif;font-style:italic;font-size:56px;line-height:1.1;co
 <div>
   <div class="kicker">${esc(data.kicker)}</div>
   <h1>${esc(data.title)}</h1>
-  <div class="author">${esc(data.author || def.author)}</div>
+  <div class="author">${esc(data.author || demo(data, def.author))}</div>
 </div>
 <div class="timeline" id="tl">
   <div class="tl-line"><div id="tl-prog"></div></div>
@@ -2184,7 +2274,7 @@ ${buildTimelineBootstrapJs('__render', 'D.dur')}
 
 function renderChecklistLeadMagnetHtml(data) {
   const def = CATALOG_BY_ID.get('checklist-lead-magnet').defaultData;
-  const items = Array.isArray(data.items) && data.items.length ? data.items : def.items;
+  const items = Array.isArray(data.items) && data.items.length ? data.items : demoList(data, def.items);
   const dur = Number(data.duration) || 12;
   const accent = data.accent || '#16A34A';
   const payload = safeJsonEmbed({ dur, count: items.length });
@@ -2211,7 +2301,7 @@ h1{font-size:54px;font-weight:900;line-height:1.08;color:#0F172A}
 .kw-cta{font-size:26px;font-weight:900;color:#FACC15;line-height:1.3}
 </style></head><body><div id="stage">
 <div>
-  <div class="head-top"><span class="kicker">${esc(data.kicker)}</span><span id="counter">0 / ${items.length} ĐẠT CHUẨN</span></div>
+  <div class="head-top"><span class="kicker">${esc(data.kicker)}</span>${data.contentOnly ? '' : `<span id="counter">0 / ${items.length} ĐẠT CHUẨN</span>`}</div>
   <h1>${esc(data.title)}</h1>
   <div class="sub">${esc(data.subtitle)}</div>
 </div>
@@ -2221,9 +2311,9 @@ h1{font-size:54px;font-weight:900;line-height:1.08;color:#0F172A}
       return `<div class="cl-row"><div class="chk"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 L10 17.5 L19.5 7" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="cl-txt">${esc(label)}</div></div>`;
     })
     .join('')}</div>
-<div id="magnet">
-  <div class="kw-lbl">TỪ KHÓA NHẬN BẢN ĐẦY ĐỦ: ${esc(data.keyword || 'CHECKLIST')}</div>
-  <div class="kw-cta">${esc(data.cta || def.cta)}</div>
+<div id="magnet"${data.contentOnly && !data.cta && !data.keyword ? ' style="display:none"' : ''}>
+  ${data.contentOnly && !data.keyword ? '' : `<div class="kw-lbl">TỪ KHÓA NHẬN BẢN ĐẦY ĐỦ: ${esc(data.keyword || 'CHECKLIST')}</div>`}
+  <div class="kw-cta">${esc(data.cta || demo(data, def.cta))}</div>
 </div>
 </div><script>
 const D=${payload};window.ready=false;
@@ -2240,7 +2330,7 @@ function __render(t){
     const pop=isChecked?Math.max(0,1-Math.min(1,(p-thresh)/0.12))*0.03:0;
     el.style.transform='scale('+(1+pop).toFixed(3)+')';
   });
-  counter.textContent=done+' / '+rows.length+' ĐẠT CHUẨN';
+  if(counter)counter.textContent=done+' / '+rows.length+' ĐẠT CHUẨN';
   const ctaBoost=p>0.72?(1+0.025*Math.sin(time*5)):1;
   magnet.style.transform='scale('+ctaBoost.toFixed(3)+')';
 }
@@ -2250,8 +2340,8 @@ ${buildTimelineBootstrapJs('__render', 'D.dur')}
 
 function renderRealestateRoiSheetHtml(data) {
   const def = CATALOG_BY_ID.get('realestate-roi-sheet').defaultData;
-  const metrics = Array.isArray(data.metrics) && data.metrics.length ? data.metrics : def.metrics;
-  const notes = Array.isArray(data.notes) && data.notes.length ? data.notes : def.notes;
+  const metrics = Array.isArray(data.metrics) && data.metrics.length ? data.metrics : demoList(data, def.metrics);
+  const notes = Array.isArray(data.notes) && data.notes.length ? data.notes : demoList(data, def.notes);
   const dur = Number(data.duration) || 12;
   const accent = data.accent || '#EAB308';
   const payload = safeJsonEmbed({ dur, metricCount: metrics.length, noteCount: notes.length });
@@ -2278,16 +2368,16 @@ h1{font-family:Georgia,serif;font-size:52px;line-height:1.1;color:#FFFFFF}
 .foot{font-size:21px;color:#A7F3D0;font-weight:700;text-align:center}
 </style></head><body><div id="stage">
 <div>
-  <div class="top-tags"><span class="kicker">${esc(data.kicker)}</span><span class="loc">${esc(data.location || def.location)}</span></div>
+  <div class="top-tags"><span class="kicker">${esc(data.kicker)}</span><span class="loc">${esc(data.location || demo(data, def.location))}</span></div>
   <h1>${esc(data.title)}</h1>
 </div>
 <div class="roi-grid" id="rgrid">${metrics
     .map(
-      (m) => `<div class="roi-box"><div class="r-lbl">${esc(m.label)}</div><div class="r-val">${esc(m.value)}</div><div class="r-note">${esc(m.note || '')}</div><div class="r-track"><div class="r-bar" data-w="${Number(m.bar) || 82}"></div></div></div>`,
+      (m) => `<div class="roi-box"><div class="r-lbl">${esc(m.label)}</div><div class="r-val">${esc(m.value)}</div><div class="r-note">${esc(m.note || '')}</div>${data.contentOnly && !Number(m.bar) ? '' : `<div class="r-track"><div class="r-bar" data-w="${Number(m.bar) || 82}"></div></div>`}</div>`,
     )
     .join('')}</div>
-<div class="thesis" id="thesis">
-  <div class="th-head">LUẬN ĐIỂM ĐẦU TƯ &amp; PHÁP LÝ</div>
+<div class="thesis" id="thesis"${notes.length ? '' : ' style="display:none"'}>
+  <div class="th-head">${data.contentOnly ? 'NỘI DUNG' : 'LUẬN ĐIỂM ĐẦU TƯ &amp; PHÁP LÝ'}</div>
   ${notes.map((n) => `<div class="th-item"><span class="th-bullet">&diams;</span><span>${esc(n)}</span></div>`).join('')}
 </div>
 <div class="foot">${esc(data.subtitle)}</div>
@@ -2299,7 +2389,7 @@ const thItems=[...document.querySelectorAll('#thesis .th-item')];
 function __render(t){
   const time=Math.max(0,Math.min(D.dur,Number(t)||0)),p=time/D.dur;
   boxes.forEach((b,i)=>{
-    const st=0.15+i*0.25;const lp=Math.max(0,Math.min(1,(time-st)/0.5));const e=1-Math.pow(1-lp,3);
+    const st=0.15+i*${stagger(data, 0.25, metrics.length, dur)};const lp=Math.max(0,Math.min(1,(time-st)/0.5));const e=1-Math.pow(1-lp,3);
     b.style.opacity=e.toFixed(3);
     b.style.transform='translateY('+((1-e)*24).toFixed(1)+'px)';
   });
@@ -2309,7 +2399,7 @@ function __render(t){
     bar.style.width=(w*bp).toFixed(1)+'%';
   });
   thItems.forEach((it,i)=>{
-    const st=0.6+i*0.35;const lp=Math.max(0,Math.min(1,(time-st)/0.45));
+    const st=0.6+i*${stagger(data, 0.35, notes.length, dur)};const lp=Math.max(0,Math.min(1,(time-st)/0.45));
     it.style.opacity=lp.toFixed(3);
   });
 }
@@ -2325,7 +2415,16 @@ export function buildTemplateHtml(templateId, userData = {}) {
       `Unknown template "${templateId}" (valid: ${TEMPLATE_CATALOG.map((t) => t.id).join(', ')})`,
     );
   }
-  const merged = { ...spec.defaultData, ...userData };
+  // contentOnly: chỉ giữ màu và thời lượng mặc định, mọi nội dung phải đến từ người dùng.
+  const merged = userData.contentOnly
+    ? { accent: spec.defaultData.accent, duration: spec.defaultData.duration, ...userData }
+    : { ...spec.defaultData, ...userData };
+  const built = buildTemplateByRenderer(templateId, spec, merged);
+  if (merged.contentOnly) built.html = built.html.replace('</head>', () => CONTENT_ONLY_CSS).replace('</body>', () => CONTENT_ONLY_FIT);
+  return built;
+}
+
+function buildTemplateByRenderer(templateId, spec, merged) {
   switch (templateId) {
     case 'papercut-reel':
       return { spec, data: merged, html: renderPapercutHtml(merged) };
@@ -2474,7 +2573,7 @@ requestAnimationFrame(tick);
 </script></body></html>`;
 }
 
-function loadOptionalDataInput(rawDataFlag, sources) {
+export function loadOptionalDataInput(rawDataFlag, sources) {
   if (!rawDataFlag || rawDataFlag === true) return {};
   const rawStr = String(rawDataFlag).trim();
   if (!rawStr) return {};
@@ -2802,7 +2901,14 @@ export default {
         if (flags.subtitle) userData.subtitle = String(flags.subtitle);
         if (flags.accent) userData.accent = String(flags.accent);
         if (flags.duration !== undefined) userData.duration = Number.parseFloat(String(flags.duration));
-        if (flags.points !== undefined) {
+        if (flags['content-only']) {
+          const points = parsePointsInput(flags.points !== undefined ? flags.points : userData.points);
+          userData = buildContentOnlyData(tplId, {
+            ...userData,
+            ...(flags.cta ? { cta: String(flags.cta) } : {}),
+            points,
+          });
+        } else if (flags.points !== undefined) {
           userData = mapBriefToTemplateData(tplId, { ...userData, points: flags.points });
         }
 

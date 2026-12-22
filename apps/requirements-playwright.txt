@@ -1,0 +1,13 @@
+# Python bundled with the installers (.dmg and .zip). pip --require-hashes: pin a hash here for every new dependency.
+# Hashes come from the downloaded wheels and match the digests published by PyPI. Two hashes per package: macOS arm64 and Windows x64.
+# Keep this file ASCII only: pip on Windows reads it as cp1252.
+playwright==1.49.1 \
+    --hash=sha256:9f38ed3d0c1f4e0a6d1c92e73dd9a61f8855133249d6f0cec28648d38a7137be \
+    --hash=sha256:47b23cb346283278f5b4d1e1990bcb6d6302f80c0aa0ca93dd0601a1400191df
+greenlet==3.1.1 \
+    --hash=sha256:4afe7ea89de619adc868e087b4d2359282058479d7cfb94970adf4b55284574d \
+    --hash=sha256:7124e16b4c55d417577c2077be379514321916d5790fa287c9ed6f23bd2ffd01
+pyee==12.0.0 \
+    --hash=sha256:7b14b74320600049ccc7d0e0b1becd3b4bd0a03c745758225e31a59f4095c990
+typing-extensions==4.12.2 \
+    --hash=sha256:04e5ca0351e0f3f85c6853954072df659d0d13fac324d0072316b67d7794700d

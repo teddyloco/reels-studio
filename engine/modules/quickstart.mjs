@@ -3,8 +3,10 @@
 
 import path from 'node:path';
 import { ERROR_CODES, ReelsStudioError } from '../core/errors.mjs';
+import { PRICE_SLOT_TEMPLATES } from '../core/content-only.mjs';
 import { VERSION, ZERO_PAYWALL, ZERO_WATERMARK } from '../core/kernel.mjs';
 import { ensureDirSafe, guardNotOverwriteSource, safeWriteText } from '../core/paths.mjs';
+import { loadOptionalDataInput, parsePointsInput } from './templates.mjs';
 
 export const QUICK_GOALS = Object.freeze([
   'auto',
@@ -358,51 +360,52 @@ function cleanFocusWords(topic, maxWords = 5) {
 
 export function buildQuickStarterPack(topic, goal) {
   const focus = cleanFocusWords(topic, 5);
+  // Câu mẫu chỉ được gợi ý, không khẳng định: không giá, %, thông số, chất lượng hay cam kết.
   const packs = {
     bds: {
       hook: `Tâm điểm mới: ${focus}.`,
       points: [
-        'Vị trí kết nối trục giao thông rất thuận tiện.',
-        'Tiện ích nội khu đồng bộ cho gia đình trẻ.',
-        'Không gian thoáng đãng, pháp lý rõ ràng.',
+        'Xem vị trí cụ thể trước khi quyết định.',
+        'Hỏi rõ pháp lý và giấy tờ liên quan.',
+        'So sánh với nhu cầu thật của gia đình.',
       ],
-      cta: 'Nhắn tin ngay để nhận sơ đồ vị trí.',
+      cta: 'Nhắn tin để hỏi thêm thông tin chi tiết.',
     },
     fnb: {
       hook: `Góc ngon mới: ${focus}.`,
       points: [
-        'Nguyên liệu tươi chuẩn bị mới mỗi sáng sớm.',
-        'Vị đậm đà, lên món nóng hổi vừa miệng.',
-        'Không gian ấm cúng, hợp đi cùng bạn bè.',
+        'Xem thử món nào hợp khẩu vị của bạn.',
+        'Rủ thêm bạn bè nếu muốn ngồi trò chuyện.',
+        'Hỏi quán về giờ mở cửa và chỗ ngồi.',
       ],
-      cta: 'Ghé quán thưởng thức hoặc đặt ngay hôm nay.',
+      cta: 'Nhắn quán để hỏi thêm trước khi ghé.',
     },
     'ban-hang': {
       hook: `Đáng thử ngay: ${focus}.`,
       points: [
-        'Thiết kế tinh gọn, dùng tiện ngay mỗi ngày.',
-        'Chất liệu bền đẹp, tiết kiệm nhiều thời gian.',
-        'Đóng gói chỉn chu, đổi trả minh bạch.',
+        'Xem kỹ thông tin trước khi chọn mua nhé.',
+        'Đối chiếu với nhu cầu dùng hằng ngày của bạn.',
+        'Còn thắc mắc gì, bạn cứ hỏi shop trước.',
       ],
-      cta: 'Bấm giỏ hàng góc trái nhận ưu đãi ngay.',
+      cta: 'Nhắn shop để được tư vấn thêm nhé.',
     },
     'cong-nghe': {
       hook: `Giải pháp mới: ${focus}.`,
       points: [
-        'Tự động hóa việc lặp lại trong vài giây.',
-        'Chạy mượt cục bộ, giữ an toàn dữ liệu.',
-        'Giao diện trực quan, người mới dùng được ngay.',
+        'Nghĩ xem việc nào đang tốn công lặp lại.',
+        'Thử trước với một việc nhỏ thật cụ thể.',
+        'Xem kết quả rồi mới quyết định dùng tiếp.',
       ],
-      cta: 'Lưu video và trải nghiệm thử ngay hôm nay.',
+      cta: 'Lưu video để xem lại khi cần nhé.',
     },
     podcast: {
       hook: `Góc nhìn thật: ${focus}.`,
       points: [
-        'Nhiều người bận cả ngày nhưng vẫn giậm chân.',
-        'Khác biệt nằm ở việc giữ đúng trọng tâm.',
-        'Làm sâu mỗi ngày tạo kết quả bền vững.',
+        'Bạn đã từng gặp chuyện giống vậy chưa?',
+        'Thử nghĩ xem điều gì đang quan trọng nhất.',
+        'Mỗi người có thể rút ra một ý riêng.',
       ],
-      cta: 'Theo dõi kênh để nghe trọn tập trò chuyện.',
+      cta: 'Theo dõi kênh để nghe thêm các cuộc trò chuyện.',
     },
     'hoc-thuat': {
       hook: `Ghi nhớ nhanh: ${focus}.`,
@@ -416,11 +419,11 @@ export function buildQuickStarterPack(topic, goal) {
     'chia-se': {
       hook: `Góc chia sẻ: ${focus}.`,
       points: [
-        'Bắt đầu thật nhỏ để giữ nhịp đều đặn.',
-        'Ghi lại kết quả giúp thấy rõ tiến bộ.',
-        'Sự đều đặn luôn thắng cảm hứng ngắn hạn.',
+        'Thử bắt đầu thật nhỏ để dễ giữ nhịp.',
+        'Ghi lại vài dòng sau mỗi lần thực hiện.',
+        'Xem lại xem điều gì hợp với bạn.',
       ],
-      cta: 'Lưu lại áp dụng và chia sẻ cảm nhận nhé.',
+      cta: 'Lưu lại và chia sẻ cảm nhận của bạn nhé.',
     },
   };
 
@@ -432,6 +435,44 @@ export function buildQuickStarterPack(topic, goal) {
     cta: chosen.cta,
     narration,
   };
+}
+
+const QUICK_VALUE_FLAGS = Object.freeze(['data', 'points', 'cta', 'price', 'old-price', 'discount']);
+
+/** Đọc nội dung thật của người dùng từ tham số và tệp/chuỗi JSON (--data). Tham số thắng JSON. */
+function readQuickContent(flags, loadData) {
+  for (const key of QUICK_VALUE_FLAGS) {
+    if (flags[key] === true) {
+      throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, `--${key} cần một giá trị đi kèm`);
+    }
+  }
+  const data = flags.data !== undefined ? loadData(flags.data) : {};
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, '--data phải là một đối tượng JSON');
+  }
+  const pick = (flag, key) => String((flags[flag] !== undefined ? flags[flag] : data[key]) ?? '').trim();
+  return {
+    data,
+    points: parsePointsInput(flags.points !== undefined ? flags.points : data.points),
+    cta: pick('cta', 'cta'),
+    price: pick('price', 'price'),
+    oldPrice: pick('old-price', 'oldPrice'),
+    discount: pick('discount', 'discount'),
+  };
+}
+
+/** Đặt giá vào ô giá của template; template không có ô giá thì đưa giá lên đầu danh sách ý. */
+function placePrices(templateId, content, points) {
+  const slot = PRICE_SLOT_TEMPLATES[templateId];
+  const given = [
+    ['price', content.price, 'Giá'],
+    ['oldPrice', content.oldPrice, 'Giá gốc'],
+    ['discount', content.discount, 'Ưu đãi'],
+  ].filter(([, value]) => value);
+  if (slot) {
+    return { fields: Object.fromEntries(given.map(([key, value]) => [slot[key], value])), points };
+  }
+  return { fields: {}, points: [...given.map(([, value, label]) => `${label}: ${value}`), ...points] };
 }
 
 function buildNextStepsGuide({ absOutDir, scriptFile, htmlPath, narration }) {
@@ -1162,7 +1203,7 @@ export default {
     api.registerCommand({
       name: 'quick',
       summary: 'Cửa vào 1 dòng siêu dễ cho người mới: tự nhận diện ngành, chọn template phù hợp, sinh kịch bản chuẩn nhịp đọc và xuất sẵn index.html + quick-guide.json',
-      usage: 'reels-studio quick "<ý tưởng hoặc chủ đề tiếng Việt>" [--goal auto|ban-hang|chia-se|bds|fnb|cong-nghe|podcast|hoc-thuat] [--template <id>] [--out-dir <dir>] [--duration 12] [--render]',
+      usage: 'reels-studio quick "<ý tưởng hoặc chủ đề tiếng Việt>" [--goal auto|ban-hang|chia-se|bds|fnb|cong-nghe|podcast|hoc-thuat] [--template <id>] [--out-dir <dir>] [--duration 12] [--points "Ý 1;Ý 2"] [--cta "..."] [--price "..."] [--old-price "..."] [--discount "..."] [--data <file.json>] [--render]',
       async run({ kernel, args, flags, run }) {
         const rawTopic = String(flags.topic || args.join(' ') || '').trim();
         if (!rawTopic) {
@@ -1220,8 +1261,34 @@ export default {
           chosenTemplate = chooseRecommendedTemplate(detectedGoal, availableTemplateIds, rawTopic);
         }
 
+        // Nội dung thật của người dùng; không có thì chỉ dùng câu gợi ý không chứa số liệu hay cam kết.
+        const dataSources = [];
+        const content = readQuickContent(flags, (raw) => loadOptionalDataInput(raw, dataSources));
+        // Chặn đè tệp --data trước khi ghi bất cứ gì: template render chỉ nhận dữ liệu inline nên không tự biết tệp nguồn.
+        if (flags['out-dir']) {
+          const outputs = ['quick-guide.json', 'script.txt', 'index.html', 'template-data.json', 'sfx-cues.json'];
+          if (flags.render) outputs.push(`${chosenTemplate}.mp4`, `${chosenTemplate}.mp4.provenance.json`);
+          for (const name of outputs) guardNotOverwriteSource(path.resolve(String(flags['out-dir']), name), dataSources);
+        }
+        const { id, version, data: wrapped } = content.data;
+        if (typeof id === 'string' && version !== undefined && wrapped && typeof wrapped === 'object') {
+          throw new ReelsStudioError(
+            ERROR_CODES.INPUT_INVALID,
+            '--data là tệp template-data.json do reels sinh ra ({id,version,data}); hãy đưa tệp chỉ gồm title, points, cta, price... hoặc dùng --points/--cta',
+          );
+        }
+
         // 3. Build clean Vietnamese starter script (hook <= 8 words, 3 crisp points, natural CTA, ~35-45 words) & validate
-        const starter = buildQuickStarterPack(rawTopic, detectedGoal);
+        const sample = buildQuickStarterPack(rawTopic, detectedGoal);
+        const starter = {
+          hook: sample.hook,
+          points: content.points.length ? content.points : sample.points,
+          cta: content.cta || sample.cta,
+        };
+        const priceLines = placePrices('', content, []).points;
+        starter.narration = [starter.hook, ...priceLines, ...starter.points, starter.cta]
+          .map((line) => (/[.!?…]$/.test(line) ? line : `${line}.`))
+          .join(' ');
         const scriptQaSvc = kernel.getService('script-qa');
         const qaTargetSec = 16;
         const qaReport = scriptQaSvc?.validateScript
@@ -1246,13 +1313,20 @@ export default {
           ensureDirSafe(absOutDir);
           const guidePath = path.join(absOutDir, 'quick-guide.json');
           const scriptPath = path.join(absOutDir, 'script.txt');
-          guardNotOverwriteSource(guidePath, []);
-          guardNotOverwriteSource(scriptPath, []);
+          const placed = placePrices(chosenTemplate, content, starter.points);
+          const { price, oldPrice, discount, ...ownData } = content.data;
+          const templateData = {
+            ...ownData,
+            ...placed.fields,
+            points: placed.points,
+          };
 
           const tplRes = await kernel.runCommand('template', ['render', chosenTemplate], {
             'out-dir': absOutDir,
-            title: rawTopic,
-            subtitle: starter.cta,
+            title: String(content.data.title || rawTopic),
+            data: JSON.stringify(templateData),
+            cta: starter.cta,
+            'content-only': true,
             duration: String(duration),
             ...(flags.render ? { render: true } : {}),
           });
@@ -1405,6 +1479,12 @@ export default {
           template: { type: 'string', description: 'ID template tùy chọn (nếu bỏ trống sẽ tự chọn template tối ưu)' },
           out_dir: { type: 'string', description: 'Thư mục xuất sẵn index.html xem trước và quick-guide.json' },
           duration: { type: 'number', description: 'Thời lượng video tính bằng giây (mặc định: 12)' },
+          points: { type: 'string', description: 'Các ý thật hiện trong video, ngăn bằng dấu ";"' },
+          cta: { type: 'string', description: 'Câu kêu gọi hành động' },
+          price: { type: 'string', description: 'Giá thật; bỏ trống thì video không hiện giá' },
+          old_price: { type: 'string', description: 'Giá gốc thật' },
+          discount: { type: 'string', description: 'Ưu đãi/mức giảm thật' },
+          data: { type: 'string', description: 'Tệp JSON (hoặc chuỗi JSON) chứa nội dung thật theo trường của template' },
           render: { type: 'boolean', description: 'Render luôn tệp MP4 30fps nếu đặt true' },
         },
       },
@@ -1414,6 +1494,11 @@ export default {
           ...(toolArgs.template ? { template: String(toolArgs.template) } : {}),
           ...(toolArgs.out_dir ? { 'out-dir': String(toolArgs.out_dir) } : {}),
           ...(toolArgs.duration !== undefined ? { duration: String(toolArgs.duration) } : {}),
+          ...Object.fromEntries(
+            [['points', 'points'], ['cta', 'cta'], ['price', 'price'], ['old_price', 'old-price'], ['discount', 'discount'], ['data', 'data']]
+              .filter(([arg]) => toolArgs[arg])
+              .map(([arg, flag]) => [flag, String(toolArgs[arg])]),
+          ),
           ...(toolArgs.render ? { render: true } : {}),
         });
       },

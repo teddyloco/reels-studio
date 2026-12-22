@@ -1,6 +1,7 @@
 // Reels Studio v4.1 — Quickstart Wizard, 30 Vietnamese Director Prompts & 1-Click Studio UX Test Suite
 
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -141,6 +142,146 @@ describe('Reels Studio v4.1 — Suite 1: Quickstart Wizard (reels quick + MCP re
       assert.equal(res.script.qa_verdict, 'ready');
       assert.ok(res.script.qa_score >= 85, `Expected QA score >= 85, got ${res.script.qa_score}`);
     }
+  });
+
+  test('2b. reels quick never shows demo prices, percentages or claims on any template; user content does show', async () => {
+    const kernel = await loadKernelWithQuickstart();
+    const leaves = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(leaves) : []);
+    const hardcoded = ['619.000đ', 'GIẢM 52%', '-42dB', '59.000đ', '00:14:59', 'BLENDER 5.3.0 GLB', 'MÓN NGON'];
+    const { templates } = await kernel.runCommand('template', ['ls'], {});
+
+    for (const { id } of templates) {
+      const outDir = path.join(TMP_ROOT, `quick-clean-${id}`);
+      await kernel.runCommand('quick', ['Balo du lịch cho dân văn phòng'], { template: id, 'out-dir': outDir });
+      const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
+      const { template } = await kernel.runCommand('template', ['show', id], {});
+      // Chỉ xét chuỗi mẫu đủ dài và có số liệu; màu và cỡ chữ trong CSS không tính.
+      const { accent, ...content } = template.defaultData;
+      const demoStrings = leaves(content).filter((t) => t.length >= 6 && /\d|%/.test(t) && !/^#|^\/|^data:|^(BƯỚC|PHẦN|MỤC) \d+$/.test(t));
+      for (const text of [...demoStrings, ...hardcoded]) {
+        assert.ok(!html.includes(text), `${id}: video quick còn chữ mẫu "${text}"`);
+      }
+    }
+
+    const dataFile = path.join(TMP_ROOT, 'quick-real-data.json');
+    fs.writeFileSync(dataFile, JSON.stringify({ salePrice: '450.000đ', points: ['Ngăn laptop riêng'], cta: 'Nhắn shop để đặt' }));
+    const outDir = path.join(TMP_ROOT, 'quick-real');
+    const res = await kernel.runCommand('quick', ['Balo du lịch'], {
+      template: 'ecommerce-flash-sale',
+      data: dataFile,
+      'old-price': '600.000đ',
+      'out-dir': outDir,
+    });
+    const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
+    for (const text of ['450.000đ', '600.000đ', 'Ngăn laptop riêng', 'Nhắn shop để đặt']) {
+      assert.ok(html.includes(text), `thiếu nội dung người dùng đưa vào: ${text}`);
+    }
+    assert.deepEqual(res.script.points, ['Ngăn laptop riêng']);
+    assert.ok(!html.includes('id="sold-fill"') && !html.includes('id="disc"'), 'không tự thêm thanh đã bán hay nhãn giảm giá');
+
+    await assert.rejects(
+      () => kernel.runCommand('quick', ['Balo du lịch'], { price: true }),
+      (err) => err instanceof ReelsStudioError && err.code === ERROR_CODES.INPUT_INVALID,
+    );
+  });
+
+  test('2c. reels quick --data never overwrites the user data file (direct, relative, symlinked out-dir)', async () => {
+    const kernel = await loadKernelWithQuickstart();
+    const body = JSON.stringify({ points: ['Ý riêng của tôi'] });
+    const cases = [
+      ['index.html', 'ecommerce-flash-sale'],
+      ['template-data.json', 'ecommerce-flash-sale'],
+      ['script.txt', 'ecommerce-flash-sale'],
+      ['quick-guide.json', 'ecommerce-flash-sale'],
+      ['sfx-cues.json', 'desk-journal'],
+      ['desk-journal.mp4', 'desk-journal'],
+      ['desk-journal.mp4.provenance.json', 'desk-journal'],
+    ];
+    for (const [i, [name, template]] of cases.entries()) {
+      const dir = path.join(TMP_ROOT, `quick-overlap-${i}`);
+      fs.mkdirSync(dir);
+      const link = `${dir}-link`;
+      fs.symlinkSync(dir, link);
+      const dataFile = path.join(dir, name);
+      fs.writeFileSync(dataFile, body);
+      for (const [data, outDir] of [[dataFile, dir], [path.relative(process.cwd(), dataFile), link]]) {
+        await assert.rejects(
+          () => kernel.runCommand('quick', ['Balo du lịch'], { template, data, 'out-dir': outDir, render: true }),
+          (err) => err instanceof ReelsStudioError && err.code === ERROR_CODES.PATH_FORBIDDEN,
+          `${name}: phải từ chối ghi đè`,
+        );
+        assert.equal(fs.readFileSync(dataFile, 'utf8'), body);
+        assert.deepEqual(fs.readdirSync(dir), [name], `${name}: không được ghi gì`);
+      }
+    }
+
+    const wrapped = path.join(TMP_ROOT, 'quick-wrapped.json');
+    fs.writeFileSync(wrapped, JSON.stringify({ id: 'vox-collage', version: '4.1.0', data: { title: 'Cũ' } }));
+    const outDir = path.join(TMP_ROOT, 'quick-wrapped-out');
+    await assert.rejects(
+      () => kernel.runCommand('quick', ['Balo du lịch'], { data: wrapped, 'out-dir': outDir }),
+      (err) => err instanceof ReelsStudioError && err.code === ERROR_CODES.INPUT_INVALID && /template-data\.json/.test(err.message),
+    );
+    assert.ok(!fs.existsSync(outDir));
+  });
+
+  test('2d. reels quick keeps every point, the cta and the prices on every template', async () => {
+    const kernel = await loadKernelWithQuickstart();
+    const points = Array.from({ length: 6 }, (_, i) => `Ý riêng thứ ${'ABCDEF'[i]}`);
+    const extra = { cta: 'Nhắn shop để đặt', price: '450.000đ', 'old-price': '600.000đ', discount: 'Tặng kèm túi' };
+    const { templates } = await kernel.runCommand('template', ['ls'], {});
+
+    const dataFile = path.join(TMP_ROOT, 'quick-all-data.json');
+    fs.writeFileSync(dataFile, JSON.stringify({ subtitle: 'Phụ đề của tôi' }));
+
+    for (const { id } of templates) {
+      const outDir = path.join(TMP_ROOT, `quick-all-${id}`);
+      await kernel.runCommand('quick', ['Balo du lịch'], { template: id, points: points.join(';'), data: dataFile, ...extra, 'out-dir': outDir });
+      const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
+      const missing = [...points, ...Object.values(extra)].filter((t) => !html.includes(t));
+      assert.deepEqual(missing, [], `${id}: mất nội dung người dùng`);
+      const { data } = JSON.parse(fs.readFileSync(path.join(outDir, 'template-data.json'), 'utf8'));
+      // Story deck chỉ vẽ 4 thẻ mỗi cảnh: dư phải sang cảnh mới.
+      for (const scene of data.scenes || []) assert.ok((scene.steps || []).length <= 4, `${id}: cảnh quá 4 ý`);
+    }
+  });
+
+  const hasBrowser = spawnSync('python3', ['-c', 'import playwright']).status === 0;
+
+  test('2e. reels quick really shows every point in Chromium (opacity, inside the frame, no truncation)', { skip: !hasBrowser && 'Python Playwright chưa cài', timeout: 600_000 }, async () => {
+    const kernel = await loadKernelWithQuickstart();
+    const tail = ' dành cho dân văn phòng hay đi công tác xa nhà nhiều ngày liền';
+    const points = Array.from({ length: 8 }, (_, i) => `Ý riêng thứ ${'ABCDEFGH'[i]}${tail}`);
+    const short = points.map((pt) => pt.replace(tail, ''));
+    const sampled = Array.from({ length: 41 }, (_, i) => i / 40);
+    const dataFile = path.join(TMP_ROOT, 'quick-shown-data.json');
+    fs.writeFileSync(dataFile, JSON.stringify({ subtitle: 'Phụ đề của tôi' }));
+    const { templates } = await kernel.runCommand('template', ['ls'], {});
+
+    const jobs = [];
+    const add = async (id, list, times, expected, flags = {}) => {
+      const dir = path.join(TMP_ROOT, `quick-shown-${jobs.length}`);
+      await kernel.runCommand('quick', ['Balo du lịch'], { template: id, points: list.join(';'), 'out-dir': dir, ...flags });
+      jobs.push({ id, dir, times, expected });
+    };
+    // Khung cuối: mọi thẻ vox-collage và mọi chữ dài trên bảng trắng phải còn đó.
+    await add('vox-collage', short, [1], short);
+    await add('rough-whiteboard', points, [1], points);
+    for (const { id } of templates) {
+      await add(id, points, sampled, [...points, 'Nhắn shop để đặt', 'Phụ đề của tôi'], { cta: 'Nhắn shop để đặt', data: dataFile });
+    }
+
+    const jobFile = path.join(TMP_ROOT, 'quick-shown-jobs.json');
+    fs.writeFileSync(jobFile, JSON.stringify(jobs));
+    const probe = spawnSync('python3', [path.join(REPO_ROOT, 'tests/helpers/visible-text.py'), jobFile], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    assert.equal(probe.status, 0, probe.stderr);
+    const norm = (t) => t.replace(/\s+/g, ' ').toLowerCase();
+    const results = JSON.parse(probe.stdout);
+    const missing = jobs.flatMap(({ id, expected }, n) => {
+      const seen = norm(results[n].map((f) => `${f.dom} ${f.canvas}`).join(' '));
+      return expected.filter((t) => !seen.includes(norm(t))).map((t) => `${id}: ${t.slice(0, 24)}`);
+    });
+    assert.deepEqual(missing, [], 'nội dung người dùng không hiện trên video');
   });
 
   test('3. reels quick --out-dir scaffolds real index.html, script.txt & quick-guide.json (3-step guide) + works via MCP tool', async () => {

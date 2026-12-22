@@ -438,45 +438,53 @@ async function handleRuntimeMessage(msg) {
       if (activeWorkflowController) {
         activeWorkflowController.abort();
       }
-      activeWorkflowController = new AbortController();
-      const { signal } = activeWorkflowController;
+      const controller = new AbortController();
+      activeWorkflowController = controller;
+      const { signal } = controller;
 
       let latestPrompt = '';
-      const result = await runWorkflow(
-        workflow,
-        async (node) => {
-          if (node.type === 'prompt') {
-            latestPrompt = typeof node.text === 'string' ? node.text.trim() : '';
-            if (!latestPrompt) {
-              throw new Error(`Prompt node "${node.id}" is empty`);
+      let result;
+      try {
+        result = await runWorkflow(
+          workflow,
+          async (node) => {
+            if (node.type === 'prompt') {
+              latestPrompt = typeof node.text === 'string' ? node.text.trim() : '';
+              if (!latestPrompt) {
+                throw new Error(`Prompt node "${node.id}" is empty`);
+              }
+              return { prompt: latestPrompt };
             }
-            return { prompt: latestPrompt };
+            if (node.type === 'generator') {
+              const provider = typeof node.provider === 'string' ? node.provider : 'flow';
+              return dispatchToProvider({
+                provider,
+                prompt: latestPrompt || node.prompt || '',
+                submit: Boolean(msg.submit ?? state.settings?.autoSubmit)
+              });
+            }
+            return { completedAt: new Date().toISOString() };
+          },
+          {
+            signal,
+            maxRetries: MAX_JOB_RETRIES,
+            onStatus: (node, status, meta) => {
+              broadcast({
+                type: MSG.WORKFLOW_NODE_STATUS,
+                nodeId: node.id,
+                status,
+                meta
+              });
+            }
           }
-          if (node.type === 'generator') {
-            const provider = typeof node.provider === 'string' ? node.provider : 'flow';
-            return dispatchToProvider({
-              provider,
-              prompt: latestPrompt || node.prompt || '',
-              submit: Boolean(msg.submit ?? state.settings?.autoSubmit)
-            });
-          }
-          return { completedAt: new Date().toISOString() };
-        },
-        {
-          signal,
-          maxRetries: MAX_JOB_RETRIES,
-          onStatus: (node, status, meta) => {
-            broadcast({
-              type: MSG.WORKFLOW_NODE_STATUS,
-              nodeId: node.id,
-              status,
-              meta
-            });
-          }
+        );
+      } finally {
+        // Luôn xoá cờ đang chạy, kể cả khi luồng ném lỗi; không xoá nhầm cờ của lượt chạy mới hơn.
+        if (activeWorkflowController === controller) {
+          activeWorkflowController = null;
         }
-      );
+      }
 
-      activeWorkflowController = null;
       await recordHistory({
         projectId: project.id,
         provider: 'workflow',

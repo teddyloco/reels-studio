@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tạo video · Reels Studio</title>
+<style>
+  :root { --bg:#f4f4ef; --card:#fff; --text:#0e1116; --accent:#1f6f3d; --hi:#a8ff3e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0e1116; --card:#181c23; --text:#f4f4ef; --accent:#6fcf8e; } }
+  body { margin:0 auto; max-width:560px; padding:24px 16px; background:var(--bg); color:var(--text); font:14px/1.5 "Be Vietnam Pro",system-ui,sans-serif; }
+  section { background:var(--card); border-radius:12px; padding:16px; margin-bottom:16px; }
+  label { display:block; margin-top:8px; font-weight:600; }
+  input,select,textarea { width:100%; box-sizing:border-box; padding:8px; border-radius:8px; border:1px solid #888; font:inherit; }
+  button { margin-top:12px; padding:8px 16px; border:0; border-radius:8px; background:var(--hi); color:#0e1116; font-weight:600; cursor:pointer; }
+  a { color:var(--accent); }
+  video { width:100%; max-width:304px; display:block; margin-top:12px; }
+</style>
+</head>
+<body>
+<p><a href="/">← Bàn dựng</a></p>
+<section>
+  <h1>Tạo video</h1>
+  <form id="make">
+    <label for="template">Mẫu</label><select id="template"></select>
+    <label for="title">Tiêu đề</label><input id="title" required maxlength="120">
+    <label for="points">Các ý chính (mỗi dòng một ý, tối đa 5)</label><textarea id="points" rows="4"></textarea>
+    <label for="cta">Lời kêu gọi</label><input id="cta" maxlength="120">
+    <button>Tạo video</button>
+  </form>
+  <p id="status" role="status"></p>
+  <video id="preview" controls hidden></video>
+</section>
+<section id="settings" hidden>
+  <h2>Cài đặt</h2>
+  <p>Khoá của bạn lưu trong thư mục người dùng trên máy này. Bản cài không kèm khoá nào.</p>
+  <form id="keys">
+    <label for="OPENAI_BASE_URL">Địa chỉ máy chủ AI</label><input id="OPENAI_BASE_URL">
+    <label for="OPENAI_API_KEY">Khoá API</label><input id="OPENAI_API_KEY" type="password">
+    <label for="OPENAI_MODEL">Tên mô hình</label><input id="OPENAI_MODEL">
+    <button>Lưu</button>
+  </form>
+  <p id="saved" role="status"></p>
+</section>
+<script>
+const $ = (id) => document.getElementById(id);
+const api = async (url, body) => {
+  const res = await fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error?.message || `HTTP ${res.status}`);
+  return json;
+};
+api('/api/templates').then(({ templates }) => {
+  for (const t of templates) $('template').add(new Option(t.name, t.id));
+});
+api('/api/settings').then(({ settings }) => {
+  $('settings').hidden = false;
+  for (const [k, v] of Object.entries(settings)) $(k).value = v;
+}).catch(() => {});
+$('make').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const { stream_url } = await api('/api/jobs', {
+      action: 'template-render', template: $('template').value, title: $('title').value,
+      points: $('points').value.split('\n').filter((x) => x.trim()), cta: $('cta').value,
+    });
+    const events = new EventSource(stream_url);
+    events.addEventListener('job', (ev) => {
+      const job = JSON.parse(ev.data);
+      $('status').textContent = `${job.progress_pct || 0}% · ${job.error_user || job.summary}`;
+      if (!['done', 'error', 'canceled', 'interrupted'].includes(job.status)) return;
+      events.close();
+      if (job.status === 'done') {
+        $('preview').src = `/api/media/${encodeURIComponent(job.output_file)}`;
+        $('preview').hidden = false;
+      }
+    });
+  } catch (err) { $('status').textContent = err.message; }
+};
+$('keys').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api('/api/settings', { OPENAI_BASE_URL: $('OPENAI_BASE_URL').value, OPENAI_API_KEY: $('OPENAI_API_KEY').value, OPENAI_MODEL: $('OPENAI_MODEL').value });
+    $('saved').textContent = 'Đã lưu.';
+  } catch (err) { $('saved').textContent = err.message; }
+};
+</script>
+</body>
+</html>

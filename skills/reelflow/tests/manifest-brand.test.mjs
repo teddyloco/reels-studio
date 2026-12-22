@@ -33,7 +33,7 @@ test('manifest.json conforms to MV3 ReelFlow specification', () => {
   assert.equal(manifest.name, 'ReelFlow — AI Workflow Studio');
   assert.equal(manifest.short_name, 'ReelFlow');
   assert.equal(manifest.version, '0.1.0');
-  assert.deepEqual(manifest.permissions, ['storage', 'tabs', 'scripting', 'sidePanel']);
+  assert.deepEqual(manifest.permissions, ['storage', 'tabs', 'sidePanel']);
   assert.equal(manifest.permissions.includes('<all_urls>'), false);
 
   const expectedHosts = [
