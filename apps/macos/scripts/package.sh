@@ -19,12 +19,16 @@ RES="$APP/Contents/Resources"
 RT="$RES/runtime"
 mkdir -p "$RT/bin" "$RT/chromium" "$RES/engine-root" "$RES/licenses"
 
-curl -fsSL --retry 3 "https://nodejs.org/dist/v22.14.0/$NODE.tar.gz" | tar -xz -C "$WORK"
+# Tải, kiểm SHA-256 rồi mới giải nén: fetch <url> <sha256> <thư mục đích>.
+fetch() { curl -fsSL --retry 3 "$1" -o "$WORK/download" && echo "$2  $WORK/download" | shasum -a 256 -c - >/dev/null && tar -xzf "$WORK/download" -C "$3"; }
+
+fetch "https://nodejs.org/dist/v22.14.0/$NODE.tar.gz" e9404633bc02a5162c5c573b1e2490f5fb44648345d64a958b17e325729a5e42 "$WORK"
 cp "$WORK/$NODE/bin/node" "$RT/bin/"
 cp "$WORK/$NODE/LICENSE" "$RES/licenses/node.txt"
 
-curl -fsSL --retry 3 "https://github.com/astral-sh/python-build-standalone/releases/download/20250212/$PY" | tar -xz -C "$RT"
-"$RT/python/bin/python3" -m pip install --no-warn-script-location --no-compile playwright==1.49.1
+fetch "https://github.com/astral-sh/python-build-standalone/releases/download/20250212/$PY" 3d561e3ec31db3b12c2e1ee2ccfa5dc679683a982de692f9526e19535106d367 "$RT"
+"$RT/python/bin/python3" -m pip install --no-warn-script-location --no-compile --require-hashes --only-binary=:all: -r "$ROOT/apps/requirements-playwright.txt"
+# Chromium do playwright tự tải: phiên bản cố định theo playwright, chưa ghim được SHA-256 của tệp.
 PLAYWRIGHT_BROWSERS_PATH="$WORK/browsers" "$RT/python/bin/python3" -m playwright install --only-shell chromium
 ditto "$WORK"/browsers/chromium_headless_shell-*/chrome-mac "$RT/chromium"
 

@@ -3,6 +3,7 @@
 set -uo pipefail
 # Đứng trước khoá không được là ký tự base64, để dữ liệu nhúng dạng base64 không bị báo nhầm.
 PATTERN='(^|[^A-Za-z0-9+/_-])(sk-(proj-|ant-)?[A-Za-z0-9_-]{32,}|AIza[0-9A-Za-z_-]{35}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{60,}|AKIA[0-9A-Z]{16}|xox[abp]-[0-9]{10,}-[A-Za-z0-9-]{10,})($|[^A-Za-z0-9+/_-])|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'
+[[ -d "${1:-}" ]] || { echo "Không thấy thư mục cần quét: ${1:-}" >&2; exit 1; }
 # Bỏ bộ test và khoá mẫu của Python đi kèm.
 hits=$(grep -rIlE -e "$PATTERN" "$1" 2>/dev/null | grep -vE '/python/(lib|Lib)/(python3\.[0-9]+/)?(test|idlelib)/')
 envs=$(find "$1" -name '.env' -o -name '.env.*' -type f)
