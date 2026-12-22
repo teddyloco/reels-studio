@@ -47,6 +47,11 @@ test('markdown: ý xuống dòng được nối, không mất vế điều kiệ
   assert.throws(() => parseArticleMarkdown('# T\n- Một\n\n  chỉ khi còn tem\n- Hai'), /thụt lề/);
   assert.throws(() => parseArticleMarkdown('# T\n- Một\n- Hai\n\nCTA: A\n\nCTA: B'), /một dòng "CTA:"/);
   assert.throws(() => validateArticle({ ...SAMPLE, title: '\u200b' }), /title/);
+  assert.throws(() => validateArticle({ ...SAMPLE, title: '\u00ad' }), /title/);
+  const hidden = '# T\n- Một <!-- giá vốn -->\n<!-- ghi chú\n- nội bộ -->\n- Hai\n---\nNguồn: nháp\n\nCTA: Mua\n<!-- x -->\n***\ny';
+  assert.deepEqual(parseArticleMarkdown(hidden), { title: 'T', points: ['Một', 'Hai'], cta: 'Mua' });
+  assert.throws(() => parseArticleMarkdown('# T\n- Một\n\t- Con\n- Hai'), /thụt lề/);
+  assert.throws(() => parseArticleMarkdown('# T\n- Một\n- Hai\nCTA:\nGọi ngay'), /để trống/);
 });
 
 test('thư mục đang có lượt dựng khác hoặc đích là liên kết thì từ chối ngay, giữ kết quả cũ', () => {

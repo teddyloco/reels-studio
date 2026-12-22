@@ -43,7 +43,7 @@ export function validateArticle(raw) {
   if (unknown.length) throw invalid(`Trường không được hỗ trợ: ${unknown.join(', ')}`, `Chỉ nhận: ${[...FIELDS].join(', ')}`);
 
   const title = cleanText(raw.title, 'title', ARTICLE_LIMITS.title);
-  if (!title) throw invalid('Bài thiếu "title"');
+  if (!/[\p{L}\p{N}]/u.test(title)) throw invalid('Bài thiếu "title"');
   if (!Array.isArray(raw.points)) throw invalid('Bài thiếu danh sách "points"');
   const points = raw.points.map((p, i) => cleanText(p, `points[${i}]`, ARTICLE_LIMITS.point)).filter(Boolean);
   if (points.length < ARTICLE_LIMITS.minPoints || points.length > ARTICLE_LIMITS.points) {
@@ -68,7 +68,11 @@ export function validateArticle(raw) {
  * Dòng viết liền ngay dưới một ý hoặc CTA là phần còn lại của câu đó, phải nối vào, không được bỏ.
  */
 export function parseArticleMarkdown(text) {
-  const body = String(text).replace(/^\uFEFF/, '').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+  const body = String(text)
+    .replace(/^\uFEFF/, '')
+    .replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')
+    // Ghi chú HTML là chữ nội bộ, không bao giờ lên hình (kể cả ghi chú chưa đóng).
+    .replace(/<!--[\s\S]*?(?:-->|$)/g, '');
   const plain = (s) => s.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*|__|`/g, '').trim();
   let title = '';
   const points = [];
@@ -88,6 +92,12 @@ export function parseArticleMarkdown(text) {
       open = null;
       continue;
     }
+    // Đường kẻ ngang ngắt đoạn: chữ sau nó không thuộc ý phía trên.
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) {
+      open = null;
+      listed = false;
+      continue;
+    }
     const heading = /^#{1,6}\s+(.+)$/.exec(line);
     const item = /^(\s*)(?:[-*+]|\d{1,2}[.)])\s+(.+)$/.exec(line);
     const cta = /^\s*(?:(?:[-*+]|\d{1,2}[.)])\s+)?(?:\*\*)?CTA(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.+)$/i.exec(line);
@@ -99,9 +109,11 @@ export function parseArticleMarkdown(text) {
       open = { list: ctas, at: ctas.push(plain(cta[1])) - 1 };
       listed = false;
     } else if (item) {
-      if (item[1].length > 1) throw invalid(`Gạch đầu dòng thụt lề không lên hình được: "${line.trim()}". Gộp vào ý phía trên hoặc bỏ thụt lề.`);
+      if (item[1].includes('\t') || item[1].length > 1) throw invalid(`Gạch đầu dòng thụt lề không lên hình được: "${line.trim()}". Gộp vào ý phía trên hoặc bỏ thụt lề.`);
       open = { list: points, at: points.push(plain(item[2])) - 1 };
       listed = false;
+    } else if (/^\s*(?:\*\*)?CTA(?:\*\*)?\s*:/i.test(line)) {
+      throw invalid('Dòng "CTA:" đang để trống: viết lời kêu gọi ngay sau dấu hai chấm');
     } else if (open) {
       open.list[open.at] = `${open.list[open.at]} ${plain(line)}`;
     } else if (listed && /^\s+\S/.test(line)) {
