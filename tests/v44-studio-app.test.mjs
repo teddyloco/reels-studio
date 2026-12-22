@@ -131,4 +131,48 @@ describe('Studio API cho app native', () => {
     if (code === 'timeout') child.kill('SIGKILL');
     assert.notEqual(code, 'timeout');
   });
+
+  test('SIGTERM giữa lúc dựng: engine thoát 0, job ghi là interrupted', { skip: process.platform === 'win32' }, async () => {
+    const project = fs.mkdtempSync(path.join(os.tmpdir(), 'reels-term-'));
+    const child = spawn(process.execPath, [path.join(REPO_ROOT, 'bin/reels-studio.mjs'), 'studio', '--project', project, '--port', '0'], {
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let stderr = '';
+    child.stderr.on('data', (d) => { stderr += d; });
+    const exited = new Promise((r) => child.once('exit', (code, signal) => r({ code, signal })));
+    try {
+      const boot = JSON.parse(await new Promise((r) => {
+        let out = '';
+        child.stdout.on('data', (d) => { out += d; if (out.includes('\n')) r(out.split('\n')[0]); });
+      }));
+      const auth = { Authorization: `Bearer ${new URL(boot.url).searchParams.get('token')}`, 'Content-Type': 'application/json' };
+      const ids = [];
+      for (let i = 0; i < 2; i += 1) {
+        const res = await fetch(`http://${boot.host}:${boot.port}/api/jobs`, {
+          method: 'POST',
+          headers: auth,
+          body: JSON.stringify({ action: 'template-render', template: 'elevated-editorial', title: 'a', points: ['b'], duration: 30 }),
+        });
+        ids.push((await res.json()).job_id);
+      }
+      const until = Date.now() + 30_000;
+      while (listDescendants(child.pid).length === 0) {
+        assert.ok(Date.now() < until, 'không thấy tiến trình dựng');
+        await sleep(50);
+      }
+      await sleep(1000);
+      child.kill('SIGTERM');
+      const end = await Promise.race([exited, sleep(15_000).then(() => 'timeout')]);
+      assert.deepEqual(end, { code: 0, signal: null }, stderr);
+      assert.doesNotMatch(stderr, /already closed/);
+      const again = await createStudioServer({ projectDir: project, port: 0 });
+      const states = ids.map((id) => again.db.getRenderTask(id).state);
+      await again.close();
+      assert.deepEqual(states, ['interrupted', 'interrupted']);
+    } finally {
+      child.kill('SIGKILL');
+      fs.rmSync(project, { recursive: true, force: true });
+    }
+  });
+
 });

@@ -261,6 +261,8 @@ export async function createStudioServer({
   let activeAsyncWorkers = 0;
   const MAX_ASYNC_CONCURRENCY = 1;
   let cachedDoctor = null;
+  // Bật khi close(): sau khi ghi trạng thái cuối thì không chạm DB nữa (job còn dở vẫn gọi về).
+  let closing = false;
 
   for (const row of db.listRenderTasks({ limit: 40 })) {
     const hydrated = taskRowToJob(row);
@@ -269,7 +271,7 @@ export async function createStudioServer({
   }
 
   const syncJobToDb = (entry) => {
-    if (!entry || !entry.id) return null;
+    if (closing || !entry || !entry.id) return null;
     const state = jobStatusToTaskState(entry.state || entry.status);
     entry.state = state;
     const progress = entry.progress_pct !== undefined
@@ -1200,7 +1202,7 @@ export async function createStudioServer({
           Promise.resolve()
             .then(() => jobContext.run(scope, fn))
             .then((result) => {
-              if (job.status === 'canceled' || job.state === 'canceled') return;
+              if (closing || job.status === 'canceled' || job.state === 'canceled') return;
               job.status = 'done';
               job.state = 'done';
               job.progress_pct = 100;
@@ -1209,7 +1211,7 @@ export async function createStudioServer({
               emitJobEvent(job);
             })
             .catch((err) => {
-              if (job.status === 'canceled' || job.state === 'canceled') return;
+              if (closing || job.status === 'canceled' || job.state === 'canceled') return;
               const uErr = formatUserError(err);
               job.status = 'error';
               job.state = 'failed';
@@ -1930,9 +1932,16 @@ export async function createStudioServer({
     startupRecovery,
     close: async () => {
       asyncQueue.length = 0;
+      const reason = 'Workbench đã đóng trước khi tác vụ hoàn tất.';
+      for (const job of jobStore.values()) {
+        if (job.status !== 'queued' && job.status !== 'running') continue;
+        Object.assign(job, { status: 'interrupted', state: 'interrupted', finished_at: new Date().toISOString(), error: reason, error_user: reason, summary: reason });
+        emitJobEvent(job);
+      }
+      closing = true;
       for (const scope of jobScopes.values()) cancelJobScope(scope);
       await reaper.reapAllActive({
-        reason: 'Workbench đã đóng trước khi tác vụ hoàn tất.',
+        reason,
         markState: 'interrupted',
       });
       for (const clients of sseClients.values()) {

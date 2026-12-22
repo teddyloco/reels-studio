@@ -128,7 +128,7 @@ export async function runCreator({ kernel, projectDir, job, params, emit }) {
   const preview = job.action === 'preview-voice';
   const local = mode === 'local';
   const progress = (pct, summary) => {
-    if (job.status === 'canceled') throw new Error('Đã hủy.');
+    if (job.status === 'canceled' || job.status === 'interrupted') throw new Error('Đã hủy.');
     job.progress_pct = pct;
     job.summary = summary;
     emit(job);
