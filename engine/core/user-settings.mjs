@@ -10,13 +10,20 @@ export function settingsEnabled() {
   return Boolean(process.env.REELS_STUDIO_SETTINGS_FILE);
 }
 
-function load() {
+/** Đọc tệp cài đặt, chỉ lấy các tên trong SETTING_NAMES có giá trị chữ không rỗng. */
+export function loadSettingsFile(file) {
   try {
-    const data = JSON.parse(fs.readFileSync(process.env.REELS_STUDIO_SETTINGS_FILE, 'utf8'));
-    return Object.fromEntries(SETTING_NAMES.filter((n) => typeof data[n] === 'string').map((n) => [n, data[n]]));
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return Object.fromEntries(
+      SETTING_NAMES.filter((n) => typeof data[n] === 'string' && data[n]).map((n) => [n, data[n]]),
+    );
   } catch {
     return {};
   }
+}
+
+function load() {
+  return loadSettingsFile(process.env.REELS_STUDIO_SETTINGS_FILE);
 }
 
 export function readUserSettings({ mask = false } = {}) {

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const runtime = path.join(root, 'runtime');
@@ -13,8 +13,10 @@ const settingsFile = path.join(process.env.APPDATA || os.homedir(), 'ReelsStudio
 const library = process.env.REELS_LIBRARY || path.join(os.homedir(), 'Videos', 'Reels Studio');
 fs.mkdirSync(library, { recursive: true });
 
-let saved = {};
-try { saved = JSON.parse(fs.readFileSync(settingsFile, 'utf8')); } catch {}
+// Tệp cài đặt nằm ở thư mục người dùng, ai sửa cũng được: chỉ nạp các tên trong danh sách,
+// không để PATH, NODE_OPTIONS... lọt vào tiến trình engine.
+const { loadSettingsFile } = await import(pathToFileURL(path.join(root, 'engine-root', 'engine', 'core', 'user-settings.mjs')));
+const saved = loadSettingsFile(settingsFile);
 
 const token = process.env.REELS_STUDIO_TOKEN || crypto.randomBytes(24).toString('hex');
 const pathKey = Object.keys(process.env).find((k) => k.toLowerCase() === 'path') || 'Path';
