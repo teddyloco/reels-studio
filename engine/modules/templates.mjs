@@ -986,6 +986,7 @@ h1{font-family:Georgia,serif;font-style:italic;font-size:60px;line-height:1.08;c
 <div id="sun"></div><div class="paper-layer" id="l1"></div><div class="paper-layer" id="l2"></div><div class="paper-layer" id="l3"></div>
 <div id="hud"><div class="kicker">${esc(data.kicker)}</div><h1>${esc(data.title)}</h1><div class="pills" id="pills">${slides.map((s, i) => `<span class="pill" data-idx="${i}">0${i + 1}</span>`).join('')}</div></div>
 <div id="card"><div class="c-badge" id="c-badge"></div><div id="c-head"></div><div id="c-body"></div></div>
+${data.contentOnly && data.cta ? `<div id="cta" style="position:absolute;left:64px;right:150px;bottom:310px;z-index:25;text-align:center;padding:20px 28px;border-radius:999px;background:#1E1B18;color:#FDE047;font-size:30px;font-weight:900">${esc(data.cta)}</div>` : ''}
 <ul class="sr-only">${hiddenStepsMarkup}</ul>
 </div><script>
 const D=${payload};window.ready=false;

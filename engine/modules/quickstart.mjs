@@ -1264,6 +1264,19 @@ export default {
         // Nội dung thật của người dùng; không có thì chỉ dùng câu gợi ý không chứa số liệu hay cam kết.
         const dataSources = [];
         const content = readQuickContent(flags, (raw) => loadOptionalDataInput(raw, dataSources));
+        // Chặn đè tệp --data trước khi ghi bất cứ gì: template render chỉ nhận dữ liệu inline nên không tự biết tệp nguồn.
+        if (flags['out-dir']) {
+          const outputs = ['quick-guide.json', 'script.txt', 'index.html', 'template-data.json', 'sfx-cues.json'];
+          if (flags.render) outputs.push(`${chosenTemplate}.mp4`, `${chosenTemplate}.mp4.provenance.json`);
+          for (const name of outputs) guardNotOverwriteSource(path.resolve(String(flags['out-dir']), name), dataSources);
+        }
+        const { id, version, data: wrapped } = content.data;
+        if (typeof id === 'string' && version !== undefined && wrapped && typeof wrapped === 'object') {
+          throw new ReelsStudioError(
+            ERROR_CODES.INPUT_INVALID,
+            '--data là tệp template-data.json do reels sinh ra ({id,version,data}); hãy đưa tệp chỉ gồm title, points, cta, price... hoặc dùng --points/--cta',
+          );
+        }
 
         // 3. Build clean Vietnamese starter script (hook <= 8 words, 3 crisp points, natural CTA, ~35-45 words) & validate
         const sample = buildQuickStarterPack(rawTopic, detectedGoal);
@@ -1300,9 +1313,6 @@ export default {
           ensureDirSafe(absOutDir);
           const guidePath = path.join(absOutDir, 'quick-guide.json');
           const scriptPath = path.join(absOutDir, 'script.txt');
-          guardNotOverwriteSource(guidePath, dataSources);
-          guardNotOverwriteSource(scriptPath, dataSources);
-
           const placed = placePrices(chosenTemplate, content, starter.points);
           const { price, oldPrice, discount, ...ownData } = content.data;
           const templateData = {

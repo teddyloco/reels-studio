@@ -10,7 +10,7 @@ export const PRICE_SLOT_TEMPLATES = Object.freeze({
 });
 
 /** Template tự có nút kêu gọi: không lặp lại câu kêu gọi ở dòng phụ. */
-const CTA_SLOT_TEMPLATES = new Set(['ecommerce-flash-sale', 'fnb-menu-promo', 'checklist-lead-magnet']);
+const CTA_SLOT_TEMPLATES = new Set(['ecommerce-flash-sale', 'fnb-menu-promo', 'checklist-lead-magnet', 'papercut-reel']);
 
 const ITEM_BUILDERS = {
   'papercut-reel': (p) => ({ slides: p.map((heading, i) => ({ badge: `Ý 0${i + 1}`, heading })) }),
@@ -45,17 +45,19 @@ const STORY_DECKS = new Set(['desk-journal', 'swiss-poster', 'glass-deck']);
 function storyScenes({ title, cta, points }) {
   return [
     { id: 'm-hook', kind: 'hook-headline', duration: 3, tab: 'Mở đầu', headline: title, caption: '' },
-    ...(points.length
-      ? [{
-          id: 'm-steps',
-          kind: 'step-cards',
-          duration: Math.max(4.5, points.length * 1.8),
-          tab: 'Nội dung',
-          title,
-          steps: points.slice(0, 5).map((pt, i) => ({ no: `0${i + 1}`, title: pt })),
-          caption: '',
-        }]
-      : []),
+    // Renderer vẽ tối đa 4 thẻ mỗi cảnh: chia thêm cảnh để không mất ý nào.
+    ...Array.from({ length: Math.ceil(points.length / 4) }, (_, n) => {
+      const chunk = points.slice(n * 4, n * 4 + 4);
+      return {
+        id: `m-steps-${n + 1}`,
+        kind: 'step-cards',
+        duration: Math.max(4.5, chunk.length * 1.8),
+        tab: 'Nội dung',
+        title,
+        steps: chunk.map((pt, i) => ({ no: String(n * 4 + i + 1).padStart(2, '0'), title: pt })),
+        caption: '',
+      };
+    }),
     ...(cta ? [{ id: 'm-cta', kind: 'cta-postcard', duration: 2.8, tab: 'Kết', headline: cta, caption: '' }] : []),
   ];
 }
@@ -73,10 +75,13 @@ export function buildContentOnlyData(templateId, brief = {}) {
     ? { scenes: storyScenes({ title, cta, points }) }
     : (ITEM_BUILDERS[templateId]?.(points) ?? {});
 
+  const ctaSlot = CTA_SLOT_TEMPLATES.has(templateId);
   return {
     ...derived,
-    ...(cta ? (CTA_SLOT_TEMPLATES.has(templateId) ? { cta } : { subtitle: cta }) : {}),
+    ...(cta && ctaSlot ? { cta } : {}),
     ...own,
+    // Dùng chung dòng phụ: giữ cả phụ đề của người dùng lẫn câu kêu gọi.
+    ...(cta && !ctaSlot ? { subtitle: own.subtitle ? `${own.subtitle} · ${cta}` : cta } : {}),
     title,
     contentOnly: true,
   };
