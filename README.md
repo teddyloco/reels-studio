@@ -14,6 +14,10 @@ Nhấp đúp `CHAY-REELS-STUDIO.command` (macOS) hoặc `CHAY-REELS-STUDIO.bat` 
 Cả hai cách dùng VieNeu tiếng Việt, FFmpeg có `libass`, `libx264` và FFprobe. Nếu dùng môi trường Python riêng, đặt `REELS_STUDIO_VIENEU_PYTHON` trỏ đến Python đã cài `vieneu`. Lần đầu VieNeu có thể cần tải mô hình. Chọn **Nghe thử** để kiểm tra giọng trước khi dựng. Nếu VieNeu 3.8.8 báo thiếu `Tokenizer.encode`, dùng `python -m pip install tokenizers==0.22.2` trong môi trường đó.
 
 Khi chưa cấu hình AI, Studio mở ở **Đọc lời có sẵn**. Chọn **Nâng cao** để mở bàn dựng đầy đủ, **Tạo video** để quay lại.
+## Từ bài đã viết ra ảnh và video 9:16
+
+`node bin/reels-studio.mjs quick --article examples/article.json --out-dir out/bai-mau` tạo `anh.png`, `video.mp4`, `ket-qua.json`. Chữ trên hình chỉ lấy từ bài. Hợp đồng đầu vào/đầu ra: [docs/article-contract.md](docs/article-contract.md).
+
 ## Quick Start Tiếng Việt — Dùng Gọn Trong 6 AI Host + CLI Trực Tiếp
 
 Clone repo một lần (`git clone https://github.com/teddyloco/reels-studio.git && cd reels-studio`), rồi chọn đúng 1 dòng theo môi trường bạn đang dùng (thêm `--dry-run` để xem trước kế hoạch cài & snippet MCP mà không ghi file):
