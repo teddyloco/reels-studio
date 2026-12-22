@@ -15,11 +15,11 @@ const all = Object.entries(list).filter(([k]) => k.includes('iOS')).flatMap(([k,
 const dev = all.filter((d) => /iPhone 1[67]( Pro)?$/.test(d.name)).pop() || all.pop();
 console.log('MÁY ẢO', dev.name, dev.os);
 x('xcrun', ['simctl', 'boot', dev.udid]); x('xcrun', ['simctl', 'bootstatus', dev.udid, '-b'], { stdio: 'ignore' });
-const drv = spawn('safaridriver', ['-p', '4444'], { stdio: 'inherit' }); await wait(2000);
-const wd = async (m, p, b) => { const r = await fetch('http://127.0.0.1:4444' + p, { method: m, body: b && JSON.stringify(b) }); const j = await r.json(); if (!r.ok) throw new Error(p + ' ' + JSON.stringify(j).slice(0, 300)); return j.value; };
+const drv = spawn('safaridriver', ['-p', '4444'], { stdio: 'inherit' }); drv.on('exit', (c) => console.log('safaridriver thoát', c)); await wait(4000);
+const wd = async (m, p, b) => { const r = await fetch('http://localhost:4444' + p, { method: m, body: b && JSON.stringify(b) }); const j = await r.json(); if (!r.ok) throw new Error(p + ' ' + JSON.stringify(j).slice(0, 300)); return j.value; };
 let bad = 0; const say = (n, ok, more = '') => { if (!ok) bad++; console.log((ok ? 'ĐẠT ' : 'HỎNG ') + n + ' ' + more); };
 let s;
-for (let i = 0; i < 4 && !s; i++) { try { s = (await wd('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': dev.udid } } })).sessionId; } catch (e) { console.log(String(e)); await wait(8000); } }
+for (let i = 0; i < 4 && !s; i++) { try { s = (await wd('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': dev.udid } } })).sessionId; } catch (e) { console.log(String(e), String(e.cause)); await wait(8000); } }
 const S = '/session/' + s;
 const js = (code, ...args) => wd('POST', S + '/execute/sync', { script: code, args });
 const shot = async (n) => { fs.writeFileSync(path.join(out, n + '.png'), Buffer.from(await wd('GET', S + '/screenshot'), 'base64')); x('xcrun', ['simctl', 'io', dev.udid, 'screenshot', path.join(out, n + '-may.png')], { stdio: 'ignore' }); };
