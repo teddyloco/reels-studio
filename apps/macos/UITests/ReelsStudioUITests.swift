@@ -156,8 +156,8 @@ final class ReelsStudioUITests: XCTestCase {
         }
 
         // Space phát rồi dừng: thanh thời gian đổi khi đang phát, đứng yên khi đã dừng.
-        let player = element("workbench.player")
-        wait(player)
+        // AVPlayerView không lộ mã trợ năng ra ngoài nên chụp cả cửa sổ (ngoài trình phát không có gì chuyển động).
+        let player = app.windows.firstMatch
         sleep(2)
         let still = player.screenshot().pngRepresentation
         app.typeKey(" ", modifierFlags: [])
