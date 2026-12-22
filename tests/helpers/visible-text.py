@@ -1,7 +1,7 @@
 # Mở index.html trong Chromium, seek tới từng mốc và trả về chữ người xem thật sự thấy
 # (opacity > 0.5, nằm trọn trong khung 1080x1920) cùng chữ vẽ lên canvas bằng fillText.
 # Dùng: visible-text.py <jobs.json>  với jobs = [{"dir": ..., "times": [0..1]}]; in ra JSON.
-import json, mimetypes, os, sys
+import importlib.util, json, mimetypes, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -44,12 +44,22 @@ READ = """
 """
 
 
+def renderer_chromium():
+    """Cùng trình duyệt với bộ dựng video (REELS_CHROMIUM_BIN, bản Playwright hoặc Chrome hệ thống)."""
+    sys.dont_write_bytecode = True
+    script = Path(__file__).resolve().parents[2] / "scripts" / "render-html-motion.py"
+    spec = importlib.util.spec_from_file_location("render_html_motion", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.find_chromium_executable()
+
+
 def main():
     jobs = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     results = []
     with sync_playwright() as p:
         browser = p.chromium.launch(
-            executable_path=os.environ.get("REELS_CHROMIUM_BIN") or None,
+            executable_path=renderer_chromium(),
             args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
         )
         for job in jobs:
