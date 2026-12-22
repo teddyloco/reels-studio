@@ -15,6 +15,8 @@ struct PlayerView: NSViewRepresentable {
         view.controlsStyle = .inline
         view.videoGravity = .resizeAspect
         view.player = player
+        // Live Text trên khung hình đang dừng tự giành con trỏ của ô sửa chữ, nên tắt.
+        view.allowsVideoFrameAnalysis = false
         view.setAccessibilityIdentifier("workbench.player")
         return view
     }

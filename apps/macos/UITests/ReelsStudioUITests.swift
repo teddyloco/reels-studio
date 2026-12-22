@@ -140,7 +140,7 @@ final class ReelsStudioUITests: XCTestCase {
 
     /// Mở dự án và dựng một video để các bài kiểm phím tắt có dữ liệu.
     private func makeVideo(_ project: String) {
-        launch(["REELS_FOCUS_LOG": library.appendingPathComponent("focus.log").path])
+        launch()
         createProject(project)
         fillVideoForm()
         element("create.submit").click()
@@ -155,21 +155,12 @@ final class ReelsStudioUITests: XCTestCase {
         let text = element("workbench.sceneText")
         wait(text)
         text.click()
-        sleep(1)
-        // XCUITest không nhận ra con trỏ trong TextEditor của SwiftUI dù ô đã được chọn, nên gõ qua app.
-        // Chữ không vào ô thì không có thay đổi và ⌘R không dựng, bài kiểm vẫn đỏ ở dưới.
+        // Chờ đủ lâu cho mọi thứ tải xong trên trình phát rồi mới gõ: con trỏ phải vẫn ở ô chữ.
+        sleep(3)
         app.typeText(" mới")
         sleep(1)
-        // Ảnh và giá trị ô chữ sau khi gõ, để phân biệt "chữ không vào ô" với "⌘R không chạy".
-        if let out = env["REELS_SHOTS_DIR"] {
-            try FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
-            try app.windows.firstMatch.screenshot().pngRepresentation
-                .write(to: URL(fileURLWithPath: out).appendingPathComponent("debug-typed.png"))
-        }
         let typed = text.value as? String ?? ""
-        let focus = (try? String(contentsOf: library.appendingPathComponent("focus.log"), encoding: .utf8)) ?? ""
-        let owners = focus.split(separator: "\n").suffix(8).joined(separator: " > ")
-        XCTAssertTrue(typed.contains("mới"), "chữ không vào ô cảnh, giá trị: \(typed); con trỏ lần lượt ở: \(owners)")
+        XCTAssertTrue(typed.contains("mới"), "chữ không vào ô cảnh, giá trị: \(typed)")
         XCTAssertTrue(element("workbench.render").isEnabled, "đã sửa chữ mà nút Dựng lại vẫn tắt")
         app.typeKey("r", modifierFlags: .command)
         let deadline = Date().addingTimeInterval(420)
