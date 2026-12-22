@@ -10,7 +10,7 @@ SUDO=""
 export DEBIAN_FRONTEND=noninteractive
 
 # Runner cố định cài sẵn gói hệ thống và không có sudo: đủ đồ thì bỏ qua apt.
-if ! { command -v ffmpeg && command -v rsvg-convert && python3 -m pip --version && fc-list | grep -q NotoSans-; } >/dev/null 2>&1; then
+if ! { command -v ffmpeg && command -v rsvg-convert && python3 -m pip --version && fc-list | grep NotoSans-; } >/dev/null 2>&1; then
   $SUDO apt-get update -qq
   $SUDO apt-get install -y -qq --no-install-recommends \
     ffmpeg librsvg2-bin fontconfig fonts-dejavu-core fonts-noto-core fonts-noto-color-emoji \
