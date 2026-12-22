@@ -49,23 +49,26 @@ const shot = async (n) => { if (s) fs.writeFileSync(path.join(out, n + '.png'), 
 // Bấm thật bằng ngón tay ảo; nếu trang không nhận được cú chạm nào thì ghi lại và bấm bằng click().
 const click = async (sel) => {
   if (!s) return js('document.querySelector(arguments[0]).click()', sel);
-  await js("window.__c=[];if(!window.__l){window.__l=1;for(const t of ['touchstart','pointerdown','click'])addEventListener(t,e=>__c.push(t+'@'+(e.target.id||e.target.className||e.target.tagName)+' '+Math.round(e.clientX||0)+','+Math.round(e.clientY||0)),true)}");
+  await js("window.__c=[];if(!window.__l){window.__l=1;for(const t of ['touchstart','touchend','touchcancel','pointerdown','pointercancel','click'])addEventListener(t,e=>__c.push(t+'@'+(e.target.closest?.('button')?.id||e.target.tagName)+' '+Math.round(e.clientX||0)+','+Math.round(e.clientY||0)),true)}");
   const box = await js("const r=document.querySelector(arguments[0]).getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)", sel);
   let how = 'element click';
   try { const e = Object.values(await wd('POST', S + '/element', { using: 'css selector', value: sel }))[0]; await wd('POST', S + '/element/' + e + '/click', {}); } catch (e) { how += ' lỗi ' + String(e).slice(0, 160); }
-  await wait(500);
+  for (let i = 0; i < 12 && !(await js('return window.__c')).some((g) => g.startsWith('click')); i++) await wait(500);
   let got = await js('return window.__c');
   if (!got.some((g) => g.startsWith('click'))) {
     how += ' -> chạm bằng actions';
     try { await wd('POST', S + '/actions', { actions: [{ type: 'pointer', id: 'f', parameters: { pointerType: 'touch' }, actions: [{ type: 'pointerMove', duration: 0, x: box[0] + (box[2] >> 1), y: box[1] + (box[3] >> 1) }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: 80 }, { type: 'pointerUp', button: 0 }] }] }); } catch (e) { how += ' lỗi ' + String(e).slice(0, 160); }
-    await wait(500); got = await js('return window.__c');
+    for (let i = 0; i < 12 && !(await js('return window.__c')).some((g) => g.startsWith('click')); i++) await wait(500);
+    got = await js('return window.__c');
   }
   if (!got.some((g) => g.startsWith('click'))) { how += ' -> click() trong trang'; await js('document.querySelector(arguments[0]).click()', sel); }
   console.log('BẤM', sel, JSON.stringify(box), how, JSON.stringify(got));
 };
 console.log('CÁCH ĐIỀU KHIỂN', s ? 'safaridriver, bấm thật' : 'đoạn mã trong trang, bấm bằng click()');
 const seen = (id) => js("const e=document.getElementById(arguments[0]),r=e.getBoundingClientRect();const f=y=>{const t=document.elementFromPoint(r.x+r.width/2,y);return !!t&&(t===e||e.contains(t)||t.contains(e)&&t.classList.contains('cr-dock'))};return r.height>0&&f(r.top+3)&&f(r.bottom-3)", id);
+http.createServer((q, a) => { a.setHeader('Content-Type', 'text/html'); a.end('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><button id="doi-chung" style="position:fixed;left:33px;top:565px;width:327px;height:54px">Đối chứng</button>'); }).listen(7733, '127.0.0.1');
 try {
+  if (s) { await wd('POST', S + '/url', { url: 'http://127.0.0.1:7733/' }); await wait(3000); console.log('TRANG TRẮNG ĐỐI CHỨNG'); await click('#doi-chung'); await click('#doi-chung'); }
   if (s) { await wd('POST', S + '/url', { url }); await wait(4000); }
   else { for (let i = 0; i < 4; i++) { try { x('xcrun', ['simctl', 'openurl', dev.udid, url.replace(':7731', ':7732')]); break; } catch (e) { console.log(String(e).slice(0, 200)); await wait(10000); } } await wait(8000); }
   await js("window.__e=[];addEventListener('error',e=>__e.push(e.message));addEventListener('unhandledrejection',e=>__e.push(String(e.reason)))");
