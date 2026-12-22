@@ -15,6 +15,9 @@ import { creatorIssue, creatorOptions, runCreator, samplePath } from '../core/st
 import { handleSound, serveWalzer } from '../core/studio-sound.mjs';
 
 const STUDIO_HTML_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../web/studio.html');
+const STUDIO_CSS_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../web/studio.css');
+const STUDIO_FONTS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../web/fonts');
+const STUDIO_FONT_NAME_RE = /^[a-z0-9-]+\.woff2$/;
 
 const STUDIO_BIND_HOST = '127.0.0.1';
 const STUDIO_DEFAULT_PORT = 7717;
@@ -420,6 +423,32 @@ export async function createStudioServer({
         }
         res.writeHead(200, hdrs);
         res.end(html);
+        return;
+      }
+
+      if (req.method === 'GET' && urlObj.pathname === '/assets/studio.css') {
+        res.writeHead(200, {
+          'Content-Type': 'text/css; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
+        });
+        res.end(fs.readFileSync(STUDIO_CSS_PATH));
+        return;
+      }
+
+      // Phông chữ thương hiệu đóng gói sẵn (OFL), để giao diện không phải gọi ra mạng.
+      if (req.method === 'GET' && urlObj.pathname.startsWith('/assets/fonts/')) {
+        const fontName = urlObj.pathname.slice('/assets/fonts/'.length);
+        const fontPath = path.join(STUDIO_FONTS_DIR, fontName);
+        if (!STUDIO_FONT_NAME_RE.test(fontName) || !fs.existsSync(fontPath)) {
+          return sendJson(res, 404, { ok: false, error: { code: ERROR_CODES.INPUT_INVALID, message: 'Font not found' } });
+        }
+        res.writeHead(200, {
+          'Content-Type': 'font/woff2',
+          'Cache-Control': 'private, max-age=86400',
+          'X-Content-Type-Options': 'nosniff',
+        });
+        res.end(fs.readFileSync(fontPath));
         return;
       }
 
