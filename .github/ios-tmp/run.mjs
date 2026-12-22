@@ -46,7 +46,23 @@ const viaPage = (code, args, async = false) => new Promise((ok, no) => { const i
 const js = (code, ...args) => (s ? wd('POST', S + '/execute/sync', { script: code, args }) : viaPage(code, args));
 const jsAsync = (code) => (s ? wd('POST', S + '/execute/async', { script: code, args: [] }) : viaPage(code, [], true));
 const shot = async (n) => { if (s) fs.writeFileSync(path.join(out, n + '.png'), Buffer.from(await wd('GET', S + '/screenshot'), 'base64')); x('xcrun', ['simctl', 'io', dev.udid, 'screenshot', path.join(out, n + '-may.png')], { stdio: 'ignore' }); };
-const click = async (sel) => { if (!s) return js('document.querySelector(arguments[0]).click()', sel); const e = Object.values(await wd('POST', S + '/element', { using: 'css selector', value: sel }))[0]; await wd('POST', S + '/element/' + e + '/click', {}); };
+// Bấm thật bằng ngón tay ảo; nếu trang không nhận được cú chạm nào thì ghi lại và bấm bằng click().
+const click = async (sel) => {
+  if (!s) return js('document.querySelector(arguments[0]).click()', sel);
+  await js("window.__c=[];if(!window.__l){window.__l=1;for(const t of ['touchstart','pointerdown','click'])addEventListener(t,e=>__c.push(t+'@'+(e.target.id||e.target.className||e.target.tagName)+' '+Math.round(e.clientX||0)+','+Math.round(e.clientY||0)),true)}");
+  const box = await js("const r=document.querySelector(arguments[0]).getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)", sel);
+  let how = 'element click';
+  try { const e = Object.values(await wd('POST', S + '/element', { using: 'css selector', value: sel }))[0]; await wd('POST', S + '/element/' + e + '/click', {}); } catch (e) { how += ' lỗi ' + String(e).slice(0, 160); }
+  await wait(500);
+  let got = await js('return window.__c');
+  if (!got.some((g) => g.startsWith('click'))) {
+    how += ' -> chạm bằng actions';
+    try { await wd('POST', S + '/actions', { actions: [{ type: 'pointer', id: 'f', parameters: { pointerType: 'touch' }, actions: [{ type: 'pointerMove', duration: 0, x: box[0] + (box[2] >> 1), y: box[1] + (box[3] >> 1) }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: 80 }, { type: 'pointerUp', button: 0 }] }] }); } catch (e) { how += ' lỗi ' + String(e).slice(0, 160); }
+    await wait(500); got = await js('return window.__c');
+  }
+  if (!got.some((g) => g.startsWith('click'))) { how += ' -> click() trong trang'; await js('document.querySelector(arguments[0]).click()', sel); }
+  console.log('BẤM', sel, JSON.stringify(box), how, JSON.stringify(got));
+};
 console.log('CÁCH ĐIỀU KHIỂN', s ? 'safaridriver, bấm thật' : 'đoạn mã trong trang, bấm bằng click()');
 const seen = (id) => js("const e=document.getElementById(arguments[0]),r=e.getBoundingClientRect();const f=y=>{const t=document.elementFromPoint(r.x+r.width/2,y);return !!t&&(t===e||e.contains(t)||t.contains(e)&&t.classList.contains('cr-dock'))};return r.height>0&&f(r.top+3)&&f(r.bottom-3)", id);
 try {
@@ -59,6 +75,7 @@ try {
   say('phông thương hiệu', await js("return document.fonts.check('16px \"Be Vietnam Pro\"')&&document.fonts.check('700 16px \"Bricolage Grotesque\"')"));
   await js("document.getElementById('cr-idea').value='Trời còn tối, thuyền cập bờ.';scrollTo(0,0)");
   await click('#cr-create'); await wait(6000);
+  console.log('TRẠNG THÁI', JSON.stringify(await js("const q=i=>{const r=document.getElementById(i).getBoundingClientRect();return [r.top,r.bottom].map(Math.round)};return {chu:document.getElementById('cr-status').textContent,loi:document.getElementById('cr-status').dataset.error,mode:document.querySelector('[name=mode]:checked').value,khoa:document.getElementById('cr-create').matches(':disabled'),status:q('cr-status'),nut:q('cr-create'),tab:q('tabbar'),cao:innerHeight,vv:Math.round(visualViewport.height),y:scrollY,e:window.__e}")));
   say('báo lỗi thiếu VieNeu thấy được', await seen('cr-status') && await js("return document.getElementById('cr-status').dataset.error==='true'"), await js("return document.getElementById('cr-status').textContent"));
   await shot('2-bao-loi');
   await click('#btn-mobile-nav'); await wait(800); await shot('3-ngan-them');
