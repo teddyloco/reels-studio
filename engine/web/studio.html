@@ -1726,10 +1726,13 @@
                 <label class="cr-label" for="cr-voice">Giọng đọc</label>
                 <div class="cr-row"><select id="cr-voice"></select><button class="btn" id="cr-listen" type="button">Nghe thử</button></div>
                 <audio controls hidden id="cr-sample" aria-label="Đoạn đọc thử"></audio>
-                <button class="btn cr-primary" id="cr-create" type="submit">Tạo video</button>
               </fieldset>
-              <progress id="cr-progress" hidden max="100" aria-label="Tiến độ dựng"></progress>
-              <div role="status" class="cr-note" id="cr-status">Đang tải mẫu và giọng đọc…</div>
+              <!-- Tiến độ, thông báo và nút nằm chung một khối dính, để trên điện thoại không bị thanh tab che. -->
+              <div class="cr-dock">
+                <progress id="cr-progress" hidden max="100" aria-label="Tiến độ dựng"></progress>
+                <div role="status" class="cr-note" id="cr-status">Đang tải mẫu và giọng đọc…</div>
+                <fieldset id="cr-submit" disabled><button class="btn cr-primary" id="cr-create" type="submit">Tạo video</button></fieldset>
+              </div>
             </form>
             <div class="cr-stage">
               <span id="cr-preview-title" class="cr-detail">Hình mẫu · 9:16</span>
@@ -5469,6 +5472,7 @@
       const el = id => document.getElementById('cr-' + id);
       const form = el('form'), fields = el('fields'), idea = el('idea'), voice = el('voice');
       const sample = el('sample'), video = el('video'), save = el('save'), progress = el('progress');
+      const lock = on => { fields.disabled = el('submit').disabled = on; };
       const mode = () => form.elements.namedItem('mode').value;
       const style = () => form.elements.namedItem('style').value;
       const notify = (message, error = false) => {
@@ -5513,7 +5517,7 @@
         el('preview-title').textContent = 'Hình mẫu · 9:16';
         video.pause(); video.hidden = save.hidden = true;
       }
-      fields.disabled = false;
+      lock(false);
       if (config.ai_issue) form.elements.namedItem('mode').value = 'local';
       updateMode(); updateCover(); notify('');
       idea.oninput = () => { idea.setCustomValidity(''); el('count').textContent = `${idea.value.length} / 600`; };
@@ -5548,7 +5552,7 @@
         }
         const body = preview ? { action: 'preview-voice', voice: voice.value } :
           { action: 'create-reel', idea: idea.value, mode: mode(), style: style(), voice: voice.value };
-        fields.disabled = true; sample.pause(); video.pause();
+        lock(true); sample.pause(); video.pause();
         progress.value = 0; progress.hidden = false; notify('Đang gửi yêu cầu…');
         if (!preview) updateCover();
         try {
@@ -5573,7 +5577,7 @@
             loadState();
           }
         } catch (error) { notify(error.message, true); }
-        finally { fields.disabled = false; progress.hidden = true; }
+        finally { lock(false); progress.hidden = true; }
       }
       el('listen').onclick = () => start(true);
       form.onsubmit = event => { event.preventDefault(); start(false); };

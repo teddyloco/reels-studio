@@ -122,3 +122,14 @@ test('studio UI: thẻ lỗi chỉ hiện với việc của lần mở này và
   seen(task('b', 'autoclip-vn', 'running', 3), task('a', 'autoclip-vn', 'failed', 2, 'Tệp hỏng'));
   assert.equal(card.hidden, true);
 });
+
+test('studio UI: tiến độ và thông báo khi tạo video nằm cùng khối dính với nút, không bị thanh tab che', () => {
+  const start = html.indexOf('<div class="cr-dock">');
+  const dock = html.slice(start, html.indexOf('</form>', start));
+  for (const id of ['cr-progress', 'cr-status', 'cr-create']) assert.ok(dock.includes(`id="${id}"`), `Thiếu #${id} trong khối dính`);
+  assert.match(css, /\.cr-dock\{[^}]*position:sticky/);
+  assert.match(css, /\.cr-dock\{[^}]*var\(--tabbar-h\)/);
+  // Nút nằm ngoài #cr-fields nên phải khóa cùng lúc, nếu không sẽ gửi trùng việc.
+  assert.match(html, /fields\.disabled = el\('submit'\)\.disabled = on/);
+  assert.equal(html.match(/fields\.disabled = /g).length, 1);
+});

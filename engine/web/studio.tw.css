@@ -171,9 +171,13 @@ body:not([data-screen="review"]) #gates { display: none; }
 .creator .cr-styles input:checked + span { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-soft-fg); }
 .creator .cr-styles input:checked + span:after { background: var(--spark); color: var(--spark-foreground); font-weight: 700; font-size: 13px; }
 .creator .btn { min-height: 48px; border-radius: 12px; }
+.cr-dock {
+  position: sticky; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); z-index: 5;
+  margin: 12px -16px 0; padding: 0 16px 12px; background: var(--surface);
+}
+.cr-dock #cr-status { max-height: 30vh; overflow-y: auto; }
 .creator .cr-primary {
-  position: sticky; bottom: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom)); z-index: 5;
-  min-height: 54px; margin-top: 22px; border-radius: 14px; font-family: var(--display-font); font-size: 17px; font-weight: 700;
+  min-height: 54px; margin-top: 10px; border-radius: 14px; font-family: var(--display-font); font-size: 17px; font-weight: 700;
   background: var(--spark); color: var(--spark-foreground); box-shadow: 0 10px 24px -10px rgba(14, 17, 22, 0.45);
 }
 .creator .cr-primary:hover:not(:disabled) { background: var(--spark-hover); }
@@ -275,7 +279,8 @@ td { font-size: 14px; }
   .creator form { padding: 32px 36px 36px; }
   .creator h2 { font-size: 32px; }
   .creator .cr-styles { gap: 12px; }
-  .creator .cr-primary { position: static; box-shadow: none; }
+  .cr-dock { position: static; margin: 12px 0 0; padding: 0; }
+  .creator .cr-primary { box-shadow: none; }
   .creator .cr-stage { padding: 32px 24px; }
   .creator .cr-frame { width: min(100%, 270px); }
   #cr-save { width: min(100%, 270px); }
@@ -323,7 +328,7 @@ body:not([data-screen="overview"]) .unified-status-bar:not([data-busy="1"], [dat
 input[type="file"] { max-width: 100%; font-size: 14px; color: var(--muted); }
 input[type="file"]::file-selector-button { height: 40px; margin-right: 12px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--foreground); font: 600 14px var(--app-font); cursor: pointer; }
 @media (max-width: 899px) {
-  .creator .cr-primary, .creator .cr-primary:disabled { box-shadow: 0 -10px 0 var(--surface), 0 14px 0 var(--surface); }
+  .creator .cr-primary { box-shadow: none; }
   .quick-cards-grid { display: flex; gap: 12px; margin: 0 -18px; padding: 0 18px 6px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 18px; }
   .quick-cards-grid > .quick-prompt-card { flex: 0 0 82%; scroll-snap-align: start; }
 }
