@@ -461,7 +461,7 @@ export function buildStoryDeckHtml(worldId, data = {}, options = {}) {
     const bits = [
       s.tab, s.kicker, s.headline, s.title, s.sub, s.mythText, s.factText,
       s.note, s.quote, s.body, s.captionText,
-      ...(Array.isArray(s.steps) ? s.steps.map((x) => `${x.title} ${x.desc}`) : []),
+      ...(Array.isArray(s.steps) ? s.steps.map((x) => `${x.title} ${x.desc || ''}`) : []),
       ...(Array.isArray(s.items) ? s.items : []),
     ].filter(Boolean).join(' · ');
     return `<li>${esc(bits)}</li>`;
