@@ -46,8 +46,7 @@ mkdir -p "$PREFIX/sources"
 fetch() { local f="$PREFIX/sources/$(basename "$1")"; curl -fsSL --retry 3 "$1" -o "$f" && echo "$2  $f" | shasum -a 256 -c - >/dev/null && tar -xf "$f" -C "$WORK" && echo "$1" >> "$PREFIX/licenses/SOURCES.txt"; }
 meson_build() { (cd "$WORK/$1" && shift && meson setup build --prefix="$PREFIX" --libdir=lib --buildtype=release --default-library=static ${MESON_CROSS[@]+"${MESON_CROSS[@]}"} "$@" && ninja -C build install); }
 
-# FreeType lấy bản đóng gói lại của Ubuntu (+dfsg: chỉ bỏ JavaScript rút gọn trong docs).
-fetch https://archive.ubuntu.com/ubuntu/pool/main/f/freetype/freetype_2.13.3+dfsg.orig.tar.xz 686ec73cbf6783b245dd068a09ce807b729ac0f8a46dd70f7867923c32fdf4de
+fetch https://downloads.sourceforge.net/project/freetype/freetype2/2.13.3/freetype-2.13.3.tar.xz 0550350666d427c74daeb85d5ac7bb353acba5f76956395995311a9c6f063289
 meson_build freetype-2.13.3 -Dpng=disabled -Dharfbuzz=disabled -Dbrotli=disabled -Dbzip2=disabled
 fetch https://github.com/fribidi/fribidi/releases/download/v1.0.16/fribidi-1.0.16.tar.xz 1b1cde5b235d40479e91be2f0e88a309e3214c8ab470ec8a2744d82a5a9ea05c
 meson_build fribidi-1.0.16 -Ddocs=false -Dbin=false -Dtests=false

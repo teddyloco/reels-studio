@@ -1,5 +1,6 @@
-# Python đi kèm bản cài (.dmg và .zip). pip --require-hashes: thêm phụ thuộc nào phải ghim hash ở đây.
-# Hash lấy từ wheel tải về, khớp digest do PyPI công bố. Hai hash cho một gói: macOS arm64 và Windows x64.
+# Python bundled with the installers (.dmg and .zip). pip --require-hashes: pin a hash here for every new dependency.
+# Hashes come from the downloaded wheels and match the digests published by PyPI. Two hashes per package: macOS arm64 and Windows x64.
+# Keep this file ASCII only: pip on Windows reads it as cp1252.
 playwright==1.49.1 \
     --hash=sha256:9f38ed3d0c1f4e0a6d1c92e73dd9a61f8855133249d6f0cec28648d38a7137be \
     --hash=sha256:47b23cb346283278f5b4d1e1990bcb6d6302f80c0aa0ca93dd0601a1400191df

@@ -57,3 +57,19 @@ test('scan-secrets báo lỗi khi thư mục không tồn tại', { skip: proces
   const run = spawnSync('bash', [path.join(repo, 'apps/macos/scripts/scan-secrets.sh'), path.join(os.tmpdir(), 'reels-khong-ton-tai-xyz')], { encoding: 'utf8' });
   assert.notEqual(run.status, 0, run.stdout);
 });
+
+// pip trên Windows đọc requirements bằng cp1252; cmd đọc .cmd theo codepage của máy.
+test('tệp công cụ Windows đọc chỉ chứa ASCII', () => {
+  for (const file of ['apps/requirements-playwright.txt', 'apps/windows/Reels Studio.cmd']) {
+    assert.doesNotMatch(read(file), /[^\x00-\x7f]/, file);
+  }
+});
+
+test('scan-secrets báo lỗi khi grep không đọc được tệp', { skip: process.platform === 'win32' }, (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reels-scan-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(dir, 'grep'), '#!/bin/sh\nexit 2\n', { mode: 0o755 });
+  const run = spawnSync('bash', [path.join(repo, 'apps/macos/scripts/scan-secrets.sh'), dir],
+    { encoding: 'utf8', env: { ...process.env, PATH: `${dir}:${process.env.PATH}` } });
+  assert.notEqual(run.status, 0, run.stdout);
+});
