@@ -1482,6 +1482,9 @@
     .creator .cr-styles input:checked + span { border-color:#23834b; background:var(--success-soft); color:var(--success-soft-fg); }
     .creator .cr-styles input:checked + span:after { content:'✓'; position:absolute; top:6px; right:6px; border-radius:50%; background:#1f6f3d; color:white; width:22px; line-height:22px; }
     .creator .btn { min-height:44px; font-family:inherit; }
+    #cr-reload { margin-top:9px; }
+    .split-main > *, #media-switcher, .row:has(> #media-switcher) { min-width:0; max-width:100%; }
+    #media-switcher .media-pick { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
     .creator .cr-primary { background:#1f6f3d; border:0; color:white; border-radius:9px; font-size:15px; font-weight:600; width:100%; margin-top:18px; }
     .creator .cr-primary:hover:not(:disabled) { background:#15532f; }
     .creator .cr-stage { background:#101a15; color:#f4f4ef; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:22px; min-width:0; }
@@ -3275,7 +3278,7 @@
     const token = new URLSearchParams(location.search).get('token') || '';
     const authHeaders = token ? { Authorization: 'Bearer ' + token } : {};
     if (token && window.history && typeof window.history.replaceState === 'function') {
-      try { window.history.replaceState(null, '', location.pathname); } catch {}
+      try { window.history.replaceState(null, '', location.pathname + location.hash); } catch {}
     }
     function escHtml(v) {
       return String(v ?? '')
@@ -3505,7 +3508,7 @@
     document.addEventListener('click', (event) => {
       const nav = event.target.closest('[data-nav]');
       if (nav) return goTo(nav.dataset.nav);
-      if (event.target.closest('[data-retry]')) { loadState(); loadInfo(); }
+      if (event.target.closest('[data-retry]')) { loadState(); loadInfo(); setupCreator(); }
     });
     window.addEventListener('popstate', () => goTo(screenFromHash(), true));
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setSheet(false); });
@@ -3894,7 +3897,7 @@
           btn.type = 'button';
           btn.className = 'btn btn-sm media-pick';
           btn.setAttribute('data-name', v.name);
-          btn.textContent = v.name;
+          btn.textContent = btn.title = v.name;
           btn.onclick = () => selectVideo(v.name);
           switcher.appendChild(btn);
         }
@@ -5398,7 +5401,11 @@
       });
     })();
 
-    (async function setupCreator() {
+    // Gọi lại được sau khi tải hỏng; đã nạp xong (hoặc đang nạp) thì bỏ qua để không nhân đôi mẫu và giọng.
+    async function setupCreator() {
+      if (setupCreator.started) return;
+      setupCreator.started = true;
+      document.getElementById('cr-reload')?.remove();
       const el = id => document.getElementById('cr-' + id);
       const form = el('form'), fields = el('fields'), idea = el('idea'), voice = el('voice');
       const sample = el('sample'), video = el('video'), save = el('save'), progress = el('progress');
@@ -5412,11 +5419,13 @@
       el('styles').replaceChildren();
       el('styles').removeAttribute('aria-busy');
       if (!config) {
+        setupCreator.started = false;
         notify('Không tải được mẫu và giọng đọc. Kiểm tra cửa sổ Studio còn mở không. ', true);
         const again = document.createElement('button');
-        again.type = 'button'; again.className = 'btn'; again.textContent = 'Tải lại trang';
+        again.type = 'button'; again.id = 'cr-reload'; again.className = 'btn'; again.textContent = 'Tải lại trang';
         again.onclick = () => location.reload();
-        el('styles').append(again);
+        // Đặt ngoài <fieldset disabled>, nếu không nút bị khóa theo.
+        el('status').after(again);
         return;
       }
       for (const [index, item] of config.styles.entries()) {
@@ -5507,7 +5516,8 @@
       }
       el('listen').onclick = () => start(true);
       form.onsubmit = event => { event.preventDefault(); start(false); };
-    })();
+    }
+    setupCreator();
 
     const sound = key => document.getElementById('sound-' + key);
     function soundVideos(names, chosen) {
