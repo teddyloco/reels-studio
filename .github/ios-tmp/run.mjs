@@ -1,5 +1,6 @@
 import { spawn, execFileSync as x } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -18,15 +19,39 @@ x('xcrun', ['simctl', 'boot', dev.udid]); x('xcrun', ['simctl', 'bootstatus', de
 const drv = spawn('safaridriver', ['-p', '4444'], { stdio: 'inherit' }); drv.on('exit', (c) => console.log('safaridriver thoát', c)); await wait(4000);
 const wd = async (m, p, b) => { const r = await fetch('http://localhost:4444' + p, { method: m, body: b && JSON.stringify(b) }); const j = await r.json(); if (!r.ok) throw new Error(p + ' ' + JSON.stringify(j).slice(0, 300)); return j.value; };
 let bad = 0; const say = (n, ok, more = '') => { if (!ok) bad++; console.log((ok ? 'ĐẠT ' : 'HỎNG ') + n + ' ' + more); };
-let s;
-for (let i = 0; i < 4 && !s; i++) { try { s = (await wd('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': dev.udid } } })).sessionId; } catch (e) { console.log(String(e), String(e.cause)); await wait(8000); } }
-const S = '/session/' + s;
-const js = (code, ...args) => wd('POST', S + '/execute/sync', { script: code, args });
-const shot = async (n) => { fs.writeFileSync(path.join(out, n + '.png'), Buffer.from(await wd('GET', S + '/screenshot'), 'base64')); x('xcrun', ['simctl', 'io', dev.udid, 'screenshot', path.join(out, n + '-may.png')], { stdio: 'ignore' }); };
-const click = async (sel) => { const e = Object.values(await wd('POST', S + '/element', { using: 'css selector', value: sel }))[0]; await wd('POST', S + '/element/' + e + '/click', {}); };
+let up = false;
+for (let i = 0; i < 45 && !up; i++) { up = await fetch('http://localhost:4444/status').then(() => true, () => false); if (!up) await wait(2000); }
+console.log('safaridriver nghe cổng:', up);
+if (!up) try { console.log(x('sh', ['-c', 'ps aux | grep -i safaridriver | grep -v grep; lsof -nP -iTCP:4444; true']).toString()); } catch {}
+let s, S = '';
+if (up) for (let i = 0; i < 3 && !s; i++) { try { s = (await wd('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': dev.udid } } })).sessionId; S = '/session/' + s; } catch (e) { console.log(String(e), String(e.cause)); await wait(8000); } }
+// Dự phòng: proxy cùng máy chèn một đoạn nhận lệnh vào trang, Safari thật trong máy ảo tự chạy lệnh.
+const queue = [], waiting = new Map(); let seq = 0, ticket = null;
+const give = () => { if (ticket && queue.length) { ticket.end(JSON.stringify(queue.shift())); ticket = null; } };
+const agent = "(async()=>{for(;;){try{const r=await fetch('/__next');const c=await r.json();if(!c)continue;let v;try{v=await new Promise((ok,no)=>{try{const f=new Function(c.code);if(c.async)f.call(null,...c.args,ok);else ok(f.apply(null,c.args))}catch(e){no(e)}})}catch(e){v={__err:String(e)}}await fetch('/__done?id='+c.id,{method:'POST',body:JSON.stringify(v===undefined?null:v)})}catch(e){await new Promise(z=>setTimeout(z,300))}}})()";
+const proxy = http.createServer((q, a) => {
+  if (q.url === '/__next') { ticket = a; q.on('close', () => { if (ticket === a) ticket = null; }); setTimeout(() => { if (ticket === a) { ticket = null; a.end('null'); } }, 10000); return give(); }
+  if (q.url.startsWith('/__done')) { let b = ''; q.on('data', (d) => { b += d; }).on('end', () => { waiting.get(q.url.split('id=')[1])?.(JSON.parse(b)); a.end('1'); }); return; }
+  if (q.url === '/__t.js') { a.setHeader('Content-Type', 'text/javascript'); return a.end(agent); }
+  const h = { ...q.headers, host: '127.0.0.1:7731', 'accept-encoding': 'identity' };
+  if (h.origin) h.origin = 'http://127.0.0.1:7731'; if (h.referer) h.referer = h.referer.replace(':7732', ':7731');
+  q.pipe(http.request({ port: 7731, host: '127.0.0.1', method: q.method, path: q.url, headers: h }, (r) => {
+    const hs = { ...r.headers };
+    if (!/text\/html/.test(hs['content-type'] || '')) { a.writeHead(r.statusCode, hs); return r.pipe(a); }
+    delete hs['content-length']; delete hs['content-security-policy']; let b = '';
+    r.setEncoding('utf8'); r.on('data', (d) => { b += d; }).on('end', () => { a.writeHead(r.statusCode, hs); a.end(b.replace('</body>', '<script src="/__t.js"></script></body>')); });
+  }).on('error', () => a.destroy()));
+}).listen(7732, '127.0.0.1');
+const viaPage = (code, args, async = false) => new Promise((ok, no) => { const id = String(++seq); const t = setTimeout(() => no(new Error('trang không trả lời: ' + code.slice(0, 80))), 40000); waiting.set(id, (v) => { clearTimeout(t); v?.__err ? no(new Error(v.__err)) : ok(v); }); queue.push({ id, code, args, async }); give(); });
+const js = (code, ...args) => (s ? wd('POST', S + '/execute/sync', { script: code, args }) : viaPage(code, args));
+const jsAsync = (code) => (s ? wd('POST', S + '/execute/async', { script: code, args: [] }) : viaPage(code, [], true));
+const shot = async (n) => { if (s) fs.writeFileSync(path.join(out, n + '.png'), Buffer.from(await wd('GET', S + '/screenshot'), 'base64')); x('xcrun', ['simctl', 'io', dev.udid, 'screenshot', path.join(out, n + '-may.png')], { stdio: 'ignore' }); };
+const click = async (sel) => { if (!s) return js('document.querySelector(arguments[0]).click()', sel); const e = Object.values(await wd('POST', S + '/element', { using: 'css selector', value: sel }))[0]; await wd('POST', S + '/element/' + e + '/click', {}); };
+console.log('CÁCH ĐIỀU KHIỂN', s ? 'safaridriver, bấm thật' : 'đoạn mã trong trang, bấm bằng click()');
 const seen = (id) => js("const e=document.getElementById(arguments[0]),r=e.getBoundingClientRect();const f=y=>{const t=document.elementFromPoint(r.x+r.width/2,y);return !!t&&(t===e||e.contains(t)||t.contains(e)&&t.classList.contains('cr-dock'))};return r.height>0&&f(r.top+3)&&f(r.bottom-3)", id);
 try {
-  await wd('POST', S + '/url', { url }); await wait(4000);
+  if (s) { await wd('POST', S + '/url', { url }); await wait(4000); }
+  else { for (let i = 0; i < 4; i++) { try { x('xcrun', ['simctl', 'openurl', dev.udid, url.replace(':7731', ':7732')]); break; } catch (e) { console.log(String(e).slice(0, 200)); await wait(10000); } } await wait(8000); }
   await js("window.__e=[];addEventListener('error',e=>__e.push(e.message));addEventListener('unhandledrejection',e=>__e.push(String(e.reason)))");
   console.log(await js('return navigator.userAgent+" | "+innerWidth+"x"+innerHeight+" dpr"+devicePixelRatio'));
   await shot('1-tao-video');
@@ -47,13 +72,13 @@ try {
   }
   await click('.tab-btn[data-nav="library"]'); await wait(800); await shot('4-thu-vien');
   await click('.tab-btn[data-nav="review"]'); await wait(2500);
-  await wd('POST', S + '/timeouts', { script: 20000 });
-  const v = await wd('POST', S + '/execute/async', { script: "const d=arguments[0],p=player;p.muted=true;p.playsInline=true;Promise.resolve(p.play()).then(()=>setTimeout(()=>d([p.currentTime,p.videoWidth,p.videoHeight,p.error&&p.error.code]),2000),e=>d([0,String(e)]))", args: [] });
+  if (s) await wd('POST', S + '/timeouts', { script: 20000 });
+  const v = await jsAsync("const d=arguments[0],p=player;p.muted=true;p.playsInline=true;Promise.resolve(p.play()).then(()=>setTimeout(()=>d([p.currentTime,p.videoWidth,p.videoHeight,p.error&&p.error.code]),2000),e=>d([0,String(e)]))");
   say('video phát trên Safari', v[0] > 0.5, JSON.stringify(v)); await shot('5-duyet');
-  await wd('POST', S + '/back', {}); await wait(800);
+  await js('setTimeout(()=>history.back(),50)'); await wait(800);
   say('nút lùi về Thư viện', await js('return document.body.dataset.screen') === 'library');
   await js("applyTheme('dark');goTo('create')"); await wait(800); await shot('6-nen-toi');
   const e = await js('return window.__e'); say('không lỗi JavaScript', e.length === 0, JSON.stringify(e));
 } catch (e) { bad++; console.log('DỪNG', String(e)); await shot('loi').catch(() => {}); }
-await wd('DELETE', S).catch(() => {}); drv.kill(); studio.kill();
+if (s) await wd('DELETE', S).catch(() => {}); drv.kill(); studio.kill();
 console.log('SỐ MỤC HỎNG', bad); process.exit(bad ? 1 : 0);
