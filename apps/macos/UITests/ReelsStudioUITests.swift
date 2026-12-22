@@ -150,6 +150,28 @@ final class ReelsStudioUITests: XCTestCase {
     /// Phím tắt: ⌘1–5, ⌘N, ⌘O, ⌘J, Space, ⌘R, ⌘.
     func testShortcuts() throws {
         makeVideo("Phím tắt")
+        // ⌘R dựng lại sau khi sửa chữ của cảnh.
+        app.typeKey("2", modifierFlags: .command)
+        let text = element("workbench.sceneText")
+        wait(text)
+        text.click()
+        sleep(1)
+        if (text.value(forKey: "hasKeyboardFocus") as? Bool) != true {
+            // Ghi lại màn hình lúc ô chữ không nhận con trỏ (bước CI in ảnh trong thư mục này ra log).
+            if let out = env["REELS_SHOTS_DIR"] {
+                try FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
+                try app.windows.firstMatch.screenshot().pngRepresentation
+                    .write(to: URL(fileURLWithPath: out).appendingPathComponent("debug-focus.png"))
+            }
+            print("DEBUG-TREE " + app.debugDescription.replacingOccurrences(of: "\n", with: "\nDEBUG-TREE "))
+            XCTFail("ô chữ cảnh không nhận con trỏ khi bấm")
+        }
+        text.typeText(" mới")
+        app.typeKey("r", modifierFlags: .command)
+        let deadline = Date().addingTimeInterval(420)
+        while mp4Files().count < 2 && Date() < deadline { sleep(2) }
+        XCTAssertEqual(mp4Files().count, 2, "⌘R không dựng lại")
+
         for (key, id) in [("1", "projects.new"), ("3", "create.title"), ("4", "batch.text"), ("5", "sound.pickFile"), ("2", "player.info")] {
             app.typeKey(key, modifierFlags: .command)
             wait(element(id), 10)
@@ -179,17 +201,9 @@ final class ReelsStudioUITests: XCTestCase {
 
         app.typeKey("j", modifierFlags: .command)
         XCTAssertTrue(app.popovers.firstMatch.waitForExistence(timeout: 10), "⌘J không mở danh sách việc")
-        // Đóng hẳn bảng việc trước khi bấm vào ô chữ, nếu không cú bấm chỉ đóng bảng.
+        // Đóng bảng việc.
         app.typeKey(.escape, modifierFlags: [])
         XCTAssertTrue(app.popovers.firstMatch.waitForNonExistence(timeout: 10), "Esc không đóng danh sách việc")
-
-        // ⌘R dựng lại sau khi sửa chữ của cảnh.
-        app.typeKey("2", modifierFlags: .command)
-        type("workbench.sceneText", " mới")
-        app.typeKey("r", modifierFlags: .command)
-        let deadline = Date().addingTimeInterval(420)
-        while mp4Files().count < 2 && Date() < deadline { sleep(2) }
-        XCTAssertEqual(mp4Files().count, 2, "⌘R không dựng lại")
 
         // ⌘. huỷ việc đang chạy.
         app.typeKey("3", modifierFlags: .command)

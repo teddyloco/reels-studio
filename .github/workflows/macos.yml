@@ -112,6 +112,7 @@ jobs:
         if: failure()
         run: |
           grep -E "error:|failed|XCTAssert" "$RUNNER_TEMP/xcodebuild.log" | head -60 || true
+          grep DEBUG-TREE "$RUNNER_TEMP/xcodebuild.log" | grep -iE "focus|sceneText|Window|Sheet|Popover|Dialog" | head -80 || true
 
       # Bản thu nhỏ in vào log để người duyệt đọc được qua API mà không cần tải artifact.
       - name: Ảnh chụp thu nhỏ trong log
