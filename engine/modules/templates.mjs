@@ -30,6 +30,21 @@ function esc(s) {
 // Chế độ contentOnly (reels quick): không bao giờ chèn chữ/số mẫu vào chỗ người dùng để trống.
 const demo = (data, value) => (data.contentOnly ? '' : value);
 const demoList = (data, list) => (data.contentOnly ? [] : list);
+// contentOnly: nhịp hiện từng mục co theo số mục, để mục cuối vẫn hiện trước khi hết video.
+const stagger = (data, fixed, count, dur) => (data.contentOnly ? Math.min(fixed, Number(((dur * 0.6) / Math.max(1, count)).toFixed(3))) : fixed);
+
+// contentOnly: nhiều nội dung quá khung thì thu nhỏ cả cột (zoom) cho vừa, không để rơi ra ngoài.
+const CONTENT_ONLY_FIT = `<script>
+(function(){
+  const stage=document.getElementById('stage');
+  if(!stage||getComputedStyle(stage).display!=='flex')return;
+  const flow=[...stage.children].filter((el)=>{const s=getComputedStyle(el);return s.position!=='absolute'&&s.display!=='none';});
+  const still=document.createElement('style');still.textContent='#stage *{transform:none!important}';document.head.appendChild(still);
+  const over=()=>{const limit=stage.getBoundingClientRect().bottom-parseFloat(getComputedStyle(stage).paddingBottom);return flow.some((el)=>el.getBoundingClientRect().bottom>limit+1);};
+  for(let k=0.96;k>=0.4&&over();k-=0.04)flow.forEach((el)=>{el.style.zoom=k.toFixed(2);});
+  still.remove();
+})();
+</script></body>`;
 
 const CONTENT_ONLY_CSS = `<style>
 .kicker:empty,.sub:empty,.foot:empty,.tag:empty,.stat:empty,.sec-metric:empty,.sec-d:empty,.c-stat:empty,.c-desc:empty,
@@ -984,7 +999,7 @@ h1{font-family:Georgia,serif;font-style:italic;font-size:60px;line-height:1.08;c
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 </style></head><body><div id="stage">
 <div id="sun"></div><div class="paper-layer" id="l1"></div><div class="paper-layer" id="l2"></div><div class="paper-layer" id="l3"></div>
-<div id="hud"><div class="kicker">${esc(data.kicker)}</div><h1>${esc(data.title)}</h1><div class="pills" id="pills">${slides.map((s, i) => `<span class="pill" data-idx="${i}">0${i + 1}</span>`).join('')}</div></div>
+<div id="hud"><div class="kicker">${esc(data.kicker)}</div><h1>${esc(data.title)}</h1>${data.contentOnly && data.subtitle ? `<div style="margin-top:12px;font-size:28px;font-weight:700">${esc(data.subtitle)}</div>` : ''}<div class="pills" id="pills">${slides.map((s, i) => `<span class="pill" data-idx="${i}">0${i + 1}</span>`).join('')}</div></div>
 <div id="card"><div class="c-badge" id="c-badge"></div><div id="c-head"></div><div id="c-body"></div></div>
 ${data.contentOnly && data.cta ? `<div id="cta" style="position:absolute;left:64px;right:150px;bottom:310px;z-index:25;text-align:center;padding:20px 28px;border-radius:999px;background:#1E1B18;color:#FDE047;font-size:30px;font-weight:900">${esc(data.cta)}</div>` : ''}
 <ul class="sr-only">${hiddenStepsMarkup}</ul>
@@ -1044,7 +1059,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function __render(t){
   const time=clamp(Number(t)||0,0,D.dur);
   els.forEach((el,i)=>{
-    const st=0.35+i*(D.dur*0.24);const p=clamp((time-st)/0.72,0,1);const e=1-Math.pow(1-p,3);
+    const st=0.35+i*(D.dur*${data.contentOnly ? Math.min(0.24, 0.6 / Math.max(1, cards.length)) : 0.24});const p=clamp((time-st)/0.72,0,1);const e=1-Math.pow(1-p,3);
     const rot=(i%2===0?-1.8:1.6)*(0.35+0.65*(1-e));
     el.style.opacity=e.toFixed(3);
     el.style.transform='translateX('+((i%2===0?-1:1)*(1-e)*120).toFixed(1)+'px) rotate('+rot.toFixed(2)+'deg)';
@@ -1097,6 +1112,54 @@ ${buildTimelineBootstrapJs('__render', 'D.dur')}
 </script></body></html>`;
 }
 
+// contentOnly: xuống dòng và co chữ cho vừa canvas, không cắt chữ người dùng.
+const WHITEBOARD_FULL_TEXT_JS = `  const cols=['#1D4ED8','#059669','#D97706','#7C3AED'];
+  const n=Math.max(1,D.steps.length);
+  const font=(weight,px)=>weight+' '+px+'px -apple-system,sans-serif';
+  const wrap=(text,f)=>{
+    ctx.font=f;const lines=[];let line='';
+    String(text||'').split(/\\s+/).filter(Boolean).forEach((word)=>{
+      if(line&&ctx.measureText(line+' '+word).width<=840){line+=' '+word;return;}
+      if(line)lines.push(line);
+      line='';
+      for(const ch of word){
+        if(line&&ctx.measureText(line+ch).width>840){lines.push(line);line='';}
+        line+=ch;
+      }
+    });
+    if(line)lines.push(line);
+    return lines;
+  };
+  let boxes,gap,k=1;
+  for(;;){
+    gap=Math.max(8,44*k);
+    boxes=D.steps.map((st)=>{
+      const lf=34*k,nf=25*k,label=wrap(st.label,font(900,lf)),note=wrap(st.note,font(600,nf));
+      return{label,note,lf,nf,h:36*k+label.length*lf*1.25+note.length*nf*1.3};
+    });
+    if(k<=0.2||boxes.reduce((a,b)=>a+b.h+gap,0)-gap<=826)break;
+    k-=0.04;
+  }
+  let y=24;
+  boxes.forEach((b,i)=>{
+    const top=y;y+=b.h+gap;
+    const pr=Math.max(0,Math.min(1,(p-i*(0.72/n))/0.22));
+    if(pr<=0)return;
+    ctx.save();ctx.globalAlpha=pr;
+    if(rc){
+      rc.rectangle(24,top,904,b.h,{stroke:cols[i%cols.length],strokeWidth:4,fill:'#FFFFFF',fillStyle:'solid',roughness:1.8,seed:10+i});
+      if(i<n-1&&pr>0.6)rc.line(476,top+b.h+4,476,top+b.h+gap-6,{stroke:'#0F172A',strokeWidth:4,roughness:1.4,seed:40+i});
+    }else{
+      ctx.fillStyle='#FFFFFF';ctx.strokeStyle=cols[i%cols.length];ctx.lineWidth=4;ctx.fillRect(24,top,904,b.h);ctx.strokeRect(24,top,904,b.h);
+    }
+    let base=top+18*k;
+    ctx.fillStyle=cols[i%cols.length];ctx.font=font(900,b.lf);
+    b.label.forEach((line)=>{base+=b.lf*1.25;ctx.fillText(line,56,base-b.lf*0.25);});
+    ctx.fillStyle='#334155';ctx.font=font(600,b.nf);
+    b.note.forEach((line)=>{base+=b.nf*1.3;ctx.fillText(line,56,base-b.nf*0.3);});
+    ctx.restore();
+  });`;
+
 function renderRoughWhiteboardHtml(data) {
   const steps = Array.isArray(data.steps) && data.steps.length ? data.steps : demoList(data, CATALOG_BY_ID.get('rough-whiteboard').defaultData.steps);
   const dur = Number(data.duration) || 12;
@@ -1123,7 +1186,7 @@ const rc=typeof rough!=='undefined'?rough.canvas(canvas):null;
 function __render(t){
   const time=Math.max(0,Math.min(D.dur,Number(t)||0)),p=time/D.dur;
   ctx.clearRect(0,0,952,860);
-  const cols=['#1D4ED8','#059669','#D97706','#7C3AED'];
+${data.contentOnly ? WHITEBOARD_FULL_TEXT_JS : `  const cols=['#1D4ED8','#059669','#D97706','#7C3AED'];
   const n=Math.max(1,D.steps.length);
   const slotH=Math.min(260,Math.floor(820/n));
   const boxH=Math.max(135,slotH-48);
@@ -1144,7 +1207,7 @@ function __render(t){
     ctx.fillStyle=cols[i%cols.length];ctx.font='900 34px -apple-system,sans-serif';ctx.fillText(String(st.label||'').slice(0,46),56,y+Math.round(boxH*0.46));
     ctx.fillStyle='#334155';ctx.font='600 25px -apple-system,sans-serif';ctx.fillText(String(st.note||'').slice(0,58),56,y+Math.round(boxH*0.78));
     ctx.restore();
-  });
+  });`}
 }
 ${buildTimelineBootstrapJs('__render', 'D.dur')}
 </script></body></html>`;
@@ -1628,7 +1691,7 @@ function __render(t){
   });
   const activeIdx=p>0.86?-1:Math.min(cells.length-1,Math.floor(p*cells.length/0.86));
   cells.forEach((el,i)=>{
-    const st=0.2+i*0.35;const ep=Math.max(0,Math.min(1,(time-st)/0.55));const e=1-Math.pow(1-ep,3);
+    const st=0.2+i*${stagger(data, 0.35, cards.length, dur)};const ep=Math.max(0,Math.min(1,(time-st)/0.55));const e=1-Math.pow(1-ep,3);
     el.style.opacity=e.toFixed(3);
     const isAct=activeIdx===-1||activeIdx===i;
     el.classList.toggle('active',isAct);
@@ -1707,7 +1770,7 @@ const coords=D.series.map((v,i)=>({
 function __render(t){
   const time=Math.max(0,Math.min(D.dur,Number(t)||0)),p=time/D.dur;
   tks.forEach((el,i)=>{
-    const st=0.35+i*0.42;const lp=Math.max(0,Math.min(1,(time-st)/0.55));const e=1-Math.pow(1-lp,3);
+    const st=0.35+i*${stagger(data, 0.42, tickers.length, dur)};const lp=Math.max(0,Math.min(1,(time-st)/0.55));const e=1-Math.pow(1-lp,3);
     el.style.opacity=e.toFixed(3);
     el.style.transform='translateY('+((1-e)*26).toFixed(1)+'px)';
   });
@@ -1831,7 +1894,7 @@ h1{font-size:56px;font-weight:900;line-height:1.08}
 </style></head><body><div id="stage">
 <div>
   <div class="top-row"><span class="kicker">${esc(data.kicker)}</span>${data.contentOnly ? '' : '<span id="timer">00:14:59</span>'}</div>
-  <h1>${esc(data.title)}</h1>
+  <h1>${esc(data.title)}</h1>${data.contentOnly && data.subtitle ? `\n  <div style="margin-top:12px;font-size:28px;font-weight:700">${esc(data.subtitle)}</div>` : ''}
 </div>
 ${data.contentOnly && !hasPrice ? '' : `<div class="price-card">
   ${data.contentOnly && !data.discountBadge ? '' : `<div id="disc">${esc(data.discountBadge || 'GIẢM SÂU')}</div>`}
@@ -1859,7 +1922,7 @@ function __render(t){
     lbl.textContent='ĐÃ BÁN '+curSold+'% SUẤT ƯU ĐÃI';
   }
   perkEls.forEach((el,i)=>{
-    const st=0.3+i*0.42;const lp=Math.max(0,Math.min(1,(time-st)/0.5));const e=1-Math.pow(1-lp,3);
+    const st=0.3+i*${stagger(data, 0.42, perks.length, dur)};const lp=Math.max(0,Math.min(1,(time-st)/0.5));const e=1-Math.pow(1-lp,3);
     el.style.opacity=e.toFixed(3);
     el.style.transform='translateX('+((1-e)*44).toFixed(1)+'px)';
   });
@@ -1936,7 +1999,7 @@ function __render(t){
     b.setAttribute('opacity',(i/bars.length<=p+0.15)?'1':'0.38');
   });
   hls.forEach((el,i)=>{
-    const st=0.35+i*0.45;const lp=Math.max(0,Math.min(1,(time-st)/0.5));
+    const st=0.35+i*${stagger(data, 0.45, highlights.length, dur)};const lp=Math.max(0,Math.min(1,(time-st)/0.5));
     el.style.opacity=lp.toFixed(3);
   });
   const curS=String(Math.floor(time)).padStart(2,'0'),totS=String(Math.round(D.dur)).padStart(2,'0');
@@ -2008,7 +2071,7 @@ function __render(t){
     handle.style.left=pct.toFixed(2)+'%';
   }
   rows.forEach((el,i)=>{
-    const st=0.3+i*0.4;const lp=Math.max(0,Math.min(1,(time-st)/0.55));const e=1-Math.pow(1-lp,3);
+    const st=0.3+i*${stagger(data, 0.4, comparisons.length, dur)};const lp=Math.max(0,Math.min(1,(time-st)/0.55));const e=1-Math.pow(1-lp,3);
     el.style.opacity=e.toFixed(3);
     el.style.transform='translateY('+((1-e)*24).toFixed(1)+'px)';
   });
@@ -2136,11 +2199,11 @@ function __render(t){
   const time=Math.max(0,Math.min(D.dur,Number(t)||0));
   dot.style.opacity=(0.35+0.65*Math.abs(Math.sin(time*4.5))).toFixed(2);
   items.forEach((el,i)=>{
-    const st=0.25+i*0.45;const lp=Math.max(0,Math.min(1,(time-st)/0.55));const e=1-Math.pow(1-lp,3);
+    const st=0.25+i*${stagger(data, 0.45, bullets.length, dur)};const lp=Math.max(0,Math.min(1,(time-st)/0.55));const e=1-Math.pow(1-lp,3);
     el.style.opacity=e.toFixed(3);
     el.style.transform='translateX('+((1-e)*42).toFixed(1)+'px)';
   });
-  const shift=(time*110)%900;
+  const shift=${data.contentOnly ? 'Math.max(0,track.scrollWidth/2-track.parentElement.clientWidth)*Math.min(1,time/(D.dur*0.9))' : '(time*110)%900'};
   track.style.transform='translateX('+(-shift).toFixed(1)+'px)';
 }
 ${buildTimelineBootstrapJs('__render', 'D.dur')}
@@ -2326,7 +2389,7 @@ const thItems=[...document.querySelectorAll('#thesis .th-item')];
 function __render(t){
   const time=Math.max(0,Math.min(D.dur,Number(t)||0)),p=time/D.dur;
   boxes.forEach((b,i)=>{
-    const st=0.15+i*0.25;const lp=Math.max(0,Math.min(1,(time-st)/0.5));const e=1-Math.pow(1-lp,3);
+    const st=0.15+i*${stagger(data, 0.25, metrics.length, dur)};const lp=Math.max(0,Math.min(1,(time-st)/0.5));const e=1-Math.pow(1-lp,3);
     b.style.opacity=e.toFixed(3);
     b.style.transform='translateY('+((1-e)*24).toFixed(1)+'px)';
   });
@@ -2336,7 +2399,7 @@ function __render(t){
     bar.style.width=(w*bp).toFixed(1)+'%';
   });
   thItems.forEach((it,i)=>{
-    const st=0.6+i*0.35;const lp=Math.max(0,Math.min(1,(time-st)/0.45));
+    const st=0.6+i*${stagger(data, 0.35, notes.length, dur)};const lp=Math.max(0,Math.min(1,(time-st)/0.45));
     it.style.opacity=lp.toFixed(3);
   });
 }
@@ -2357,7 +2420,7 @@ export function buildTemplateHtml(templateId, userData = {}) {
     ? { accent: spec.defaultData.accent, duration: spec.defaultData.duration, ...userData }
     : { ...spec.defaultData, ...userData };
   const built = buildTemplateByRenderer(templateId, spec, merged);
-  if (merged.contentOnly) built.html = built.html.replace('</head>', () => CONTENT_ONLY_CSS);
+  if (merged.contentOnly) built.html = built.html.replace('</head>', () => CONTENT_ONLY_CSS).replace('</body>', () => CONTENT_ONLY_FIT);
   return built;
 }
 

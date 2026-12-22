@@ -42,9 +42,20 @@ const ITEM_BUILDERS = {
 
 const STORY_DECKS = new Set(['desk-journal', 'swiss-poster', 'glass-deck']);
 
-function storyScenes({ title, cta, points }) {
+// Số mục tối đa renderer StoryDeck vẽ trong một cảnh.
+const SCENE_LIMITS = { steps: 4, nodes: 4, bars: 5, items: 5 };
+
+/** Cảnh người dùng tự viết mà quá số mục thì tách thành nhiều cảnh, không để mất mục. */
+function splitScene(scene) {
+  const key = Object.keys(SCENE_LIMITS).find((k) => Array.isArray(scene?.[k]) && scene[k].length > SCENE_LIMITS[k]);
+  if (!key) return [scene];
+  const max = SCENE_LIMITS[key];
+  return Array.from({ length: Math.ceil(scene[key].length / max) }, (_, n) => ({ ...scene, [key]: scene[key].slice(n * max, n * max + max) }));
+}
+
+function storyScenes({ title, subtitle, cta, points }) {
   return [
-    { id: 'm-hook', kind: 'hook-headline', duration: 3, tab: 'Mở đầu', headline: title, caption: '' },
+    { id: 'm-hook', kind: 'hook-headline', duration: 3, tab: 'Mở đầu', headline: title, sub: subtitle, caption: '' },
     // Renderer vẽ tối đa 4 thẻ mỗi cảnh: chia thêm cảnh để không mất ý nào.
     ...Array.from({ length: Math.ceil(points.length / 4) }, (_, n) => {
       const chunk = points.slice(n * 4, n * 4 + 4);
@@ -72,7 +83,7 @@ export function buildContentOnlyData(templateId, brief = {}) {
   const title = String(own.title ?? '');
   const cta = String(rawCta ?? '').trim();
   const derived = STORY_DECKS.has(templateId)
-    ? { scenes: storyScenes({ title, cta, points }) }
+    ? { scenes: storyScenes({ title, subtitle: own.subtitle, cta, points }) }
     : (ITEM_BUILDERS[templateId]?.(points) ?? {});
 
   const ctaSlot = CTA_SLOT_TEMPLATES.has(templateId);
@@ -80,6 +91,7 @@ export function buildContentOnlyData(templateId, brief = {}) {
     ...derived,
     ...(cta && ctaSlot ? { cta } : {}),
     ...own,
+    ...(STORY_DECKS.has(templateId) && Array.isArray(own.scenes) ? { scenes: own.scenes.flatMap(splitScene) } : {}),
     // Dùng chung dòng phụ: giữ cả phụ đề của người dùng lẫn câu kêu gọi.
     ...(cta && !ctaSlot ? { subtitle: own.subtitle ? `${own.subtitle} · ${cta}` : cta } : {}),
     title,

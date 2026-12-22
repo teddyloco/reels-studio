@@ -1,6 +1,7 @@
 // Reels Studio v4.1 — Quickstart Wizard, 30 Vietnamese Director Prompts & 1-Click Studio UX Test Suite
 
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -243,6 +244,44 @@ describe('Reels Studio v4.1 — Suite 1: Quickstart Wizard (reels quick + MCP re
       // Story deck chỉ vẽ 4 thẻ mỗi cảnh: dư phải sang cảnh mới.
       for (const scene of data.scenes || []) assert.ok((scene.steps || []).length <= 4, `${id}: cảnh quá 4 ý`);
     }
+  });
+
+  const hasBrowser = spawnSync('python3', ['-c', 'import playwright']).status === 0;
+
+  test('2e. reels quick really shows every point in Chromium (opacity, inside the frame, no truncation)', { skip: !hasBrowser && 'Python Playwright chưa cài', timeout: 600_000 }, async () => {
+    const kernel = await loadKernelWithQuickstart();
+    const tail = ' dành cho dân văn phòng hay đi công tác xa nhà nhiều ngày liền';
+    const points = Array.from({ length: 8 }, (_, i) => `Ý riêng thứ ${'ABCDEFGH'[i]}${tail}`);
+    const short = points.map((pt) => pt.replace(tail, ''));
+    const sampled = Array.from({ length: 41 }, (_, i) => i / 40);
+    const dataFile = path.join(TMP_ROOT, 'quick-shown-data.json');
+    fs.writeFileSync(dataFile, JSON.stringify({ subtitle: 'Phụ đề của tôi' }));
+    const { templates } = await kernel.runCommand('template', ['ls'], {});
+
+    const jobs = [];
+    const add = async (id, list, times, expected, flags = {}) => {
+      const dir = path.join(TMP_ROOT, `quick-shown-${jobs.length}`);
+      await kernel.runCommand('quick', ['Balo du lịch'], { template: id, points: list.join(';'), 'out-dir': dir, ...flags });
+      jobs.push({ id, dir, times, expected });
+    };
+    // Khung cuối: mọi thẻ vox-collage và mọi chữ dài trên bảng trắng phải còn đó.
+    await add('vox-collage', short, [1], short);
+    await add('rough-whiteboard', points, [1], points);
+    for (const { id } of templates) {
+      await add(id, points, sampled, [...points, 'Nhắn shop để đặt', 'Phụ đề của tôi'], { cta: 'Nhắn shop để đặt', data: dataFile });
+    }
+
+    const jobFile = path.join(TMP_ROOT, 'quick-shown-jobs.json');
+    fs.writeFileSync(jobFile, JSON.stringify(jobs));
+    const probe = spawnSync('python3', [path.join(REPO_ROOT, 'tests/helpers/visible-text.py'), jobFile], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    assert.equal(probe.status, 0, probe.stderr);
+    const norm = (t) => t.replace(/\s+/g, ' ').toLowerCase();
+    const results = JSON.parse(probe.stdout);
+    const missing = jobs.flatMap(({ id, expected }, n) => {
+      const seen = norm(results[n].map((f) => `${f.dom} ${f.canvas}`).join(' '));
+      return expected.filter((t) => !seen.includes(norm(t))).map((t) => `${id}: ${t.slice(0, 24)}`);
+    });
+    assert.deepEqual(missing, [], 'nội dung người dùng không hiện trên video');
   });
 
   test('3. reels quick --out-dir scaffolds real index.html, script.txt & quick-guide.json (3-step guide) + works via MCP tool', async () => {
