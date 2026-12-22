@@ -50,3 +50,14 @@ test('studio UI: máy chủ phục vụ CSS và phông, cần token và chặn t
     fs.rmSync(projectDir, { recursive: true, force: true });
   }
 });
+
+test('studio UI: tải cấu hình creator hỏng thì nút tải lại nằm ngoài fieldset bị khóa và "Thử lại" nạp lại được', () => {
+  const setup = html.slice(html.indexOf('async function setupCreator()'), html.indexOf("const sound = key =>"));
+  const failure = setup.slice(setup.indexOf('if (!config) {'), setup.indexOf('for (const [index, item]'));
+  // Nút phải gắn cạnh #cr-status, và #cr-status nằm sau </fieldset>.
+  assert.match(failure, /el\('status'\)\.after\(again\)/);
+  assert.doesNotMatch(failure, /el\('(styles|fields)'\)\.(append|prepend)/);
+  assert.ok(html.indexOf('id="cr-status"') > html.indexOf('</fieldset>', html.indexOf('<fieldset id="cr-fields"')));
+  assert.match(failure, /setupCreator\.started = false/);
+  assert.match(html, /closest\('\[data-retry\]'\)\) \{[^}]*setupCreator\(\)/);
+});
