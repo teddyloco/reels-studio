@@ -156,17 +156,9 @@ final class ReelsStudioUITests: XCTestCase {
         wait(text)
         text.click()
         sleep(1)
-        if (text.value(forKey: "hasKeyboardFocus") as? Bool) != true {
-            // Ghi lại màn hình lúc ô chữ không nhận con trỏ (bước CI in ảnh trong thư mục này ra log).
-            if let out = env["REELS_SHOTS_DIR"] {
-                try FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
-                try app.windows.firstMatch.screenshot().pngRepresentation
-                    .write(to: URL(fileURLWithPath: out).appendingPathComponent("debug-focus.png"))
-            }
-            print("DEBUG-TREE " + app.debugDescription.replacingOccurrences(of: "\n", with: "\nDEBUG-TREE "))
-            XCTFail("ô chữ cảnh không nhận con trỏ khi bấm")
-        }
-        text.typeText(" mới")
+        // XCUITest không nhận ra con trỏ trong TextEditor của SwiftUI dù ô đã được chọn, nên gõ qua app.
+        // Chữ không vào ô thì không có thay đổi và ⌘R không dựng, bài kiểm vẫn đỏ ở dưới.
+        app.typeText(" mới")
         app.typeKey("r", modifierFlags: .command)
         let deadline = Date().addingTimeInterval(420)
         while mp4Files().count < 2 && Date() < deadline { sleep(2) }
