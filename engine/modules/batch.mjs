@@ -50,6 +50,9 @@ export const BATCH_ALLOWED_COMMANDS = Object.freeze(
     'detect-key',
     'tonal-synth',
     'tonal-auto',
+    'quick',
+    'tts',
+    'motion-render',
   ]),
 );
 
@@ -68,6 +71,21 @@ export function parseConcurrency(rawVal = DEFAULT_CONCURRENCY) {
     );
   }
   return num;
+}
+
+/** "2/4" → { index: 2, total: 4 }: máy thứ 2 trong 4 máy cùng chạy chung một manifest. */
+export function parseShard(rawVal) {
+  const match = /^([1-9]\d{0,2})\/([1-9]\d{0,2})$/.exec(String(rawVal).trim());
+  const index = Number(match?.[1]);
+  const total = Number(match?.[2]);
+  if (!match || index > total) {
+    throw new ReelsStudioError(
+      ERROR_CODES.INPUT_INVALID,
+      `Invalid --shard "${rawVal}": expected <index>/<total> with 1 <= index <= total <= 999`,
+      { hint: 'Example: --shard 1/4 runs jobs 1, 5, 9, ... of the manifest.' },
+    );
+  }
+  return { index, total };
 }
 
 export function validateBatchManifest(rawManifest) {
@@ -184,7 +202,7 @@ export default {
     api.registerCommand({
       name: 'batch',
       summary: 'Execute a bounded-concurrency batch manifest of allowlisted Reels Studio jobs',
-      usage: 'reels-studio batch --manifest <batch.json> [--concurrency 2] [--dry-run]',
+      usage: 'reels-studio batch --manifest <batch.json> [--concurrency 2] [--shard <i>/<n>] [--dry-run]',
       async run(ctx) {
         const { kernel, flags } = ctx;
         const manifestArg = flags.manifest ? String(flags.manifest) : '';
@@ -204,7 +222,10 @@ export default {
           throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, `Invalid JSON in batch manifest: ${manifestArg}`);
         }
 
-        const jobs = validateBatchManifest(rawManifest);
+        const allJobs = validateBatchManifest(rawManifest);
+        const shard = flags.shard === undefined ? null : parseShard(flags.shard);
+        const jobs = shard ? allJobs.filter((_, idx) => idx % shard.total === shard.index - 1) : allJobs;
+        const shardInfo = shard ? { shard: `${shard.index}/${shard.total}`, manifest_total: allJobs.length } : {};
         const concurrency = parseConcurrency(flags.concurrency ?? rawManifest.concurrency ?? DEFAULT_CONCURRENCY);
 
         if (flags['dry-run']) {
@@ -214,6 +235,7 @@ export default {
             dry_run: true,
             manifest: absManifest,
             concurrency,
+            ...shardInfo,
             total: jobs.length,
             jobs: jobs.map((j, idx) => ({
               index: idx,
@@ -232,7 +254,7 @@ export default {
             };
 
         const report = await runBatchJobs({ jobs, concurrency, runJob });
-        return { ...report, manifest: absManifest };
+        return { ...report, ...shardInfo, manifest: absManifest };
       },
     });
   },

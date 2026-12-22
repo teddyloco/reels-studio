@@ -1678,6 +1678,16 @@ describe('v2.2 Modules: Post-Prod (cut-silence, audio-enhance, mobile-copy), Scr
     assert.equal(dry.json.concurrency, 2);
     assert.ok(!fs.existsSync(sfxOut), 'dry-run must not execute jobs');
 
+    // --shard i/n: các máy chia nhau manifest, không trùng và không sót; máy dư thì nhận 0 việc
+    const shardIds = (s) => runCli(['batch', '--manifest', mixedManifest, '--shard', s, '--dry-run']).json.jobs.map((j) => j.id);
+    assert.deepEqual([shardIds('1/3'), shardIds('2/3'), shardIds('3/3')], [['j1', 'j4-fail'], ['j2'], ['j3']]);
+    const idle = runCli(['batch', '--manifest', mixedManifest, '--shard', '5/5']);
+    assert.equal(idle.json.ok, true);
+    assert.equal(idle.json.total, 0);
+    for (const bad of ['0/2', '3/2', '1', '1/0', 'a/b']) {
+      assert.equal(runCli(['batch', '--manifest', mixedManifest, '--shard', bad]).json.error.code, 'E-reels-studio-003', bad);
+    }
+
     // Live run with partial failure: completes all 4 jobs without crashing
     const live = runCli(['batch', '--manifest', mixedManifest, '--concurrency', '2']);
     assert.equal(live.status, 0, live.stdout);
