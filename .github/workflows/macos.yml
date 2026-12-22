@@ -1,0 +1,216 @@
+name: macOS app
+
+on:
+  push:
+    branches: ['claude/**']
+    tags: ['v*']
+    paths: ['apps/**', 'engine/**', '.github/workflows/macos.yml']
+  pull_request:
+    branches: [main]
+    paths: ['apps/**', 'engine/**', '.github/workflows/macos.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Build, test, screenshots
+    runs-on: macos-26
+    timeout-minutes: 75
+    env:
+      FFPREFIX: ${{ github.workspace }}/apps/macos/vendor/ffmpeg
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Không có màu tím hay font bị cấm trong mã
+        run: |
+          if git grep -nIiE '#6366f1|\.purple\b|\.indigo\b|systemPurple|systemIndigo' -- apps/macos apps/windows engine/web/make.html ':!*.md'; then exit 1; fi
+          if git grep -nIwE 'Inter' -- apps/macos apps/windows engine/web/make.html ':!*.md' ':!*OFL*'; then exit 1; fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Công cụ cho test
+        run: |
+          brew install xcodegen meson ninja pkg-config
+          python -m pip install playwright==1.49.1
+          python -m playwright install chromium
+
+      - uses: actions/cache/restore@v4
+        id: ffmpeg
+        with:
+          path: apps/macos/vendor/ffmpeg
+          key: ffmpeg-lgpl-${{ runner.os }}-${{ hashFiles('apps/macos/scripts/build-ffmpeg.sh') }}
+      - name: Build ffmpeg LGPL
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        run: apps/macos/scripts/build-ffmpeg.sh "$FFPREFIX"
+      - uses: actions/cache/save@v4
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        with:
+          path: apps/macos/vendor/ffmpeg
+          key: ${{ steps.ffmpeg.outputs.cache-primary-key }}
+
+      - name: Đặt lớp đệm ffmpeg cho test
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools"
+          cp "$FFPREFIX/bin/ffmpeg" "$RUNNER_TEMP/tools/ffmpeg-lgpl"
+          cp "$FFPREFIX/bin/ffprobe" "$RUNNER_TEMP/tools/ffprobe"
+          cp apps/macos/scripts/ffmpeg-shim.sh "$RUNNER_TEMP/tools/ffmpeg"
+
+      - name: Tăng độ phân giải màn hình runner
+        run: swift apps/macos/scripts/set-resolution.swift
+
+      - name: xcodebuild test
+        working-directory: apps/macos
+        run: |
+          xcodegen generate
+          TOOL_PATH="$RUNNER_TEMP/tools:$(dirname "$(command -v python)"):/usr/bin:/bin:/usr/sbin:/sbin"
+          TEST_RUNNER_REELS_REPO_DIR="$GITHUB_WORKSPACE" \
+          TEST_RUNNER_REELS_NODE_BIN="$(command -v node)" \
+          TEST_RUNNER_REELS_TOOL_PATH="$TOOL_PATH" \
+          TEST_RUNNER_REELS_SHOTS_DIR="$RUNNER_TEMP/shots" \
+          xcodebuild test -project ReelsStudio.xcodeproj -scheme ReelsStudio -destination 'platform=macOS,arch=arm64' \
+            -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/result.xcresult" | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|warning: unre|Test Case|Executed|\*\* " 
+          exit ${PIPESTATUS[0]}
+
+      - name: Đóng gói .dmg (kèm quét khoá)
+        run: apps/macos/scripts/package.sh
+
+      - name: .dmg trên máy sạch tạo được video
+        working-directory: apps/macos
+        run: |
+          # Ghép khoá giả lúc chạy để secret-scan của repo không báo nhầm.
+          printf 'sk-%s%s\n' 'proj-' 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789' > "$RUNNER_TEMP/planted.txt"
+          mkdir -p "$RUNNER_TEMP/scan-selftest" && mv "$RUNNER_TEMP/planted.txt" "$RUNNER_TEMP/scan-selftest/"
+          if scripts/scan-secrets.sh "$RUNNER_TEMP/scan-selftest"; then echo "Trình quét không bắt được khoá cài sẵn"; exit 1; fi
+          hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/dmg" "$GITHUB_WORKSPACE/dist/Reels-Studio-macos-arm64.dmg"
+          ditto "$RUNNER_TEMP/dmg/Reels Studio.app" "$RUNNER_TEMP/clean/Reels Studio.app"
+          hdiutil detach "$RUNNER_TEMP/dmg"
+          TEST_RUNNER_REELS_APP_PATH="$RUNNER_TEMP/clean/Reels Studio.app" \
+          xcodebuild test -project ReelsStudio.xcodeproj -scheme ReelsStudio -destination 'platform=macOS,arch=arm64' \
+            -derivedDataPath build -only-testing:ReelsStudioUITests/ReelsStudioUITests/testCreateVideoAndPlay \
+            | tee "$RUNNER_TEMP/clean.log" | grep -E "error:|Test Case|\*\* "
+          exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dmg
+          path: dist/*.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sources-macos
+          path: dist/sources/*
+
+      - name: Lỗi build/test
+        if: failure()
+        run: |
+          grep -E "error:|failed|XCTAssert" "$RUNNER_TEMP/xcodebuild.log" | head -60 || true
+
+      # Bản thu nhỏ in vào log để người duyệt đọc được qua API mà không cần tải artifact.
+      - name: Ảnh chụp thu nhỏ trong log
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/shots" 2>/dev/null || exit 0
+          mkdir -p small
+          for f in *.png; do
+            sips -Z 1100 -s format jpeg -s formatOptions 55 "$f" --out "small/${f%.png}.jpg" >/dev/null
+            echo "SHOT:${f%.png}:$(base64 -i "small/${f%.png}.jpg" | tr -d '\n')"
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: xcresult
+          path: ${{ runner.temp }}/result.xcresult
+          if-no-files-found: ignore
+
+  ffmpeg-windows:
+    name: ffmpeg LGPL cho Windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        id: ffmpeg
+        with:
+          path: apps/windows/vendor/ffmpeg
+          key: ffmpeg-lgpl-windows-${{ hashFiles('apps/macos/scripts/build-ffmpeg.sh') }}
+      - name: Build chéo ffmpeg LGPL
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q mingw-w64 libz-mingw-w64-dev meson ninja-build pkg-config nasm
+          apps/macos/scripts/build-ffmpeg.sh "$GITHUB_WORKSPACE/apps/windows/vendor/ffmpeg" windows
+      - uses: actions/cache/save@v4
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        with:
+          path: apps/windows/vendor/ffmpeg
+          key: ${{ steps.ffmpeg.outputs.cache-primary-key }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-ffmpeg
+          path: |
+            apps/windows/vendor/ffmpeg/bin
+            apps/windows/vendor/ffmpeg/licenses
+            apps/windows/vendor/ffmpeg/sources
+
+  windows:
+    name: Windows zip
+    needs: ffmpeg-windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: win-ffmpeg
+          path: apps/windows/vendor/ffmpeg
+      - name: Đóng gói .zip
+        shell: pwsh
+        env:
+          FFPREFIX: ${{ github.workspace }}/apps/windows/vendor/ffmpeg
+        run: apps/windows/package.ps1
+      - name: Quét khoá
+        shell: bash
+        run: apps/macos/scripts/scan-secrets.sh "dist/Reels Studio"
+      - name: Chạy Reels Studio.cmd và tạo video
+        shell: pwsh
+        run: apps/windows/smoke.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-zip
+          path: dist/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sources-windows
+          path: dist/sources/*
+
+  release:
+    name: Phát hành
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [app, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '{dmg,windows-zip,sources-*}'
+          merge-multiple: true
+      - run: |
+          gh release create "$GITHUB_REF_NAME" * --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes "Hướng dẫn cài: apps/macos/README.md"
+        env:
+          GH_TOKEN: ${{ github.token }}
