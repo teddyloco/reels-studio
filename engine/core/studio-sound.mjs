@@ -20,7 +20,35 @@ function fail(send, res, status, message) {
   return send(res, status, { ok:false, error:{ code, message } });
 }
 
+const WALZER_GUIDE = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chưa bật Walzer</title>
+<style>body{font:15px/1.55 system-ui,sans-serif;margin:0;padding:20px;background:#fff;color:#111827}h3{margin:0 0 8px}li{margin:6px 0}code{background:#f3f4f6;border-radius:4px;padding:1px 5px;word-break:break-all}</style></head><body>
+<h3>Chưa bật trình soạn nhạc Walzer</h3>
+<p>Phần này là tuỳ chọn. Muốn soạn nhạc ngay trong Studio:</p>
+<ol>
+<li>Chuẩn bị bản web Walzer có nút <strong>WAV</strong> gửi về Studio (thư mục chứa tệp <code>index.html</code>).</li>
+<li>Đặt biến môi trường <code>REELS_WALZER_DIR</code> trỏ tới thư mục đó.</li>
+<li>Tắt rồi mở lại Studio.</li>
+</ol>
+</body></html>`;
+
+function walzerRoot() {
+  try {
+    const root = fs.realpathSync(process.env.REELS_WALZER_DIR);
+    return fs.statSync(path.join(root, 'index.html')).isFile() ? root : null;
+  } catch {
+    return null;
+  }
+}
+
 export function serveWalzer(res, pathname, send) {
+  // Trang khung của màn Âm thanh: chưa cấu hình thì hiện hướng dẫn thay vì JSON lỗi.
+  if (pathname === '/walzer/' && !walzerRoot()) {
+    res.writeHead(200, {
+      'Content-Type': 'text/html; charset=utf-8', 'Cache-Control':'private, no-store', 'X-Content-Type-Options':'nosniff',
+      'X-Frame-Options':'SAMEORIGIN', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'"
+    });
+    return res.end(WALZER_GUIDE);
+  }
   try {
     const root = fs.realpathSync(process.env.REELS_WALZER_DIR);
     const name = decodeURIComponent(pathname.slice('/walzer/'.length)) || 'index.html';

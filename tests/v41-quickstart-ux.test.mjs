@@ -143,6 +143,47 @@ describe('Reels Studio v4.1 — Suite 1: Quickstart Wizard (reels quick + MCP re
     }
   });
 
+  test('2b. reels quick never shows demo prices, percentages or claims on any template; user content does show', async () => {
+    const kernel = await loadKernelWithQuickstart();
+    const leaves = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(leaves) : []);
+    const hardcoded = ['619.000đ', 'GIẢM 52%', '-42dB', '59.000đ', '00:14:59', 'BLENDER 5.3.0 GLB', 'MÓN NGON'];
+    const { templates } = await kernel.runCommand('template', ['ls'], {});
+
+    for (const { id } of templates) {
+      const outDir = path.join(TMP_ROOT, `quick-clean-${id}`);
+      await kernel.runCommand('quick', ['Balo du lịch cho dân văn phòng'], { template: id, 'out-dir': outDir });
+      const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
+      const { template } = await kernel.runCommand('template', ['show', id], {});
+      // Chỉ xét chuỗi mẫu đủ dài và có số liệu; màu và cỡ chữ trong CSS không tính.
+      const { accent, ...content } = template.defaultData;
+      const demoStrings = leaves(content).filter((t) => t.length >= 6 && /\d|%/.test(t) && !/^#|^\/|^data:|^(BƯỚC|PHẦN|MỤC) \d+$/.test(t));
+      for (const text of [...demoStrings, ...hardcoded]) {
+        assert.ok(!html.includes(text), `${id}: video quick còn chữ mẫu "${text}"`);
+      }
+    }
+
+    const dataFile = path.join(TMP_ROOT, 'quick-real-data.json');
+    fs.writeFileSync(dataFile, JSON.stringify({ salePrice: '450.000đ', points: ['Ngăn laptop riêng'], cta: 'Nhắn shop để đặt' }));
+    const outDir = path.join(TMP_ROOT, 'quick-real');
+    const res = await kernel.runCommand('quick', ['Balo du lịch'], {
+      template: 'ecommerce-flash-sale',
+      data: dataFile,
+      'old-price': '600.000đ',
+      'out-dir': outDir,
+    });
+    const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
+    for (const text of ['450.000đ', '600.000đ', 'Ngăn laptop riêng', 'Nhắn shop để đặt']) {
+      assert.ok(html.includes(text), `thiếu nội dung người dùng đưa vào: ${text}`);
+    }
+    assert.deepEqual(res.script.points, ['Ngăn laptop riêng']);
+    assert.ok(!html.includes('id="sold-fill"') && !html.includes('id="disc"'), 'không tự thêm thanh đã bán hay nhãn giảm giá');
+
+    await assert.rejects(
+      () => kernel.runCommand('quick', ['Balo du lịch'], { price: true }),
+      (err) => err instanceof ReelsStudioError && err.code === ERROR_CODES.INPUT_INVALID,
+    );
+  });
+
   test('3. reels quick --out-dir scaffolds real index.html, script.txt & quick-guide.json (3-step guide) + works via MCP tool', async () => {
     const kernel = await loadKernelWithQuickstart();
     const outDir = path.join(TMP_ROOT, 'quick-bds-demo');
