@@ -3841,6 +3841,12 @@
         const verdict = String(result.verdict || '').toUpperCase();
         const verdictVi = { READY: 'Đạt', LOOK: 'Nên xem lại', NOT_READY: 'Chưa đạt' }[verdict] || verdict || 'Không rõ kết quả';
         const lufs = Number.parseFloat(result.metrics?.loudness?.input_i);
+        if (qcKey(checkedName) !== checkedKey) {
+          qcResults.set(qcKey(checkedName), 'Có việc khác vừa xong trong lúc đo, video có thể đã đổi. Bấm “Kiểm tra chất lượng” để đo lại.');
+          renderQcSummary();
+          showToast('Video có thể vừa thay đổi, cần đo lại');
+          return;
+        }
         qcResults.set(checkedKey, verdictVi + ' · ' + (result.findings?.length || 0) + ' điểm cần xem · Âm lượng ' + (Number.isFinite(lufs) ? lufs + ' LUFS' : 'chưa đo được'));
         renderQcSummary();
         showToast('Kiểm tra xong: ' + verdictVi);
@@ -4320,6 +4326,7 @@
       try {
         const { result } = await callAction('doctor', {});
         renderDoctor(result);
+        renderEnvFixCard(result);
         showToast('Kiểm tra hệ thống hoàn tất');
       } catch (e) { showToast('Lỗi doctor: ' + e.message); }
     }
@@ -4998,7 +5005,10 @@
       watchedTasks.add(id);
       runningTasks.add(id);
       dismissedTasks.delete(id);
+      watchTasks();
     }
+    // Các việc chỉ đo hoặc viết chữ, không ghi đè video nào, nên không làm số đo chất lượng hết đúng.
+    const KEEPS_VIDEO = new Set(['check', 'doctor', 'vi-script', 'hooks', 'preview-voice']);
     const isFailed = (t) => ['failed', 'error', 'interrupted'].includes(t.state || t.status);
     // Lỗi mới nhất của lần mở này, chưa bị ẩn và chưa có việc nào bắt đầu sau khi nó hỏng.
     function findTaskError(tasks) {
@@ -5036,7 +5046,7 @@
 
       for (const t of tasks) {
         if (['running', 'queued'].includes(t.state || t.status)) trackTask(t.id);
-        else if (runningTasks.delete(t.id)) qcEpoch += 1; // Việc vừa xong có thể đã ghi đè video, số đo cũ hết đúng.
+        else if (runningTasks.delete(t.id) && !KEEPS_VIDEO.has(t.job_type || t.action)) qcEpoch += 1; // Việc vừa xong có thể đã ghi đè video, số đo cũ hết đúng.
       }
       taskError = findTaskError(tasks);
       renderEnvFixCard();
@@ -5059,7 +5069,6 @@
       const known = Number.isFinite(active.progress_pct) || st !== 'running';
       const pct = Math.max(0, Math.min(100, Number(active.progress_pct ?? (st === 'done' ? 100 : 0))));
       document.getElementById('unified-status-bar').dataset.busy = busy ? '1' : isFailed(active) && watchedTasks.has(active.id) && !dismissedTasks.has(active.id) ? 'alert' : '';
-      if (busy) watchTasks();
       const badgeCls = st === 'done'
         ? 'badge-success'
         : (st === 'failed' || st === 'error' || st === 'interrupted')

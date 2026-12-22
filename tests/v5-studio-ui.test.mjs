@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 import { createStudioServer } from '../engine/modules/workbench.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -60,4 +61,64 @@ test('studio UI: tải cấu hình creator hỏng thì nút tải lại nằm ng
   assert.ok(html.indexOf('id="cr-status"') > html.indexOf('</fieldset>', html.indexOf('<fieldset id="cr-fields"')));
   assert.match(failure, /setupCreator\.started = false/);
   assert.match(html, /closest\('\[data-retry\]'\)\) \{[^}]*setupCreator\(\)/);
+});
+
+// Chạy đúng đoạn mã đo chất lượng và theo dõi tác vụ của trang, với DOM và máy chủ giả tối thiểu.
+function loadQcAndTasks() {
+  const cut = (from, to) => {
+    const start = html.indexOf(from);
+    const end = html.indexOf(to, start);
+    assert.ok(start > 0 && end > start, `Không tìm thấy đoạn "${from}"`);
+    return html.slice(start, end);
+  };
+  const nodes = new Map();
+  const node = (id) => {
+    if (!nodes.has(id)) nodes.set(id, { id, dataset: {}, style: {}, classList: { toggle() {} }, addEventListener() {}, textContent: '', hidden: true });
+    return nodes.get(id);
+  };
+  const ctx = vm.createContext({ document: { getElementById: node }, setTimeout: () => 1, showToast: (text) => { ctx.toast = text; }, authHeaders: {} });
+  vm.runInContext([
+    "let cachedMedia = [{ name: 'a.mp4', size_bytes: 10 }]; let activeVideoName = 'a.mp4'; let callAction; function loadState() {}",
+    cut('    const qcResults = new Map();', '    /* ===== Renderers ===== */'),
+    cut('    let activeTaskIdForCancel = null;', "    document.getElementById('btn-env-recheck')"),
+  ].join('\n'), ctx);
+  const seen = (...tasks) => { ctx.tasks = tasks; vm.runInContext('renderUnifiedStatusBar(tasks)', ctx); };
+  const measure = async (during) => {
+    ctx.during = during;
+    vm.runInContext("callAction = async () => { during(); return { result: { verdict: 'READY', findings: [], metrics: { loudness: { input_i: '-14.2' } } } }; }", ctx);
+    await node('btn-run-qc').onclick();
+    return node('qc-summary').textContent;
+  };
+  return { ctx, node, seen, measure };
+}
+const task = (id, job_type, state, second, error_user = null) => ({ id, job_type, state, error_user, created_at: `2026-01-01T00:00:0${second}Z`, updated_at: `2026-01-01T00:00:0${second}Z` });
+
+test('studio UI: nạp lại giữa lúc đo vẫn giữ kết quả chất lượng; việc ghi video xen vào thì báo đo lại', async () => {
+  const { ctx, node, seen, measure } = loadQcAndTasks();
+  const good = await measure(() => { seen(task('q', 'check', 'running', 1)); seen(task('q', 'check', 'done', 1)); });
+  assert.match(good, /Đạt · 0 điểm cần xem · Âm lượng -14\.2 LUFS/);
+
+  const bg = task('b', 'compress-target', 'running', 1);
+  assert.match(await measure(() => { seen(task('q2', 'check', 'running', 2), bg); seen(task('q2', 'check', 'done', 2), bg); }), /-14\.2 LUFS/);
+
+  const mixed = await measure(() => seen(task('b', 'compress-target', 'done', 1)));
+  assert.match(mixed, /đo lại/);
+  assert.match(ctx.toast, /đo lại/);
+
+  assert.match(await measure(() => {}), /-14\.2 LUFS/);
+  vm.runInContext("cachedMedia = [{ name: 'a.mp4', size_bytes: 11 }]; renderQcSummary()", ctx);
+  assert.match(node('qc-summary').textContent, /Chưa kiểm tra/);
+});
+
+test('studio UI: thẻ lỗi chỉ hiện với việc của lần mở này và ẩn đi khi việc mới bắt đầu', () => {
+  const { node, seen } = loadQcAndTasks();
+  const card = node('env-fix-card');
+  seen(task('old', 'autoclip-vn', 'failed', 1, 'Lỗi cũ'));
+  assert.equal(card.hidden, true);
+  seen(task('a', 'autoclip-vn', 'running', 2));
+  seen(task('a', 'autoclip-vn', 'failed', 2, 'Tệp hỏng'));
+  assert.equal(card.hidden, false);
+  assert.equal(node('env-fix-desc').textContent, 'Tệp hỏng');
+  seen(task('b', 'autoclip-vn', 'running', 3), task('a', 'autoclip-vn', 'failed', 2, 'Tệp hỏng'));
+  assert.equal(card.hidden, true);
 });
