@@ -96,12 +96,12 @@ async function probe(file, format) {
   return { duration, audio:streams.some(s => s.codec_type === 'audio') };
 }
 
-async function mixAudio(root, params, wav, output) {
+export async function mixAudio(root, params, wav, output, { nested = false, exec = run } = {}) {
   const video = params.get('video');
   const mode = params.get('mode');
   const gain = Number(params.get('gain') ?? '1');
   const at = Number(params.get('at') ?? '0');
-  check(video && !/[\\/\x00-\x1f]/.test(video) && !video.includes('..') && /\.(mp4|mov|webm)$/i.test(video), 'Invalid video name');
+  check(video && !(nested ? /[\x00-\x1f]/ : /[\\/\x00-\x1f]/).test(video) && !video.includes('..') && /\.(mp4|mov|webm)$/i.test(video), 'Invalid video name');
   check(['music','fx'].includes(mode) && gain >= 0 && gain <= 1 && at >= 0 && (mode === 'fx' || at === 0), 'Invalid mode, gain or offset');
   const source = ensureContainedNonSymlink(video, root);
   check(fs.lstatSync(source, { throwIfNoEntry:false })?.isFile(), 'Video not found', 404);
@@ -111,7 +111,7 @@ async function mixAudio(root, params, wav, output) {
   await probe(wav, 'wav');
   const base = audio ? '[0:a:0]aresample=48000,apad' : 'anullsrc=r=48000:cl=stereo';
   const graph = `${base},atrim=duration=${duration}[base];[1:a:0]aresample=48000,volume=${gain},adelay=${Math.round(at*1000)}:all=1[layer];[base][layer]amix=inputs=2:duration=first:normalize=0[mix]`;
-  await run('ffmpeg', ['-nostdin','-v','error','-n',...input(source,format),
+  await exec('ffmpeg', ['-nostdin','-v','error','-n',...input(source,format),
     ...(mode === 'music' ? ['-stream_loop','-1'] : []), ...input(wav,'wav'),
     '-filter_complex',graph,'-map','0:V:0','-map','[mix]','-t',String(duration),
     '-c:v',format === 'mov' ? 'copy' : 'libx264','-c:a','aac','-b:a','192k','-movflags','+faststart',output],
