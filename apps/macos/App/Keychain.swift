@@ -4,7 +4,9 @@ import Security
 /// Khoá người dùng tự nhập, lưu trong Keychain và chỉ đưa vào engine qua biến môi trường.
 enum Keychain {
     static let names = ["OPENAI_BASE_URL", "OPENAI_API_KEY", "OPENAI_MODEL"]
-    private static let service = "io.github.teddyloco.reelsstudio"
+    /// Test dùng ngăn riêng (REELS_KEYCHAIN=1) để không đè hay xoá khoá thật của người chạy test.
+    private static let service = ProcessInfo.processInfo.environment["REELS_KEYCHAIN"] == "1"
+        ? "io.github.teddyloco.reelsstudio.test" : "io.github.teddyloco.reelsstudio"
 
     private static func query(_ name: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: name]
