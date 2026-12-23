@@ -6,6 +6,7 @@ import { ERROR_CODES, ReelsStudioError } from '../core/errors.mjs';
 import { PRICE_SLOT_TEMPLATES } from '../core/content-only.mjs';
 import { VERSION, ZERO_PAYWALL, ZERO_WATERMARK } from '../core/kernel.mjs';
 import { ensureDirSafe, guardNotOverwriteSource, safeWriteText } from '../core/paths.mjs';
+import { buildArticle } from './article.mjs';
 import { loadOptionalDataInput, parsePointsInput } from './templates.mjs';
 
 export const QUICK_GOALS = Object.freeze([
@@ -1203,8 +1204,15 @@ export default {
     api.registerCommand({
       name: 'quick',
       summary: 'Cửa vào 1 dòng siêu dễ cho người mới: tự nhận diện ngành, chọn template phù hợp, sinh kịch bản chuẩn nhịp đọc và xuất sẵn index.html + quick-guide.json',
-      usage: 'reels-studio quick "<ý tưởng hoặc chủ đề tiếng Việt>" [--goal auto|ban-hang|chia-se|bds|fnb|cong-nghe|podcast|hoc-thuat] [--template <id>] [--out-dir <dir>] [--duration 12] [--points "Ý 1;Ý 2"] [--cta "..."] [--price "..."] [--old-price "..."] [--discount "..."] [--data <file.json>] [--render]',
+      usage: 'reels-studio quick "<ý tưởng hoặc chủ đề tiếng Việt>" [--goal auto|ban-hang|chia-se|bds|fnb|cong-nghe|podcast|hoc-thuat] [--template <id>] [--out-dir <dir>] [--duration 12] [--points "Ý 1;Ý 2"] [--cta "..."] [--price "..."] [--old-price "..."] [--discount "..."] [--data <file.json>] [--render] | quick --article <bai.json|bai.md|JSON> --out-dir <dir> [--duration 12]',
       async run({ kernel, args, flags, run }) {
+        if (flags.article !== undefined) {
+          const extra = Object.keys(flags).filter((k) => !['article', 'out-dir', 'duration', 'json', 'pretty'].includes(k));
+          if (args.length || extra.length) {
+            throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, `--article lấy mọi chữ từ bài, bỏ phần thừa: ${[...args, ...extra].join(', ')}`);
+          }
+          return buildArticle({ flags, run });
+        }
         const rawTopic = String(flags.topic || args.join(' ') || '').trim();
         if (!rawTopic) {
           throw new ReelsStudioError(
