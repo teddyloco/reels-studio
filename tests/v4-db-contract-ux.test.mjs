@@ -506,6 +506,18 @@ describe('Reels Studio v4.0.0 — Suite 3: AutoClip VN + CapCut Draft, Workbench
       const auth = { Authorization: `Bearer ${studio2.token}` };
       const authJson = { ...auth, 'Content-Type': 'application/json' };
 
+      // Màn Âm thanh khi chưa cấu hình REELS_WALZER_DIR: trang hướng dẫn, không phải JSON lỗi
+      const savedWalzer = process.env.REELS_WALZER_DIR;
+      delete process.env.REELS_WALZER_DIR;
+      try {
+        const guide = await fetch(`${base}/walzer/`, { headers: auth });
+        assert.equal(guide.status, 200);
+        assert.match(guide.headers.get('content-type'), /text\/html/);
+        assert.match(await guide.text(), /REELS_WALZER_DIR/);
+      } finally {
+        if (savedWalzer !== undefined) process.env.REELS_WALZER_DIR = savedWalzer;
+      }
+
       // Unauthenticated request to new endpoints must still return 401
       const unauth = await fetch(`${base}/api/projects`);
       assert.equal(unauth.status, 401);

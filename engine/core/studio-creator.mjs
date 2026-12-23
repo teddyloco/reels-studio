@@ -155,7 +155,7 @@ export async function runCreator({ kernel, projectDir, job, params, emit }) {
           image = path.join(dir, `scene-${i}.png`);
           await generateGptImage({
             prompt: `${styles.get(style)[1]}. ${scene.image}. Vertical composition, centered subject, no lettering, no logos.`,
-            model: process.env.OPENAI_IMAGE_MODEL || 'cx/gpt-image-2', fallbackModels: [],
+            model: process.env.OPENAI_IMAGE_MODEL || 'gpt-image-1', fallbackModels: [],
             size: '1024x1536', aspectRatio: '9:16', outPath: image,
           }).catch(err => { throw new Error(`Không vẽ được cảnh ${i + 1}${err.status ? ` (HTTP ${err.status})` : ''}. Kiểm tra mô hình ảnh và hạn mức AI.`); });
         }
