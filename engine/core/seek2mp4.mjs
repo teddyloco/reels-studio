@@ -34,7 +34,7 @@ export function findRemoteUrl(html) {
 export function withCsp(html) {
   const meta = `<meta http-equiv="Content-Security-Policy" content="${CSP}">`;
   // Must come before the first script or stylesheet, so put it right after the doctype.
-  const doctype = /^\uFEFF?(?:\s|<!--[\s\S]*?-->)*<!doctype[^>]*>/i.exec(html);
+  const doctype = /^\uFEFF?(?:\s|<!--(?:(?!-->)[\s\S])*-->)*<!doctype[^>]*>/i.exec(html);
   const at = doctype ? doctype[0].length : 0;
   return html.slice(0, at) + meta + NAV_GUARD + html.slice(at);
 }

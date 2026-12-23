@@ -309,6 +309,8 @@ describe('motion-render --engine seek2mp4 (optional engine, stand-in CLI)', () =
     assert.ok(findRemoteUrl("new WebSocket('wss://example.com')"));
     assert.equal(withCsp('<html>').indexOf('<meta'), 0);
     assert.ok(withCsp('<!-- a --><!doctype html>').startsWith('<!-- a --><!doctype html><meta'));
+    assert.ok(withCsp('<!-- a --><script>1</script><!-- b --><!doctype html>').startsWith('<meta'));
+    assert.ok(withCsp('<!-- x -->'.repeat(2000)).startsWith('<meta'));
     assert.deepEqual(scrubbedEnv({ PATH: '/bin', GITHUB_TOKEN: 'x' }), { PATH: '/bin', GITHUB_TOKEN: undefined });
   });
 });
