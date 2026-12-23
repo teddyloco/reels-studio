@@ -2,6 +2,7 @@
 // Hygiene, catalog, CLI/MCP integration, motion-render --serve-root hooks & version sync (0 mocks).
 
 import assert from 'node:assert/strict';
+import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 import { before, describe, test } from 'node:test';
@@ -17,6 +18,7 @@ import {
   searchStyles,
   showStyle,
 } from '../engine/modules/explainer-video.mjs';
+import { findRemoteUrl, scrubbedEnv, SEEK2MP4_VERSION, withCsp } from '../engine/core/seek2mp4.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -220,5 +222,95 @@ describe('Reels Studio v4.3.0 — Explainer Video Skill Pack (132 styles, MIT, c
     const readme = fs.readFileSync(path.join(REPO_ROOT, 'README.md'), 'utf8');
     assert.ok(readme.includes('explainer-video'));
     assert.ok(readme.includes('v4.3'));
+  });
+});
+
+describe('motion-render --engine seek2mp4 (optional engine, stand-in CLI)', () => {
+  // The stand-in records what it was given, so no Electron is needed here.
+  function sandbox({ version = SEEK2MP4_VERSION } = {}) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reels-s2m-test-'));
+    fs.mkdirSync(path.join(dir, 'pkg', 'dist'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'pkg', 'package.json'), JSON.stringify({ name: 'seek2mp4', version, type: 'commonjs' }));
+    const cli = path.join(dir, 'pkg', 'dist', 'cli.js');
+    fs.writeFileSync(cli, `const fs = require('fs'); const a = process.argv.slice(2);
+      fs.writeFileSync(a[a.indexOf('-o') + 1], 'mp4');
+      fs.writeFileSync(${JSON.stringify(path.join(dir, 'seen.json'))}, JSON.stringify({ a, html: fs.readFileSync(a[1], 'utf8'), env: process.env }));`);
+    const html = path.join(dir, 'film.html');
+    fs.writeFileSync(html, '<!doctype html><script>window.seek = () => {};</script>');
+    return { dir, cli, html, out: path.join(dir, 'out.mp4') };
+  }
+
+  async function withEnv(vars, fn) {
+    const before = Object.fromEntries(Object.keys(vars).map((k) => [k, process.env[k]]));
+    Object.assign(process.env, vars);
+    try {
+      return await fn();
+    } finally {
+      for (const [k, v] of Object.entries(before)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
+  }
+
+  const render = (html, flags) => KERNEL.runCommand('motion-render', [html], flags);
+
+  test('default engine stays playwright; REELS_RENDER_ENGINE yields to unsupported options', async () => {
+    const s = sandbox();
+    const dry = await render(s.html, { out: s.out, 'dry-run': true });
+    assert.equal(dry.engine, 'playwright');
+    await withEnv({ REELS_RENDER_ENGINE: 'seek2mp4' }, async () => {
+      assert.equal((await render(s.html, { out: s.out, duration: '2', 'dry-run': true })).engine, 'seek2mp4');
+      assert.equal((await render(s.html, { out: s.out, 'dry-run': true })).engine, 'playwright');
+      const linked = path.join(s.dir, 'linked.html');
+      fs.writeFileSync(linked, '<p>https://example.com</p>');
+      assert.equal((await render(linked, { out: s.out, duration: '2', 'dry-run': true })).engine, 'playwright');
+      assert.equal((await render(s.html, { out: s.out, webgl: true, 'dry-run': true })).engine, 'playwright');
+    });
+    await assert.rejects(render(s.html, { out: s.out, engine: 'seek2mp4', webgl: true }), { code: ERROR_CODES.INPUT_INVALID });
+    await assert.rejects(render(s.html, { out: s.out, engine: 'nope' }), { code: ERROR_CODES.INPUT_INVALID });
+    fs.rmSync(s.dir, { recursive: true, force: true });
+  });
+
+  test('passes a CSP-guarded copy and a clean environment, then removes the copy', async () => {
+    const s = sandbox();
+    await withEnv({ REELS_SEEK2MP4_CLI: s.cli, FAKE_API_TOKEN: 'x' }, async () => {
+      const res = await render(s.html, { out: s.out, engine: 'seek2mp4', duration: '2' });
+      assert.equal(res.engine, 'seek2mp4');
+    });
+    const seen = JSON.parse(fs.readFileSync(path.join(s.dir, 'seen.json'), 'utf8'));
+    assert.match(seen.html, /^<!doctype html><meta http-equiv="Content-Security-Policy"/);
+    assert.match(seen.html, /frame-src 'none'.*navigation\.addEventListener\('navigate'/);
+    assert.equal(seen.env.FAKE_API_TOKEN, undefined);
+    assert.equal(seen.a[seen.a.indexOf('--duration') + 1], '2');
+    assert.deepEqual(fs.readdirSync(s.dir).filter((f) => f.startsWith('.seek2mp4-')), []);
+    fs.rmSync(s.dir, { recursive: true, force: true });
+  });
+
+  test('refuses external links, a missing duration and any other version', async () => {
+    const s = sandbox();
+    const old = sandbox({ version: '0.2.8' });
+    await withEnv({ REELS_SEEK2MP4_CLI: s.cli }, async () => {
+      await assert.rejects(render(s.html, { out: s.out, engine: 'seek2mp4' }), { code: ERROR_CODES.INPUT_INVALID });
+      fs.writeFileSync(s.html, '<img src="https://example.com/a.png">');
+      await assert.rejects(render(s.html, { out: s.out, engine: 'seek2mp4', duration: '2' }), { code: ERROR_CODES.SOURCE_INVALID });
+    });
+    await withEnv({ REELS_SEEK2MP4_CLI: old.cli }, async () => {
+      await assert.rejects(render(old.html, { out: old.out, engine: 'seek2mp4', duration: '2' }), { code: ERROR_CODES.TOOL_MISSING });
+    });
+    assert.ok(!fs.existsSync(path.join(s.dir, 'seen.json')));
+    fs.rmSync(s.dir, { recursive: true, force: true });
+    fs.rmSync(old.dir, { recursive: true, force: true });
+  });
+
+  test('link scan and env filter', () => {
+    assert.equal(findRemoteUrl('<svg xmlns="http://www.w3.org/2000/svg"></svg> // comment'), null);
+    assert.ok(findRemoteUrl('<script src="//cdn.example.com/x.js"></script>'));
+    assert.ok(findRemoteUrl("new WebSocket('wss://example.com')"));
+    assert.equal(withCsp('<html>').indexOf('<meta'), 0);
+    assert.ok(withCsp('<!-- a --><!doctype html>').startsWith('<!-- a --><!doctype html><meta'));
+    assert.ok(withCsp('<!-- a --><script>1</script><!-- b --><!doctype html>').startsWith('<meta'));
+    assert.ok(withCsp('<!-- x -->'.repeat(2000)).startsWith('<meta'));
+    assert.deepEqual(scrubbedEnv({ PATH: '/bin', GITHUB_TOKEN: 'x' }), { PATH: '/bin', GITHUB_TOKEN: undefined });
   });
 });
