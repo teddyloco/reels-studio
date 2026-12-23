@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ReelsStudioError, ERROR_CODES } from '../core/errors.mjs';
 import { runCmd, whichBin } from '../core/exec.mjs';
+import { RENDER_ENGINES, renderWithSeek2mp4 } from '../core/seek2mp4.mjs';
 import { REPO_ROOT, ZERO_PAYWALL, ZERO_WATERMARK } from '../core/kernel.mjs';
 import {
   atomicWriteFile,
@@ -343,7 +344,7 @@ export default {
     api.registerCommand({
       name: 'motion-render',
       summary: 'Render deterministic 30/60fps HTML/GSAP/Canvas/SVG motion video to MP4 via local Playwright Chromium + FFmpeg',
-      usage: 'reels-studio motion-render <film.html> --out <out.mp4> [--width 1080] [--height 1920] [--fps 30] [--duration 0] [--audio <track.wav>] [--contact-sheet <sheet.jpg>] [--webgl] [--serve-root <dir>] [--query <qs>] [--dry-run]',
+      usage: 'reels-studio motion-render <film.html> --out <out.mp4> [--width 1080] [--height 1920] [--fps 30] [--duration 0] [--audio <track.wav>] [--contact-sheet <sheet.jpg>] [--webgl] [--serve-root <dir>] [--query <qs>] [--engine playwright|seek2mp4] [--dry-run]',
       async run({ args, flags }) {
         const htmlArg = args[0] || (flags.html ? String(flags.html) : '');
         const outArg = flags.out ? String(flags.out) : '';
@@ -406,10 +407,25 @@ export default {
           pyArgs.push('--serve-root', serveRoot);
         }
 
+        // An explicit --engine must be honoured or fail. REELS_RENDER_ENGINE is a preference for batch
+        // runs, so renders seek2mp4 cannot do (WebGL, selector, serve root) stay on Playwright.
+        let engine = String(flags.engine || process.env.REELS_RENDER_ENGINE || 'playwright');
+        if (!RENDER_ENGINES.includes(engine)) {
+          throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, `--engine must be one of: ${RENDER_ENGINES.join(', ')}`);
+        }
+        const unsupported = ['webgl', 'gl-backend', 'selector', 'serve-root'].filter((name) => flags[name]);
+        if (engine === 'seek2mp4' && unsupported.length > 0) {
+          if (flags.engine) {
+            throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, `--engine seek2mp4 does not support --${unsupported[0]}`);
+          }
+          engine = 'playwright';
+        }
+
         if (flags['dry-run']) {
           return {
             ok: true,
             command: 'motion-render',
+            engine,
             dry_run: true,
             html: absHtml,
             out: absOut,
@@ -425,11 +441,25 @@ export default {
           };
         }
 
-        const pyBin = whichBin(['python3', 'python']);
-        if (!pyBin) {
-          throw new ReelsStudioError(ERROR_CODES.TOOL_MISSING, 'python3 is required for Playwright Chromium motion-render', { exitCode: 2 });
+        if (engine === 'seek2mp4') {
+          await renderWithSeek2mp4({
+            html: absHtml,
+            out: absOut,
+            width,
+            height,
+            fps,
+            duration,
+            audio: absAudio,
+            contactSheet: absSheet,
+            query: flags.query ? String(flags.query) : '',
+          });
+        } else {
+          const pyBin = whichBin(['python3', 'python']);
+          if (!pyBin) {
+            throw new ReelsStudioError(ERROR_CODES.TOOL_MISSING, 'python3 is required for Playwright Chromium motion-render', { exitCode: 2 });
+          }
+          await runCmd(pyBin, pyArgs, { timeoutMs: 600_000, errorCode: ERROR_CODES.RENDER_FAILED });
         }
-        await runCmd(pyBin, pyArgs, { timeoutMs: 600_000, errorCode: ERROR_CODES.RENDER_FAILED });
         if (!fs.existsSync(absOut) || fs.statSync(absOut).size === 0) {
           throw new ReelsStudioError(ERROR_CODES.RENDER_FAILED, 'motion-render exited without producing MP4');
         }
@@ -437,6 +467,7 @@ export default {
         return {
           ok: true,
           command: 'motion-render',
+          engine,
           html: absHtml,
           out: absOut,
           contact_sheet: absSheet || null,
@@ -467,6 +498,7 @@ export default {
           audio: { type: 'string', description: 'Optional audio WAV/M4A/MP3 to mux' },
           contact_sheet: { type: 'string', description: 'Optional 12-frame contact sheet JPG path' },
           webgl: { type: 'boolean', description: 'Enable WebGL / Three.js rendering (SwiftShader ANGLE)' },
+          engine: { type: 'string', enum: [...RENDER_ENGINES], description: 'Default playwright. seek2mp4 is optional, see docs/seek2mp4.md' },
           serve_root: { type: 'string', description: 'Optional static server root (e.g. skills/explainer-video for ExplainerStage demos)' },
           dry_run: { type: 'boolean' },
         },
@@ -481,6 +513,7 @@ export default {
         if (args.contact_sheet) flags['contact-sheet'] = String(args.contact_sheet);
         if (args.webgl) flags.webgl = true;
         if (args.serve_root) flags['serve-root'] = String(args.serve_root);
+        if (args.engine) flags.engine = String(args.engine);
         if (args.dry_run) flags['dry-run'] = true;
         return api.kernel.runCommand('motion-render', [args.html], flags);
       },
