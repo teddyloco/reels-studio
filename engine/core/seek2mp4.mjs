@@ -15,8 +15,11 @@ export const RENDER_ENGINES = Object.freeze(['playwright', 'seek2mp4']);
 // Same chain and bitrate as scripts/render-html-motion.py, so both engines sound alike.
 const AUDIO_FILTER = 'highpass=f=45,alimiter=limit=0.84:attack=7:release=80:level=disabled';
 
-// Blocks every subresource and fetch that is not local. Navigation is covered by the URL scan.
-const CSP = "default-src file: data: blob: 'unsafe-inline' 'unsafe-eval'; object-src 'none'; frame-src file: data: blob:";
+// Blocks every subresource and fetch that is not local. No frames: a child document would not inherit this.
+const CSP = "default-src file: data: blob: 'unsafe-inline' 'unsafe-eval'; object-src 'none'; frame-src 'none'; form-action 'none'";
+
+// CSP does not cover navigation. A guard for pages we generated, not a sandbox: a hostile page can undo it.
+const NAV_GUARD = "<script>window.navigation&&navigation.addEventListener('navigate',e=>{if(!e.destination.sameDocument)e.preventDefault()});window.open=()=>null</script>";
 
 const REMOTE_URL_RE = /(?:\b(?:https?|wss?|ftp):\/\/(?!www\.w3\.org\/)|(?:\b(?:src|href)\s*=\s*["']?|url\(\s*["']?)\/\/)[^\s"'<>)]*/i;
 
@@ -31,9 +34,9 @@ export function findRemoteUrl(html) {
 export function withCsp(html) {
   const meta = `<meta http-equiv="Content-Security-Policy" content="${CSP}">`;
   // Must come before the first script or stylesheet, so put it right after the doctype.
-  const doctype = /^\uFEFF?\s*<!doctype[^>]*>/i.exec(html);
+  const doctype = /^\uFEFF?(?:\s|<!--[\s\S]*?-->)*<!doctype[^>]*>/i.exec(html);
   const at = doctype ? doctype[0].length : 0;
-  return html.slice(0, at) + meta + html.slice(at);
+  return html.slice(0, at) + meta + NAV_GUARD + html.slice(at);
 }
 
 export function scrubbedEnv(env = process.env) {

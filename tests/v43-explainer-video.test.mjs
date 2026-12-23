@@ -260,7 +260,11 @@ describe('motion-render --engine seek2mp4 (optional engine, stand-in CLI)', () =
     const dry = await render(s.html, { out: s.out, 'dry-run': true });
     assert.equal(dry.engine, 'playwright');
     await withEnv({ REELS_RENDER_ENGINE: 'seek2mp4' }, async () => {
-      assert.equal((await render(s.html, { out: s.out, 'dry-run': true })).engine, 'seek2mp4');
+      assert.equal((await render(s.html, { out: s.out, duration: '2', 'dry-run': true })).engine, 'seek2mp4');
+      assert.equal((await render(s.html, { out: s.out, 'dry-run': true })).engine, 'playwright');
+      const linked = path.join(s.dir, 'linked.html');
+      fs.writeFileSync(linked, '<p>https://example.com</p>');
+      assert.equal((await render(linked, { out: s.out, duration: '2', 'dry-run': true })).engine, 'playwright');
       assert.equal((await render(s.html, { out: s.out, webgl: true, 'dry-run': true })).engine, 'playwright');
     });
     await assert.rejects(render(s.html, { out: s.out, engine: 'seek2mp4', webgl: true }), { code: ERROR_CODES.INPUT_INVALID });
@@ -276,6 +280,7 @@ describe('motion-render --engine seek2mp4 (optional engine, stand-in CLI)', () =
     });
     const seen = JSON.parse(fs.readFileSync(path.join(s.dir, 'seen.json'), 'utf8'));
     assert.match(seen.html, /^<!doctype html><meta http-equiv="Content-Security-Policy"/);
+    assert.match(seen.html, /frame-src 'none'.*navigation\.addEventListener\('navigate'/);
     assert.equal(seen.env.FAKE_API_TOKEN, undefined);
     assert.equal(seen.a[seen.a.indexOf('--duration') + 1], '2');
     assert.deepEqual(fs.readdirSync(s.dir).filter((f) => f.startsWith('.seek2mp4-')), []);
@@ -303,6 +308,7 @@ describe('motion-render --engine seek2mp4 (optional engine, stand-in CLI)', () =
     assert.ok(findRemoteUrl('<script src="//cdn.example.com/x.js"></script>'));
     assert.ok(findRemoteUrl("new WebSocket('wss://example.com')"));
     assert.equal(withCsp('<html>').indexOf('<meta'), 0);
+    assert.ok(withCsp('<!-- a --><!doctype html>').startsWith('<!-- a --><!doctype html><meta'));
     assert.deepEqual(scrubbedEnv({ PATH: '/bin', GITHUB_TOKEN: 'x' }), { PATH: '/bin', GITHUB_TOKEN: undefined });
   });
 });

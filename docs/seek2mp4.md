@@ -15,15 +15,15 @@ export REELS_SEEK2MP4_CLI=~/seek2mp4/node_modules/seek2mp4/dist/cli.js
 ## Bật
 
 - Một lần dựng: `reels motion-render film.html --out a.mp4 --duration 10 --engine seek2mp4`
-- Mọi lần dựng, kể cả `quick`, `template`, `batch`: `export REELS_RENDER_ENGINE=seek2mp4`
+- Mọi lần dựng đi qua `motion-render` (`quick`, `template`, `batch`; ba lệnh jetlag, ui-stage-kit, mascot-host thì không): `export REELS_RENDER_ENGINE=seek2mp4`
 - Tắt: bỏ biến đó.
 - Chạy nhiều video song song (`batch --concurrency 4`): đặt thêm `REELS_SEEK2MP4_WORKERS=1`.
 
-Trang cần WebGL, `--selector` hoặc `--serve-root` vẫn dựng bằng Playwright khi bật qua biến môi trường.
+Khi bật qua biến môi trường, trang cần WebGL, `--selector`, `--serve-root`, tự dò thời lượng hoặc có chữ dạng link vẫn dựng bằng Playwright.
 
 ## An toàn
 
-seek2mp4 chạy trang không có sandbox. Chỉ dùng cho trang do Reels Studio hoặc chính bạn tạo. Bộ nối từ chối trang có link ngoài, chèn Content-Security-Policy chặn tải tài nguyên từ mạng, và không chuyển khoá hay token trong biến môi trường sang tiến trình dựng. Đây không phải sandbox: đừng dựng trang lạ.
+seek2mp4 chạy trang không có sandbox. Chỉ dùng cho trang do Reels Studio hoặc chính bạn tạo. Bộ nối từ chối trang có link ngoài, chèn Content-Security-Policy và một đoạn chặn chuyển trang (cấm iframe), và không chuyển khoá hay token trong biến môi trường sang tiến trình dựng. Đây không phải sandbox: đừng dựng trang lạ.
 
 ## Số đo (23/12/2026, máy Linux 4 vCPU, không GPU, 1080x1920, 30 fps, 10 giây)
 

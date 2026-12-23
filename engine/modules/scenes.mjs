@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ReelsStudioError, ERROR_CODES } from '../core/errors.mjs';
 import { runCmd, whichBin } from '../core/exec.mjs';
-import { RENDER_ENGINES, renderWithSeek2mp4 } from '../core/seek2mp4.mjs';
+import { findRemoteUrl, RENDER_ENGINES, renderWithSeek2mp4 } from '../core/seek2mp4.mjs';
 import { REPO_ROOT, ZERO_PAYWALL, ZERO_WATERMARK } from '../core/kernel.mjs';
 import {
   atomicWriteFile,
@@ -408,16 +408,18 @@ export default {
         }
 
         // An explicit --engine must be honoured or fail. REELS_RENDER_ENGINE is a preference for batch
-        // runs, so renders seek2mp4 cannot do (WebGL, selector, serve root) stay on Playwright.
+        // runs, so renders seek2mp4 cannot do (WebGL, selector, serve root, auto duration, a URL in
+        // the page, even as on-screen text) stay on Playwright.
         let engine = String(flags.engine || process.env.REELS_RENDER_ENGINE || 'playwright');
         if (!RENDER_ENGINES.includes(engine)) {
           throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, `--engine must be one of: ${RENDER_ENGINES.join(', ')}`);
         }
         const unsupported = ['webgl', 'gl-backend', 'selector', 'serve-root'].filter((name) => flags[name]);
-        if (engine === 'seek2mp4' && unsupported.length > 0) {
-          if (flags.engine) {
-            throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, `--engine seek2mp4 does not support --${unsupported[0]}`);
-          }
+        if (engine === 'seek2mp4' && flags.engine && unsupported.length > 0) {
+          throw new ReelsStudioError(ERROR_CODES.INPUT_INVALID, `--engine seek2mp4 does not support --${unsupported[0]}`);
+        }
+        if (engine === 'seek2mp4' && !flags.engine
+          && (unsupported.length > 0 || duration === 0 || findRemoteUrl(fs.readFileSync(absHtml, 'utf8')))) {
           engine = 'playwright';
         }
 
